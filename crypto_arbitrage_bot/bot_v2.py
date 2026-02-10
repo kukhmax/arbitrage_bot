@@ -14,6 +14,8 @@ from exchange_manager import ExchangeManager
 from arbitrage_detector import ArbitrageDetector
 from new_listing_tracker import NewListingTracker
 from database import DatabaseManager
+from dashboard import run_dashboard
+import threading
 
 logging.basicConfig(
     level=logging.INFO,
@@ -366,10 +368,19 @@ class CryptoArbitrageBotV2:
                 logger.error(f"Error in periodic update: {e}")
                 await asyncio.sleep(300)
 
+    def start_dashboard_thread(self):
+        """Запуск дашборда в отдельном потоке"""
+        dashboard_thread = threading.Thread(target=run_dashboard, daemon=True)
+        dashboard_thread.start()
+        logger.info("Web dashboard started in background thread")
+
     async def start(self):
         """Запуск бота"""
         # Инициализация БД
         self.db.init_db()
+        
+        # Запуск веб-дашборда
+        self.start_dashboard_thread()
         
         # Первичное обновление новых листингов
         await self.listing_tracker.update_new_listings()
