@@ -9,14 +9,19 @@ load_dotenv()
 # Telegram Bot Token (получить у @BotFather)
 TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN', 'YOUR_BOT_TOKEN_HERE')
 
-# Порог срабатывания в процентах (0.7% по умолчанию)
-ALERT_THRESHOLD = float(os.getenv('ALERT_THRESHOLD', '0.7'))
+# Список отслеживаемых бирж (Futures)
+TRACKED_EXCHANGES = [
+    'gate', 'kucoin', 'bitget', 'okx', 'bingx', 'htx', 'bitmart', 'binance', 'bybit'
+]
 
-# Cooldown между уведомлениями для одной пары (в секундах)
-ALERT_COOLDOWN = int(os.getenv('ALERT_COOLDOWN', '60'))
+# Тип рынка
+MARKET_TYPE = 'swap'  # 'spot' или 'swap' (futures)
 
-# Комиссия биржи за сделку в процентах (0.1% по умолчанию)
-DEFAULT_TRADING_FEE = float(os.getenv('DEFAULT_TRADING_FEE', '0.1'))
+# Порог для уведомлений (в процентах)
+ALERT_THRESHOLD = float(os.getenv('ALERT_THRESHOLD', '0.4'))
+
+# Комиссия биржи (в процентах) - для фьючерсов обычно ниже
+DEFAULT_TRADING_FEE = float(os.getenv('DEFAULT_TRADING_FEE', '0.06'))
 
 # Список торговых пар для отслеживания (по умолчанию все USDT пары)
 # Можно указать конкретные пары: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT']

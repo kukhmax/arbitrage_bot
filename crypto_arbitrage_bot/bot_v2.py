@@ -12,6 +12,7 @@ from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, C
 from config import TELEGRAM_BOT_TOKEN, ALERT_THRESHOLD
 from exchange_manager import ExchangeManager
 from arbitrage_detector import ArbitrageDetector
+from historical_validator import HistoricalValidator
 from new_listing_tracker import NewListingTracker
 from database import DatabaseManager
 from dashboard import run_dashboard
@@ -23,7 +24,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class CryptoArbitrageBotV2:
     def __init__(self):
         self.bot = Bot(token=TELEGRAM_BOT_TOKEN)
@@ -31,6 +31,7 @@ class CryptoArbitrageBotV2:
         self.exchange_manager = ExchangeManager()
         self.arbitrage_detector = ArbitrageDetector(threshold=ALERT_THRESHOLD)
         self.listing_tracker = NewListingTracker(days_back=90)
+        self.validator = HistoricalValidator(threshold=0.4, hours=48)
         self.db = DatabaseManager()
         
         self.subscribers: Set[int] = set()
@@ -69,18 +70,20 @@ class CryptoArbitrageBotV2:
                 InlineKeyboardButton(text="⚙️ Статус", callback_data="status")
             ],
             [
-                InlineKeyboardButton(text="🔗 Веб-Дашборд", url="http://localhost:8000")
+                InlineKeyboardButton(text="🔗 Ссылка на Дашборд", callback_data="dashboard_link")
             ]
         ]
         return InlineKeyboardMarkup(inline_keyboard=buttons)
     
     async def cmd_start(self, message: Message):
         """Обработчик команды /start"""
+        logger.info(f"CMD_START called by {message.from_user.id}")
         user_name = message.from_user.first_name
         welcome_text = (
             f"👋 Привет, {user_name}!\n\n"
-            f"Я бот для поиска арбитража криптовалют 📈.\n"
-            f"Я мониторю цены на Binance, OKX, Bybit, Gate.io и MEXC.\n\n"
+            f"Я бот для поиска арбитража <b>ФЬЮЧЕРСОВ</b> 📈.\n"
+            f"Я мониторю новые листинги на <b>MEXC</b> и ищу их на других биржах.\n"
+            f"Биржи: Gate, KuCoin, Bitget, OKX, BingX, HTX, BitMart, Binance, Bybit.\n\n"
             f"<b>Выберите действие:</b>"
         )
         await message.answer(welcome_text, parse_mode="HTML", reply_markup=self.get_main_keyboard())
@@ -98,6 +101,8 @@ class CryptoArbitrageBotV2:
                 await self.cmd_stats(callback.message)
             elif action == "status":
                 await self.cmd_status(callback.message)
+            elif action == "dashboard_link":
+                await callback.message.answer("🔗 <b>Веб-Дашборд доступен по ссылке:</b>\nhttp://localhost:8000", parse_mode="HTML")
             
             # Отвечаем на callback, чтобы убрать часики
             await callback.answer()
@@ -194,10 +199,10 @@ class CryptoArbitrageBotV2:
         total_events = db_stats.get('total_events', 0)
         
         status_text = (
-            f"📊 <b>Статус мониторинга:</b>\n\n"
+            f"📊 <b>Статус мониторинга (Futures):</b>\n\n"
             f"Мониторинг: {'🟢 Активен' if self.is_monitoring else '🔴 Неактивен'}\n"
             f"Отслеживается пар: {prices_count}\n"
-            f"Новых листингов: {new_count}\n"
+            f"Валидированных листингов: {new_count}\n"
             f"Подписчиков: {len(self.subscribers)}\n"
             f"Порог (чистая прибыль): {self.arbitrage_detector.threshold}%\n"
             f"Комиссия биржи: {self.arbitrage_detector.trading_fee}%\n"
@@ -224,7 +229,7 @@ class CryptoArbitrageBotV2:
             await message.answer("❌ Нет данных с учетом текущего фильтра.")
             return
         
-        pairs_text = "📈 <b>Отслеживаемые пары:</b>\n\n"
+        pairs_text = "📈 <b>Отслеживаемые пары (Futures):</b>\n\n"
         for i, (symbol, exchanges) in enumerate(list(prices.items())[:20], 1):  # Лимит 20
             is_new = symbol in self.listing_tracker.get_new_symbols()
             new_badge = " 🆕" if is_new else ""
@@ -240,30 +245,49 @@ class CryptoArbitrageBotV2:
         await message.answer(pairs_text, parse_mode="HTML")
     
     async def cmd_new_listings(self, message: Message):
-        """Показать новые листинги"""
+        """Показать новые листинги с пересечениями на других биржах"""
         new_symbols = self.listing_tracker.get_new_symbols()
+        all_prices = self.exchange_manager.get_all_prices()
         
         if not new_symbols:
             await message.answer(
                 "❌ Нет данных о новых листингах.\n"
-                "Попробуйте позже, данные обновляются каждый час."
+                "Попробуйте позже, идет обновление и валидация..."
             )
             return
         
-        text = f"🆕 <b>Новые листинги (последние 7 дней):</b>\n\n"
-        
-        for i, symbol in enumerate(sorted(new_symbols)[:50], 1):  # Лимит 50
-            # Проверяем наличие цен
-            prices = self.exchange_manager.get_all_prices().get(symbol, {})
-            exchange_count = len(prices)
+        # Фильтрация: ищем токены, которые есть (цена > 0) минимум на 2 биржах
+        cross_listings = []
+        for symbol in new_symbols:
+            prices = all_prices.get(symbol, {})
+            # Список бирж, где есть цена
+            active_exchanges = [ex for ex, price in prices.items() if price > 0]
             
-            if exchange_count > 0:
-                text += f"{i}. <b>{symbol}</b> ({exchange_count} бирж)\n"
-            else:
-                text += f"{i}. {symbol}\n"
+            if len(active_exchanges) > 1:
+                # Формируем строку бирж (например: "bitget, mexc")
+                # Можно исключить 'bybit', если считаем его базовым, но лучше оставить для наглядности
+                ex_str = ", ".join(sorted(active_exchanges))
+                cross_listings.append((symbol, ex_str, len(active_exchanges)))
         
-        if len(new_symbols) > 50:
-            text += f"\n... и ещё {len(new_symbols) - 50} листингов"
+        if not cross_listings:
+             await message.answer(
+                "ℹ️ <b>Новые листинги MEXC:</b>\n\n"
+                "Пока не найдено пересечений с другими биржами (Futures).\n"
+                "Бот продолжает поиск...",
+                parse_mode="HTML"
+             )
+             return
+
+        # Сортируем: сначала те, где больше бирж
+        cross_listings.sort(key=lambda x: (-x[2], x[0]))
+        
+        text = f"🆕 <b>Новые листинги MEXC с пересечениями:</b>\n\n"
+        
+        for i, (symbol, ex_str, count) in enumerate(cross_listings[:50], 1):
+            text += f"{i}. <b>{symbol}</b> ({ex_str})\n"
+        
+        if len(cross_listings) > 50:
+            text += f"\n... и ещё {len(cross_listings) - 50}"
         
         await message.answer(text, parse_mode="HTML")
     
@@ -334,7 +358,7 @@ class CryptoArbitrageBotV2:
         db_stats = self.db.get_stats()
         
         text = (
-            f"📊 <b>Статистика рынка:</b>\n\n"
+            f"📊 <b>Статистика рынка (Futures):</b>\n\n"
             f"Всего отслеживается: {stats['total_symbols']}\n"
             f"Потенциальных возможностей: {stats['opportunities_count']}\n"
             f"История (Всего): {db_stats.get('total_events', 0)}\n"
@@ -404,24 +428,52 @@ class CryptoArbitrageBotV2:
                     logger.info(f"Arbitrage: {opp['symbol']} {opp['spread_percent']:.2f}%")
                     await self.send_arbitrage_alert(opp)
                 
-                await asyncio.sleep(1)
+                await asyncio.sleep(2) # Интервал 2 сек для polling
                 
             except Exception as e:
                 logger.error(f"Error in monitoring: {e}")
                 await asyncio.sleep(5)
     
+    async def _update_and_validate_listings(self):
+        """Обновление списка с MEXC и валидация истории"""
+        logger.info("Checking for new listings on MEXC Futures...")
+        
+        # 1. Получаем все новые листинги с Bybit
+        candidates = await self.listing_tracker.get_new_futures_listings()
+        if not candidates:
+            return set()
+            
+        logger.info(f"Found {len(candidates)} candidates. Validating history (48h > 0.4% spread)...")
+        
+        # 2. Валидируем каждый кандидат
+        valid_symbols = set()
+        for symbol in candidates:
+            # Можно распараллелить, но аккуратно с Rate Limit
+            is_valid = await self.validator.validate_pair(symbol)
+            if is_valid:
+                valid_symbols.add(symbol)
+                logger.info(f"✅ Symbol {symbol} PASSED validation")
+            else:
+                pass
+                # logger.info(f"❌ Symbol {symbol} FAILED validation")
+        
+        # 3. Обновляем трекер (сохраняем только валидные)
+        self.listing_tracker.new_symbols = valid_symbols
+        self.listing_tracker.last_update = datetime.now()
+        
+        # 4. Обновляем цель для Exchange Manager
+        self.exchange_manager.update_target_symbols(valid_symbols)
+        
+        return valid_symbols
+
     async def _periodic_listing_update(self):
-        """Периодическое обновление списка и синхронизация с ExchangeManager"""
+        """Периодическое обновление списка и синхронизация"""
         while self.is_monitoring:
             try:
                 # Ждем 1 час (3600 сек)
                 await asyncio.sleep(3600)
                 
-                logger.info("Executing periodic listing update...")
-                new_tokens = await self.listing_tracker.update_new_listings()
-                
-                if new_tokens:
-                    self.exchange_manager.update_target_symbols(new_tokens)
+                await self._update_and_validate_listings()
                     
             except Exception as e:
                 logger.error(f"Error in periodic update: {e}")
@@ -441,15 +493,20 @@ class CryptoArbitrageBotV2:
         # Запуск веб-дашборда
         self.start_dashboard_thread()
         
-        # Первичное обновление новых листингов
-        await self.listing_tracker.update_new_listings()
+        # Первичное получение и валидация
+        # Это может занять время, поэтому делаем до старта мониторинга
+        logger.info("Performing initial listing validation (this may take time)...")
+        await self._update_and_validate_listings()
         
-        # Запуск подключений к биржам (с фильтром по BingX)
+        # Запуск подключений к биржам (Polling)
         initial_targets = self.listing_tracker.get_new_symbols()
-        logger.info(f"Initializing ExchangeManager with {len(initial_targets)} target symbols")
-        await self.exchange_manager.start(target_symbols=initial_targets)
+        logger.info(f"Initializing ExchangeManager with {len(initial_targets)} validated symbols")
         
-        # Запуск периодического обновления листингов и синхронизации (каждый час)
+        exchange_task = asyncio.create_task(
+            self.exchange_manager.start(target_symbols=initial_targets)
+        )
+        
+        # Запуск периодического обновления
         listing_update_task = asyncio.create_task(
             self._periodic_listing_update()
         )
@@ -466,6 +523,7 @@ class CryptoArbitrageBotV2:
             await monitoring_task
             listing_update_task.cancel()
             await self.exchange_manager.stop()
+            await self.validator.close_all()
             await self.bot.session.close()
 
 
