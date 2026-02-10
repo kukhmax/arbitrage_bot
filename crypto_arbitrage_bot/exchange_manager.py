@@ -4,7 +4,7 @@
 import asyncio
 import json
 import logging
-from typing import Dict, List
+from typing import Dict, List, Set, Optional
 import websockets
 from datetime import datetime
 
@@ -17,11 +17,19 @@ class ExchangeManager:
     def __init__(self):
         self.prices: Dict[str, Dict[str, float]] = {}  # {symbol: {exchange: price}}
         self.connections = {}
-        self.symbols = []  # Будет заполнено новыми листингами
+        self.target_symbols: Set[str] = set()  # Список символов для отслеживания
         
-    async def start(self):
-        """Запуск всех подключений"""
-        logger.info("Starting exchange connections...")
+    async def start(self, target_symbols: Optional[Set[str]] = None):
+        """
+        Запуск всех подключений
+        Args:
+            target_symbols: Множество символов для отслеживания (например, {'BTCUSDT', 'ETHUSDT'})
+        """
+        if target_symbols:
+            self.target_symbols = target_symbols
+            logger.info(f"Starting exchange connections for {len(self.target_symbols)} target symbols...")
+        else:
+            logger.info("Starting exchange connections for ALL symbols (not recommended)...")
         
         # Запуск подключений к биржам
         tasks = [
@@ -42,16 +50,27 @@ class ExchangeManager:
                 await ws.close()
     
     def update_price(self, exchange: str, symbol: str, price: float):
-        """Обновление цены"""
+        """Обновление цены (только если символ в целевом списке)"""
+        # Если задан целевой список, фильтруем по нему
+        if self.target_symbols and symbol not in self.target_symbols:
+            return
+
         if symbol not in self.prices:
             self.prices[symbol] = {}
         self.prices[symbol][exchange] = price
-        logger.debug(f"{exchange} {symbol}: ${price}")
+        # logger.debug(f"{exchange} {symbol}: ${price}") 
     
     def get_all_prices(self) -> Dict[str, Dict[str, float]]:
         """Получить все текущие цены"""
         return self.prices.copy()
     
+    def update_target_symbols(self, new_symbols: Set[str]):
+        """Обновить список отслеживаемых символов runtime"""
+        self.target_symbols = new_symbols
+        # Очищаем цены для символов, которых больше нет в списке (опционально)
+        # self.prices = {k: v for k, v in self.prices.items() if k in new_symbols}
+        logger.info(f"Updated target symbols list: {len(self.target_symbols)} items")
+
     # ==================== BINANCE ====================
     async def connect_binance(self):
         """Подключение к Binance WebSocket"""
@@ -63,7 +82,7 @@ class ExchangeManager:
                     logger.info("Connected to Binance")
                     self.connections['binance'] = ws
                     
-                    # Подписка на все мини-тикеры
+                    # Подписка на все мини-тикеры (фильтрация на клиенте)
                     subscribe_msg = {
                         "method": "SUBSCRIBE",
                         "params": ["!miniTicker@arr"],
@@ -80,7 +99,6 @@ class ExchangeManager:
                                         symbol = ticker['s']  # BTCUSDT
                                         price = float(ticker['c'])
                                         
-                                        # Фильтр новых листингов (можно настроить)
                                         if symbol.endswith('USDT'):
                                             self.update_price('Binance', symbol, price)
                         except Exception as e:
@@ -142,11 +160,37 @@ class ExchangeManager:
                     logger.info("Connected to Bybit")
                     self.connections['bybit'] = ws
                     
-                    # Подписка на все тикеры
+                    # Bybit требует подписки на конкретные тикеры.
+                    # "tickers.BTCUSDT"
+                    # Если список слишком большой, это может быть проблемой.
+                    # Но Bybit не имеет канала "все тикеры" в V5 public stream так просто.
+                    # WORKAROUND: Для стратегии BingX список ограничен (~100-300 токенов).
+                    # Мы будем динамически подписываться.
+                    
+                    # Пока используем простую подписку, но в идеале нужно батчами.
+                    # TODO: Улучшить подписку для Bybit
+                    
                     subscribe_msg = {
                         "op": "subscribe",
-                        "args": ["tickers.BTCUSDT", "tickers.ETHUSDT"]  # Можно расширить
+                        "args": ["tickers.BTCUSDT"]  # Заглушка, нужно динамически
                     }
+                    # В текущей архитектуре мы подпишемся на топ валют, а фильтрация в update_price
+                    # Но Bybit не шлет все.
+                    
+                    # NOTE: Для полноценной работы с Bybit по списку target_symbols 
+                    # нужно формировать список топиков.
+                    # Мы сделаем это при подключении, если target_symbols не пуст.
+                    
+                    topics = []
+                    if self.target_symbols:
+                        # Берем первые 50 для теста, т.к. лимит на сообщение
+                        for s in list(self.target_symbols)[:50]: 
+                           topics.append(f"tickers.{s}")
+                    else:
+                        topics = ["tickers.BTCUSDT", "tickers.ETHUSDT"]
+
+                    subscribe_msg["args"] = topics
+                    
                     await ws.send(json.dumps(subscribe_msg))
                     
                     async for message in ws:
@@ -178,12 +222,27 @@ class ExchangeManager:
                     logger.info("Connected to Gate.io")
                     self.connections['gateio'] = ws
                     
-                    # Подписка на тикеры
+                    # Gate.io поддерживает подписку "все тикеры"? Нет, нужно перечислять.
+                    # Но можно подписаться на !all? Нет.
+                    # Используем список target_symbols
+                    
+                    payload = ["BTC_USDT"]
+                    if self.target_symbols:
+                        # Gate формат: BTC_USDT
+                        # Преобразуем BTCUSDT -> BTC_USDT (примерно, не всегда точно)
+                        # Это сложно сделать точно без маппинга.
+                        # Попробуем вставить "_" перед последними 4 символами (USDT)
+                        payload = []
+                        for s in list(self.target_symbols)[:100]:
+                             if s.endswith('USDT'):
+                                 base = s[:-4]
+                                 payload.append(f"{base}_USDT")
+                    
                     subscribe_msg = {
                         "time": int(datetime.now().timestamp()),
                         "channel": "spot.tickers",
                         "event": "subscribe",
-                        "payload": ["BTC_USDT", "ETH_USDT"]  # Можно расширить
+                        "payload": payload
                     }
                     await ws.send(json.dumps(subscribe_msg))
                     
@@ -216,7 +275,7 @@ class ExchangeManager:
                     logger.info("Connected to MEXC")
                     self.connections['mexc'] = ws
                     
-                    # Подписка на все мини-тикеры (аналогично Binance)
+                    # Подписка на все мини-тикеры
                     subscribe_msg = {
                         "method": "SUBSCRIPTION",
                         "params": ["spot@public.miniTickers.v3.api"]

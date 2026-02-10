@@ -2,8 +2,10 @@
 Детектор арбитражных возможностей
 """
 import logging
-from typing import Dict, List
+from typing import Dict, List, Optional
 from datetime import datetime
+
+from config import DEFAULT_TRADING_FEE
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +21,7 @@ class ArbitrageDetector:
         self.threshold = threshold
         self.last_alerts = {}  # Для предотвращения спама {symbol: timestamp}
         self.alert_cooldown = 60  # Секунды между повторными уведомлениями
+        self.trading_fee = DEFAULT_TRADING_FEE  # Комиссия биржи (0.1%)
     
     def find_opportunities(self, prices: Dict[str, Dict[str, float]]) -> List[Dict]:
         """
@@ -49,7 +52,7 @@ class ArbitrageDetector:
         self, 
         symbol: str, 
         exchange_prices: Dict[str, float]
-    ) -> Dict | None:
+    ) -> Optional[Dict]:
         """
         Проверка арбитража для одного символа
         
@@ -70,18 +73,25 @@ class ArbitrageDetector:
         min_price = exchange_prices[min_exchange]
         max_price = exchange_prices[max_exchange]
         
-        # Вычисляем процент расхождения
-        spread_percent = ((max_price - min_price) / min_price) * 100
+        # Вычисляем грязный спред (без учета комиссий)
+        gross_spread_percent = ((max_price - min_price) / min_price) * 100
         
-        # Проверяем, превышает ли порог
-        if spread_percent >= self.threshold:
+        # Вычисляем чистую прибыль (с учетом комиссий)
+        # Комиссия берется дважды: при покупке и при продаже
+        # Пример: 0.1% * 2 = 0.2%
+        total_fees_percent = self.trading_fee * 2
+        net_profit_percent = gross_spread_percent - total_fees_percent
+        
+        # Проверяем, превышает ли чистая прибыль порог
+        if net_profit_percent >= self.threshold:
             return {
                 'symbol': symbol,
                 'buy_exchange': min_exchange,
                 'sell_exchange': max_exchange,
                 'buy_price': min_price,
                 'sell_price': max_price,
-                'spread_percent': spread_percent,
+                'spread_percent': gross_spread_percent,  # Грязный спред
+                'net_profit_percent': net_profit_percent, # Чистая прибыль
                 'spread_amount': max_price - min_price,
                 'timestamp': datetime.now().isoformat()
             }
@@ -117,7 +127,11 @@ class ArbitrageDetector:
             min_price = min(exchange_prices.values())
             max_price = max(exchange_prices.values())
             avg_price = sum(exchange_prices.values()) / len(exchange_prices)
-            spread_percent = ((max_price - min_price) / min_price) * 100
+            
+            # Считаем и грязный спред, и чистую прибыль
+            gross_spread_percent = ((max_price - min_price) / min_price) * 100
+            total_fees_percent = self.trading_fee * 2
+            net_profit_percent = gross_spread_percent - total_fees_percent
             
             stats.append({
                 'symbol': symbol,
@@ -125,15 +139,16 @@ class ArbitrageDetector:
                 'min_price': min_price,
                 'max_price': max_price,
                 'avg_price': avg_price,
-                'spread_percent': spread_percent,
+                'spread_percent': gross_spread_percent,
+                'net_profit_percent': net_profit_percent,
                 'exchanges': list(exchange_prices.keys())
             })
         
-        # Сортируем по проценту расхождения
-        stats.sort(key=lambda x: x['spread_percent'], reverse=True)
+        # Сортируем по чистой прибыли
+        stats.sort(key=lambda x: x['net_profit_percent'], reverse=True)
         
         return {
             'total_symbols': len(stats),
             'top_spreads': stats[:10],  # Топ 10 расхождений
-            'opportunities_count': sum(1 for s in stats if s['spread_percent'] >= self.threshold)
+            'opportunities_count': sum(1 for s in stats if s['net_profit_percent'] >= self.threshold)
         }

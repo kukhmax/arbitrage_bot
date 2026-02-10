@@ -3,6 +3,7 @@
 """
 import asyncio
 import logging
+import json
 from datetime import datetime, timedelta
 from typing import Dict, Set
 import aiohttp
@@ -13,15 +14,59 @@ logger = logging.getLogger(__name__)
 class NewListingTracker:
     """Отслеживание новых листингов на биржах"""
     
-    def __init__(self, days_back: int = 7):
+    def __init__(self, days_back: int = 90):
         """
         Args:
-            days_back: Сколько дней назад считать листинг "новым"
+            days_back: Сколько дней назад считать листинг "новым" (по умолчанию 90 дней для BingX стратегии)
         """
         self.days_back = days_back
         self.new_symbols: Set[str] = set()
         self.last_update = None
         
+    async def fetch_bingx_new_listings(self) -> Set[str]:
+        """Получить новые листинги с BingX (Master List)"""
+        url = "https://open-api.bingx.com/openApi/spot/v1/common/symbols"
+        headers = {
+            "User-Agent": "Mozilla/5.0",
+            "Accept": "application/json"
+        }
+        
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(url, headers=headers) as response:
+                    if response.status == 200:
+                        text = await response.text()
+                        data = json.loads(text)
+                        
+                        if data.get('code') == 0:
+                            new_symbols = set()
+                            cutoff_ms = int((datetime.now() - timedelta(days=self.days_back)).timestamp() * 1000)
+                            
+                            for symbol_info in data.get('data', {}).get('symbols', []):
+                                symbol = symbol_info.get('symbol', '')
+                                
+                                # Фильтруем только USDT пары
+                                if not symbol.endswith('-USDT'):
+                                    continue
+                                
+                                # Приводим к формату без дефиса: BTC-USDT -> BTCUSDT
+                                clean_symbol = symbol.replace('-', '')
+                                
+                                # Проверяем дату листинга
+                                time_online = symbol_info.get('timeOnline', 0)
+                                if time_online and time_online > cutoff_ms:
+                                    new_symbols.add(clean_symbol)
+                            
+                            logger.info(f"BingX: Found {len(new_symbols)} new USDT pairs (last {self.days_back} days)")
+                            return new_symbols
+                        else:
+                            logger.error(f"BingX API error: {data.get('msg')}")
+                            
+        except Exception as e:
+            logger.error(f"Error fetching BingX listings: {e}")
+        
+        return set()
+
     async def fetch_binance_new_listings(self) -> Set[str]:
         """Получить новые листинги с Binance"""
         url = "https://api.binance.com/api/v3/exchangeInfo"
@@ -31,24 +76,14 @@ class NewListingTracker:
                 async with session.get(url) as response:
                     if response.status == 200:
                         data = await response.json()
-                        
-                        cutoff_date = datetime.now() - timedelta(days=self.days_back)
                         new_symbols = set()
                         
                         for symbol_info in data.get('symbols', []):
-                            # Binance не предоставляет точную дату листинга через API
-                            # Можно использовать другие признаки или внешние источники
                             symbol = symbol_info['symbol']
-                            
-                            # Фильтруем только USDT пары
                             if symbol.endswith('USDT') and symbol_info['status'] == 'TRADING':
-                                # Здесь можно добавить дополнительную логику
-                                # для определения новизны (например, через объем торгов)
                                 new_symbols.add(symbol)
                         
-                        logger.info(f"Binance: Found {len(new_symbols)} USDT pairs")
                         return new_symbols
-                        
         except Exception as e:
             logger.error(f"Error fetching Binance listings: {e}")
             return set()
@@ -62,28 +97,15 @@ class NewListingTracker:
                 async with session.get(url) as response:
                     if response.status == 200:
                         data = await response.json()
-                        
                         new_symbols = set()
                         
                         for inst in data.get('data', []):
                             inst_id = inst.get('instId', '')
-                            
-                            # Конвертируем BTC-USDT в BTCUSDT
                             if '-USDT' in inst_id:
                                 symbol = inst_id.replace('-', '')
-                                
-                                # Проверяем дату листинга
-                                list_time = inst.get('listTime')
-                                if list_time:
-                                    list_date = datetime.fromtimestamp(int(list_time) / 1000)
-                                    cutoff_date = datetime.now() - timedelta(days=self.days_back)
-                                    
-                                    if list_date >= cutoff_date:
-                                        new_symbols.add(symbol)
+                                new_symbols.add(symbol)
                         
-                        logger.info(f"OKX: Found {len(new_symbols)} new USDT pairs")
                         return new_symbols
-                        
         except Exception as e:
             logger.error(f"Error fetching OKX listings: {e}")
             return set()
@@ -97,25 +119,14 @@ class NewListingTracker:
                 async with session.get(url) as response:
                     if response.status == 200:
                         data = await response.json()
-                        
                         new_symbols = set()
                         
                         for inst in data.get('result', {}).get('list', []):
                             symbol = inst.get('symbol', '')
-                            
-                            if symbol.endswith('USDT'):
-                                # Bybit предоставляет launchTime
-                                launch_time = inst.get('launchTime')
-                                if launch_time:
-                                    launch_date = datetime.fromtimestamp(int(launch_time) / 1000)
-                                    cutoff_date = datetime.now() - timedelta(days=self.days_back)
-                                    
-                                    if launch_date >= cutoff_date:
-                                        new_symbols.add(symbol)
+                            if symbol.endswith('USDT') and inst.get('status') == 'Trading':
+                                new_symbols.add(symbol)
                         
-                        logger.info(f"Bybit: Found {len(new_symbols)} new USDT pairs")
                         return new_symbols
-                        
         except Exception as e:
             logger.error(f"Error fetching Bybit listings: {e}")
             return set()
@@ -129,24 +140,15 @@ class NewListingTracker:
                 async with session.get(url) as response:
                     if response.status == 200:
                         data = await response.json()
-                        
                         new_symbols = set()
                         
                         for pair in data:
                             pair_id = pair.get('id', '')
-                            
-                            # Конвертируем BTC_USDT в BTCUSDT
-                            if '_USDT' in pair_id:
+                            if '_USDT' in pair_id and pair.get('trade_status') == 'tradable':
                                 symbol = pair_id.replace('_', '')
-                                
-                                # Gate.io не всегда предоставляет дату листинга
-                                # Используем статус торговли
-                                if pair.get('trade_status') == 'tradable':
-                                    new_symbols.add(symbol)
+                                new_symbols.add(symbol)
                         
-                        logger.info(f"Gate.io: Found {len(new_symbols)} USDT pairs")
                         return new_symbols
-                        
         except Exception as e:
             logger.error(f"Error fetching Gate.io listings: {e}")
             return set()
@@ -160,55 +162,47 @@ class NewListingTracker:
                 async with session.get(url) as response:
                     if response.status == 200:
                         data = await response.json()
-                        
                         new_symbols = set()
                         
                         for symbol_info in data.get('symbols', []):
                             symbol = symbol_info.get('symbol', '')
-                            
-                            # Фильтруем только USDT пары
                             if symbol.endswith('USDT') and symbol_info.get('status') == 'ENABLED':
-                                # MEXC не предоставляет дату листинга через exchangeInfo
-                                # Можно использовать другие признаки или внешние источники
                                 new_symbols.add(symbol)
                         
-                        logger.info(f"MEXC: Found {len(new_symbols)} USDT pairs")
                         return new_symbols
-                        
         except Exception as e:
             logger.error(f"Error fetching MEXC listings: {e}")
             return set()
     
     async def update_new_listings(self) -> Set[str]:
         """
-        Обновить список новых листингов со всех бирж
+        Обновить список новых листингов.
+        Стратегия: Берем ВСЕ новые листинги с BingX (за последние days_back дней)
+        и считаем их целевым списком.
         
         Returns:
             Множество символов новых листингов
         """
-        logger.info("Updating new listings...")
+        logger.info(f"Updating new listings (Strategy: BingX last {self.days_back} days)...")
         
-        # Параллельно запрашиваем все биржи
-        results = await asyncio.gather(
-            self.fetch_binance_new_listings(),
-            self.fetch_okx_new_listings(),
-            self.fetch_bybit_new_listings(),
-            self.fetch_gateio_new_listings(),
-            self.fetch_mexc_new_listings(),
-            return_exceptions=True
-        )
+        # 1. Получаем мастер-список с BingX
+        bingx_symbols = await self.fetch_bingx_new_listings()
         
-        # Объединяем результаты
-        all_new_symbols = set()
-        for result in results:
-            if isinstance(result, set):
-                all_new_symbols.update(result)
+        if not bingx_symbols:
+            logger.warning("No symbols found on BingX or API failed. Keeping previous list if exists.")
+            if self.new_symbols:
+                return self.new_symbols
+            return set()
+            
+        # 2. (Опционально) Можно проверить, какие из этих символов есть на других биржах,
+        # но ExchangeManager и так будет пытаться подписаться только на существующие.
+        # Поэтому просто используем список BingX как мастер-список.
         
-        self.new_symbols = all_new_symbols
+        self.new_symbols = bingx_symbols
         self.last_update = datetime.now()
         
-        logger.info(f"Total unique new symbols: {len(all_new_symbols)}")
-        return all_new_symbols
+        logger.info(f"Target list updated: {len(self.new_symbols)} symbols from BingX")
+        return self.new_symbols
     
     def is_new_listing(self, symbol: str) -> bool:
         """Проверить, является ли символ новым листингом"""
@@ -221,7 +215,6 @@ class NewListingTracker:
     async def start_periodic_update(self, interval_hours: int = 1):
         """
         Запустить периодическое обновление новых листингов
-        
         Args:
             interval_hours: Интервал обновления в часах
         """
@@ -236,14 +229,16 @@ class NewListingTracker:
 
 # Пример использования
 async def main():
-    tracker = NewListingTracker(days_back=7)
+    tracker = NewListingTracker(days_back=90)
     
     # Получить новые листинги
     new_symbols = await tracker.update_new_listings()
     
-    print(f"Новых листингов найдено: {len(new_symbols)}")
-    for symbol in sorted(new_symbols):
+    print(f"Новых листингов найдено (BingX): {len(new_symbols)}")
+    for symbol in sorted(list(new_symbols))[:10]:
         print(f"  - {symbol}")
+    if len(new_symbols) > 10:
+        print("  ...")
 
 
 if __name__ == "__main__":
