@@ -13,6 +13,7 @@ from config import TELEGRAM_BOT_TOKEN, ALERT_THRESHOLD
 from exchange_manager import ExchangeManager
 from arbitrage_detector import ArbitrageDetector
 from new_listing_tracker import NewListingTracker
+from database import DatabaseManager
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,7 +28,8 @@ class CryptoArbitrageBotV2:
         self.dp = Dispatcher()
         self.exchange_manager = ExchangeManager()
         self.arbitrage_detector = ArbitrageDetector(threshold=ALERT_THRESHOLD)
-        self.listing_tracker = NewListingTracker(days_back=7)
+        self.listing_tracker = NewListingTracker(days_back=90)
+        self.db = DatabaseManager()
         
         self.subscribers: Set[int] = set()
         self.new_listing_subscribers: Set[int] = set()
@@ -103,7 +105,7 @@ class CryptoArbitrageBotV2:
             filter_status = "только новые листинги" if self.filter_new_only else "все пары"
             await message.answer(
                 f"🔔 Вы подписались на уведомления!\n"
-                f"📊 Порог: {self.arbitrage_detector.threshold}%\n"
+                f"📊 Порог (чистая прибыль): {self.arbitrage_detector.threshold}%\n"
                 f"🎯 Фильтр: {filter_status}"
             )
             logger.info(f"User {user_id} subscribed")
@@ -126,13 +128,19 @@ class CryptoArbitrageBotV2:
         last_update = self.listing_tracker.last_update
         update_str = last_update.strftime('%H:%M:%S') if last_update else "никогда"
         
+        # Получаем статистику из БД
+        db_stats = self.db.get_stats()
+        total_events = db_stats.get('total_events', 0)
+        
         status_text = (
             f"📊 <b>Статус мониторинга:</b>\n\n"
             f"Мониторинг: {'🟢 Активен' if self.is_monitoring else '🔴 Неактивен'}\n"
             f"Отслеживается пар: {prices_count}\n"
             f"Новых листингов: {new_count}\n"
             f"Подписчиков: {len(self.subscribers)}\n"
-            f"Порог: {self.arbitrage_detector.threshold}%\n"
+            f"Порог (чистая прибыль): {self.arbitrage_detector.threshold}%\n"
+            f"Комиссия биржи: {self.arbitrage_detector.trading_fee}%\n"
+            f"Найдено (История): {total_events}\n"
             f"Фильтр новых: {'✅ Вкл' if self.filter_new_only else '❌ Выкл'}\n"
             f"Обновлено: {update_str}"
         )
@@ -261,12 +269,17 @@ class CryptoArbitrageBotV2:
         
         stats = self.arbitrage_detector.get_statistics(prices)
         
+        # Статистика из БД
+        db_stats = self.db.get_stats()
+        
         text = (
-            f"📊 <b>Статистика расхождений:</b>\n\n"
-            f"Всего символов: {stats['total_symbols']}\n"
-            f"Возможностей (>{self.arbitrage_detector.threshold}%): "
-            f"{stats['opportunities_count']}\n\n"
-            f"<b>Топ-10 расхождений:</b>\n\n"
+            f"📊 <b>Статистика рынка:</b>\n\n"
+            f"Всего отслеживается: {stats['total_symbols']}\n"
+            f"Потенциальных возможностей: {stats['opportunities_count']}\n"
+            f"История (Всего): {db_stats.get('total_events', 0)}\n"
+            f"Макс. профит (История): {db_stats.get('max_profit', 0):.2f}%\n"
+            f"Топ пара (История): {db_stats.get('top_pair', 'N/A')}\n\n"
+            f"🔝 <b>Топ-10 текущих расхождений (NET Profit):</b>\n"
         )
         
         for i, item in enumerate(stats['top_spreads'][:10], 1):
@@ -275,7 +288,8 @@ class CryptoArbitrageBotV2:
             
             text += (
                 f"{i}. <b>{item['symbol']}{new_badge}</b>\n"
-                f"   Разница: {item['spread_percent']:.2f}%\n"
+                f"   Спред: {item['spread_percent']:.2f}%\n"
+                f"   Чистая прибыль: <b>{item['net_profit_percent']:.2f}%</b>\n"
                 f"   Биржи: {', '.join(item['exchanges'])}\n\n"
             )
         
@@ -283,16 +297,19 @@ class CryptoArbitrageBotV2:
     
     async def send_arbitrage_alert(self, opportunity: Dict):
         """Отправка уведомления об арбитраже"""
+        # Сохранение в БД
+        self.db.save_opportunity(opportunity)
+        
         is_new = opportunity['symbol'] in self.listing_tracker.get_new_symbols()
         new_badge = " 🆕 НОВЫЙ ЛИСТИНГ!" if is_new else ""
         
         alert_text = (
             f"🚨 <b>АРБИТРАЖНАЯ ВОЗМОЖНОСТЬ!{new_badge}</b>\n\n"
             f"💰 Пара: <b>{opportunity['symbol']}</b>\n"
-            f"📊 Разница: <b>{opportunity['spread_percent']:.2f}%</b>\n\n"
+            f"📊 Спред: {opportunity['spread_percent']:.2f}%\n"
+            f"💵 <b>Чистая прибыль: {opportunity['net_profit_percent']:.2f}%</b>\n\n"
             f"📉 Купить на {opportunity['buy_exchange']}: ${opportunity['buy_price']:.6f}\n"
             f"📈 Продать на {opportunity['sell_exchange']}: ${opportunity['sell_price']:.6f}\n\n"
-            f"💵 Потенциальная прибыль: {opportunity['spread_percent']:.2f}%\n"
             f"⏰ {datetime.now().strftime('%H:%M:%S')}"
         )
         
@@ -332,17 +349,39 @@ class CryptoArbitrageBotV2:
                 logger.error(f"Error in monitoring: {e}")
                 await asyncio.sleep(5)
     
+    async def _periodic_listing_update(self):
+        """Периодическое обновление списка и синхронизация с ExchangeManager"""
+        while self.is_monitoring:
+            try:
+                # Ждем 1 час (3600 сек)
+                await asyncio.sleep(3600)
+                
+                logger.info("Executing periodic listing update...")
+                new_tokens = await self.listing_tracker.update_new_listings()
+                
+                if new_tokens:
+                    self.exchange_manager.update_target_symbols(new_tokens)
+                    
+            except Exception as e:
+                logger.error(f"Error in periodic update: {e}")
+                await asyncio.sleep(300)
+
     async def start(self):
         """Запуск бота"""
+        # Инициализация БД
+        self.db.init_db()
+        
         # Первичное обновление новых листингов
         await self.listing_tracker.update_new_listings()
         
-        # Запуск подключений к биржам
-        await self.exchange_manager.start()
+        # Запуск подключений к биржам (с фильтром по BingX)
+        initial_targets = self.listing_tracker.get_new_symbols()
+        logger.info(f"Initializing ExchangeManager with {len(initial_targets)} target symbols")
+        await self.exchange_manager.start(target_symbols=initial_targets)
         
-        # Запуск периодического обновления листингов (каждый час)
+        # Запуск периодического обновления листингов и синхронизации (каждый час)
         listing_update_task = asyncio.create_task(
-            self.listing_tracker.start_periodic_update(interval_hours=1)
+            self._periodic_listing_update()
         )
         
         # Запуск мониторинга арбитража
