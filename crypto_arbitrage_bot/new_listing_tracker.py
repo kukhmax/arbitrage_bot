@@ -41,7 +41,9 @@ class NewListingTracker:
                     try:
                         listing_ts = float(create_time)
                         if listing_ts >= cutoff_ts:
-                            new_listings.add(symbol)
+                            base = market.get('base')
+                            if base:
+                                new_listings.add(base)
                     except (ValueError, TypeError):
                         continue
                         
