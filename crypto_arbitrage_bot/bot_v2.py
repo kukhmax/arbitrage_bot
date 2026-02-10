@@ -5,9 +5,9 @@ import asyncio
 import logging
 from datetime import datetime
 from typing import Dict, Set
-from aiogram import Bot, Dispatcher, types
+from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import Command
-from aiogram.types import Message
+from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 
 from config import TELEGRAM_BOT_TOKEN, ALERT_THRESHOLD
 from exchange_manager import ExchangeManager
@@ -53,27 +53,86 @@ class CryptoArbitrageBotV2:
         self.dp.message.register(self.cmd_new_listings, Command("new_listings"))
         self.dp.message.register(self.cmd_filter, Command("filter"))
         self.dp.message.register(self.cmd_stats, Command("stats"))
+        
+        # Регистрация обработчика callback-запросов (нажатия кнопок)
+        self.dp.callback_query.register(self.process_callback)
+
+    def get_main_keyboard(self):
+        """Создание клавиатуры главного меню"""
+        buttons = [
+            [
+                InlineKeyboardButton(text="💎 Надежные (3+ биржи)", callback_data="tokens_3plus"),
+                InlineKeyboardButton(text="🆕 Новые Листинги", callback_data="new_listings")
+            ],
+            [
+                InlineKeyboardButton(text="📊 Топ Спреды", callback_data="top_spreads"),
+                InlineKeyboardButton(text="⚙️ Статус", callback_data="status")
+            ],
+            [
+                InlineKeyboardButton(text="🔗 Веб-Дашборд", url="http://localhost:8000")
+            ]
+        ]
+        return InlineKeyboardMarkup(inline_keyboard=buttons)
     
     async def cmd_start(self, message: Message):
         """Обработчик команды /start"""
+        user_name = message.from_user.first_name
         welcome_text = (
-            "🤖 <b>Добро пожаловать в Crypto Arbitrage Bot V2!</b>\n\n"
-            "Я помогу вам отслеживать арбитражные возможности между биржами "
-            "с фокусом на недавно залистенные токены.\n\n"
-            "📊 <b>Поддерживаемые биржи:</b>\n"
-            "• Binance\n"
-            "• OKX\n"
-            "• Bybit\n"
-            "• Gate.io\n"
-            "• MEXC\n\n"
-            "✨ <b>Новые возможности:</b>\n"
-            "• Отслеживание новых листингов (до 7 дней)\n"
-            "• Фильтрация только новых токенов\n"
-            "• Уведомления о новых листингах\n"
-            "• Расширенная статистика\n\n"
-            "Используйте /help для списка команд."
+            f"👋 Привет, {user_name}!\n\n"
+            f"Я бот для поиска арбитража криптовалют 📈.\n"
+            f"Я мониторю цены на Binance, OKX, Bybit, Gate.io и MEXC.\n\n"
+            f"<b>Выберите действие:</b>"
         )
-        await message.answer(welcome_text, parse_mode="HTML")
+        await message.answer(welcome_text, parse_mode="HTML", reply_markup=self.get_main_keyboard())
+
+    async def process_callback(self, callback: CallbackQuery):
+        """Обработка нажатий на кнопки"""
+        action = callback.data
+        
+        try:
+            if action == "tokens_3plus":
+                await self.show_reliable_tokens(callback.message)
+            elif action == "new_listings":
+                await self.cmd_new_listings(callback.message) # Changed from cmd_list to cmd_new_listings
+            elif action == "top_spreads":
+                await self.cmd_stats(callback.message)
+            elif action == "status":
+                await self.cmd_status(callback.message)
+            
+            # Отвечаем на callback, чтобы убрать часики
+            await callback.answer()
+            
+        except Exception as e:
+            logger.error(f"Error processing callback {action}: {e}")
+            await callback.answer("❌ Произошла ошибка", show_alert=True)
+
+    async def show_reliable_tokens(self, message: Message):
+        """Показать токены, которые торгуются на 3+ биржах"""
+        prices = self.exchange_manager.get_all_prices()
+        
+        reliable_tokens = []
+        for symbol, exchanges in prices.items():
+            if len(exchanges) >= 3:
+                reliable_tokens.append((symbol, len(exchanges)))
+        
+        if not reliable_tokens:
+            await message.answer("❌ Нет токенов, торгующихся на 3 и более биржах.")
+            return
+            
+        # Сортируем по количеству бирж (по убыванию), затем по алфавиту
+        reliable_tokens.sort(key=lambda x: (-x[1], x[0]))
+        
+        text = f"💎 <b>Надежные токены (3+ биржи):</b>\nНайдено: {len(reliable_tokens)}\n\n"
+        
+        for i, (symbol, count) in enumerate(reliable_tokens[:50], 1):
+            is_new = symbol in self.listing_tracker.get_new_symbols()
+            new_badge = " 🆕" if is_new else ""
+            text += f"{i}. <b>{symbol}</b> ({count} бирж){new_badge}\n"
+            
+        if len(reliable_tokens) > 50:
+            text += f"\n... и ещё {len(reliable_tokens) - 50}"
+            
+        await message.answer(text, parse_mode="HTML")
     
     async def cmd_help(self, message: Message):
         """Обработчик команды /help"""
