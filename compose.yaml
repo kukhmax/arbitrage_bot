@@ -3,6 +3,8 @@ services:
     build: .
     image: arb-scanner:local
     restart: unless-stopped          # поднимается сам после перезагрузки сервера
+    mem_limit: 256m                  # на сервере работают и другие проекты
+    cpus: 0.5
     env_file:
       - path: .env
         required: false

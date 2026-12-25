@@ -28,6 +28,7 @@ sources:
   extended:                  # 1000 запросов в минуту
     base_url: https://api.starknet.extended.exchange/api/v1
     limit: {capacity: 600, period_s: 60}
+    timeout_s: 30            # info/markets (1 МБ) с сервера отвечал 7,3 с
   pendle:                    # 200 CU/мин и 200 000 CU/нед; 19 CU/мин не превысит недельный
     base_url: https://api-v2.pendle.finance/core
     limit: {capacity: 19, period_s: 60}
