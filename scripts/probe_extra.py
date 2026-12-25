@@ -71,24 +71,41 @@ def word(value: int) -> str:
 
 
 def eth_call(name: str, to: str, data: str) -> None:
-    fetch("ethereum", name, ETH_RPC, {
-        "jsonrpc": "2.0", "id": 1, "method": "eth_call",
-        "params": [{"to": to, "data": data}, "latest"],
-    })
+    fetch(
+        "ethereum",
+        name,
+        ETH_RPC,
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "eth_call",
+            "params": [{"to": to, "data": data}, "latest"],
+        },
+    )
     time.sleep(0.3)
 
 
 def probe_history() -> None:
     for days in (90, 1000):
         start = NOW - days * DAY
-        fetch("hyperliquid", f"history_{days}d_BTC", HL,
-              {"type": "fundingHistory", "coin": "BTC", "startTime": start * 1000})
+        fetch(
+            "hyperliquid",
+            f"history_{days}d_BTC",
+            HL,
+            {"type": "fundingHistory", "coin": "BTC", "startTime": start * 1000},
+        )
         time.sleep(3)
-        fetch("lighter", f"history_{days}d_BTC",
-              f"{LIGHTER}/fundings?market_id=1&resolution=1h&start_timestamp={start}"
-              f"&end_timestamp={NOW}&count_back=0")
-        fetch("extended", f"history_{days}d_BTC",
-              f"{EXTENDED}/info/BTC-USD/funding?startTime={start * 1000}&endTime={NOW * 1000}")
+        fetch(
+            "lighter",
+            f"history_{days}d_BTC",
+            f"{LIGHTER}/fundings?market_id=1&resolution=1h&start_timestamp={start}"
+            f"&end_timestamp={NOW}&count_back=0",
+        )
+        fetch(
+            "extended",
+            f"history_{days}d_BTC",
+            f"{EXTENDED}/info/BTC-USD/funding?startTime={start * 1000}&endTime={NOW * 1000}",
+        )
     for coin in ("BTC", "ETH"):
         time.sleep(10)
         fetch("hyperliquid", f"l2Book_{coin}", HL, {"type": "l2Book", "coin": coin})
@@ -97,8 +114,9 @@ def probe_history() -> None:
 def probe_pendle_all() -> None:
     skip, total = 0, 1
     while skip < total:
-        page = fetch("pendle", f"markets_page_{skip:04d}",
-                     f"{PENDLE}/v2/markets/all?limit=100&skip={skip}")
+        page = fetch(
+            "pendle", f"markets_page_{skip:04d}", f"{PENDLE}/v2/markets/all?limit=100&skip={skip}"
+        )
         if page is None:
             break
         total, skip = page["total"], skip + 100
@@ -109,8 +127,11 @@ def probe_morpho_all() -> None:
     cursor, page_no = "", 0
     while True:
         suffix = f"&cursor={cursor}" if cursor else ""
-        page = fetch("morpho", f"markets_listed_{page_no:03d}",
-                     f"{MORPHO}/markets?listed=true&limit=100{suffix}")
+        page = fetch(
+            "morpho",
+            f"markets_listed_{page_no:03d}",
+            f"{MORPHO}/markets?listed=true&limit=100{suffix}",
+        )
         if page is None or not page.get("cursor") or page_no > 60:
             break
         cursor, page_no = page["cursor"], page_no + 1
@@ -124,8 +145,11 @@ def probe_aave_markets() -> None:
 
 
 def probe_lst_eth() -> None:
-    fetch("lido", "request-time-calculate",
-          "https://wq-api.lido.fi/v2/request-time/calculate?amount=1")
+    fetch(
+        "lido",
+        "request-time-calculate",
+        "https://wq-api.lido.fi/v2/request-time/calculate?amount=1",
+    )
     one = 10**18
     eth_call("wsteth_stEthPerToken", WSTETH, "0x035faf82")
     eth_call("reth_getExchangeRate", RETH, "0xe6aa216c")
@@ -135,21 +159,32 @@ def probe_lst_eth() -> None:
     for name, token in (("wsteth", WSTETH), ("reth", RETH)):
         for fee in (100, 500):
             data = "0xf7729d43" + word(int(token, 16)) + word(int(WETH, 16))
-            eth_call(f"uniswap_{name}_weth_{fee}", UNISWAP_QUOTER,
-                     data + word(fee) + word(one) + word(0))
+            eth_call(
+                f"uniswap_{name}_weth_{fee}", UNISWAP_QUOTER, data + word(fee) + word(one) + word(0)
+            )
 
 
 def probe_lst_sol() -> None:
     for name, address in SOL_ACCOUNTS.items():
-        fetch("solana", name, SOL_RPC, {
-            "jsonrpc": "2.0", "id": 1, "method": "getAccountInfo",
-            "params": [address, {"encoding": "base64"}],
-        })
+        fetch(
+            "solana",
+            name,
+            SOL_RPC,
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "getAccountInfo",
+                "params": [address, {"encoding": "base64"}],
+            },
+        )
         time.sleep(1)
     for name, mint in MINTS.items():  # продаём SOL, покупаем LST на 1 SOL
-        fetch("jupiter", f"order_sol_{name}",
-              "https://api.jup.ag/swap/v2/order"
-              f"?inputMint={SOL_MINT}&outputMint={mint}&amount={10**9}")
+        fetch(
+            "jupiter",
+            f"order_sol_{name}",
+            "https://api.jup.ag/swap/v2/order"
+            f"?inputMint={SOL_MINT}&outputMint={mint}&amount={10**9}",
+        )
         time.sleep(2.5)
 
 
@@ -169,26 +204,37 @@ def probe_samples() -> None:
     while page is not None:
         for market in page["results"]:
             if market["pt"].lower() == f"1-{PT_REUSD}".lower():
-                fetch("pendle", "history_reusd",
-                      f"{PENDLE}/v3/1/markets/{market['address']}/historical-data")
+                fetch(
+                    "pendle",
+                    "history_reusd",
+                    f"{PENDLE}/v3/1/markets/{market['address']}/historical-data",
+                )
                 return
         skip += 100
         if skip >= page["total"]:
             return
-        page = fetch("pendle", "markets_reusd_lookup",
-                     f"{PENDLE}/v2/markets/all?limit=100&skip={skip}")
+        page = fetch(
+            "pendle", "markets_reusd_lookup", f"{PENDLE}/v2/markets/all?limit=100&skip={skip}"
+        )
 
 
 def probe_lighter_sign() -> None:
     details = fetch("lighter", "orderBookDetails", f"{LIGHTER}/orderBookDetails")
     for market in (details or {}).get("order_book_details", []):
         if market["symbol"] in ("AAVE", "ONDO"):
-            fetch("lighter", f"fundings_sign_{market['symbol']}",
-                  f"{LIGHTER}/fundings?market_id={market['market_id']}&resolution=1h"
-                  f"&start_timestamp={NOW - 6 * 3600}&end_timestamp={NOW}&count_back=0")
+            fetch(
+                "lighter",
+                f"fundings_sign_{market['symbol']}",
+                f"{LIGHTER}/fundings?market_id={market['market_id']}&resolution=1h"
+                f"&start_timestamp={NOW - 6 * 3600}&end_timestamp={NOW}&count_back=0",
+            )
     fetch("lighter", "funding-rates", f"{LIGHTER}/funding-rates")
-    fetch("hyperliquid", "history_from_zero_BTC", HL,
-          {"type": "fundingHistory", "coin": "BTC", "startTime": 0})
+    fetch(
+        "hyperliquid",
+        "history_from_zero_BTC",
+        HL,
+        {"type": "fundingHistory", "coin": "BTC", "startTime": 0},
+    )
 
 
 PROBES: dict[str, Any] = {

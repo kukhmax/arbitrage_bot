@@ -79,7 +79,8 @@ def fetch(
         "rate_limit_headers": {
             k: v
             for k, v in resp_headers.items()
-            if "ratelimit" in k.lower() or "rate-limit" in k.lower()
+            if "ratelimit" in k.lower()
+            or "rate-limit" in k.lower()
             or k.lower() in ("retry-after", "x-computing-unit")
         },
         "response": payload,
@@ -117,8 +118,12 @@ def probe_hyperliquid() -> None:
     fetch("hyperliquid", "predictedFundings", HL, {"type": "predictedFundings"})
     for coin in ("BTC", "ETH"):
         start_ms = DAY_AGO * 1000
-        fetch("hyperliquid", f"fundingHistory_{coin}", HL,
-              {"type": "fundingHistory", "coin": coin, "startTime": start_ms})
+        fetch(
+            "hyperliquid",
+            f"fundingHistory_{coin}",
+            HL,
+            {"type": "fundingHistory", "coin": coin, "startTime": start_ms},
+        )
         fetch("hyperliquid", f"l2Book_{coin}", HL, {"type": "l2Book", "coin": coin})
 
 
@@ -132,19 +137,28 @@ def probe_lighter() -> None:
         if market_id is None:
             print(f"lighter      {coin}: market_id не найден, пропуск")
             continue
-        fetch("lighter", f"fundings_{coin}",
-              f"{LIGHTER}/fundings?market_id={market_id}&resolution=1h"
-              f"&start_timestamp={DAY_AGO}&end_timestamp={NOW}&count_back=24")
-        fetch("lighter", f"orderBookOrders_{coin}",
-              f"{LIGHTER}/orderBookOrders?market_id={market_id}&limit=50")
+        fetch(
+            "lighter",
+            f"fundings_{coin}",
+            f"{LIGHTER}/fundings?market_id={market_id}&resolution=1h"
+            f"&start_timestamp={DAY_AGO}&end_timestamp={NOW}&count_back=24",
+        )
+        fetch(
+            "lighter",
+            f"orderBookOrders_{coin}",
+            f"{LIGHTER}/orderBookOrders?market_id={market_id}&limit=50",
+        )
 
 
 def probe_extended() -> None:
     fetch("extended", "markets", f"{EXTENDED}/info/markets")
     for coin in ("BTC", "ETH"):
         market = f"{coin}-USD"
-        fetch("extended", f"funding_{coin}",
-              f"{EXTENDED}/info/{market}/funding?startTime={DAY_AGO * 1000}&endTime={NOW * 1000}")
+        fetch(
+            "extended",
+            f"funding_{coin}",
+            f"{EXTENDED}/info/{market}/funding?startTime={DAY_AGO * 1000}&endTime={NOW * 1000}",
+        )
         fetch("extended", f"orderbook_{coin}", f"{EXTENDED}/info/markets/{market}/orderbook")
 
 
@@ -165,9 +179,12 @@ def probe_jupiter() -> None:
     jitosol = "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"
     headers = {"x-api-key": key} if (key := os.environ.get("JUPITER_API_KEY")) else None
     # Без параметра taker ответ содержит только котировку, транзакция не строится.
-    fetch("jupiter", "order_v2_sol_jitosol",
-          f"https://api.jup.ag/swap/v2/order?inputMint={sol}&outputMint={jitosol}&amount={10**9}",
-          headers=headers)
+    fetch(
+        "jupiter",
+        "order_v2_sol_jitosol",
+        f"https://api.jup.ag/swap/v2/order?inputMint={sol}&outputMint={jitosol}&amount={10**9}",
+        headers=headers,
+    )
 
 
 PROBES = {

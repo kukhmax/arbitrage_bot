@@ -1,0 +1,90 @@
+# Все пороги и лимиты. Пороги стратегий взяты из раздела 6 постановки: это гипотезы,
+# а не оптимум. Они проверяются данными на этапе 3 и без согласия владельца не меняются.
+
+database_path: data/arb.db
+log_level: INFO
+paper_size_usd: 1000
+
+collection:
+  interval_s: 300            # сбор каждые 5 минут
+  job_timeout_s: 240         # один источник не может занять весь цикл
+  raw_retention_days: 30     # сырые данные; часовые агрегаты хранятся постоянно
+
+http:
+  user_agent: arb-scanner/0.1   # Extended требует заголовок User-Agent
+  max_attempts: 4
+  backoff_base_s: 1
+  backoff_max_s: 30
+  max_retry_after_s: 60      # пауза длиннее: не ждём, источник пропускает цикл
+
+# Лимиты с запасом относительно опубликованных (docs/DATA_SOURCES.md).
+sources:
+  hyperliquid:               # 1200 веса в минуту; l2Book = 2, прочие info = 20
+    base_url: https://api.hyperliquid.xyz
+    limit: {capacity: 1000, period_s: 60}
+  lighter:                   # 60 запросов в минуту
+    base_url: https://mainnet.zklighter.elliot.ai/api/v1
+    limit: {capacity: 50, period_s: 60}
+  extended:                  # 1000 запросов в минуту
+    base_url: https://api.starknet.extended.exchange/api/v1
+    limit: {capacity: 600, period_s: 60}
+  pendle:                    # 200 CU/мин и 200 000 CU/нед; 19 CU/мин не превысит недельный
+    base_url: https://api-v2.pendle.finance/core
+    limit: {capacity: 19, period_s: 60}
+    stale_after_s: 1800
+  morpho:                    # 750 в минуту, после 429 пауза 600 с
+    base_url: https://api.morpho.org
+    limit: {capacity: 300, period_s: 60}
+    stale_after_s: 1800
+  aave:                      # лимит не опубликован
+    base_url: https://api.v3.aave.com
+    limit: {capacity: 30, period_s: 60}
+    stale_after_s: 1800
+  lido:
+    base_url: https://wq-api.lido.fi
+    limit: {capacity: 20, period_s: 60}
+    stale_after_s: 1800
+  jupiter:                   # бесплатный уровень: не чаще 1 запроса в секунду
+    base_url: https://api.jup.ag
+    limit: {capacity: 30, period_s: 60}
+  ethereum_rpc:              # публичный RPC без гарантий
+    base_url: https://ethereum-rpc.publicnode.com
+    limit: {capacity: 60, period_s: 60}
+  solana_rpc:                # публичный RPC без гарантий
+    base_url: https://api.mainnet-beta.solana.com
+    limit: {capacity: 60, period_s: 60}
+
+# Доли от номинала за одно исполнение. Проверено 25.12.2026 по официальной документации.
+fees:
+  hyperliquid: {taker: 0.00045, maker: 0.00015}
+  lighter: {taker: 0, maker: 0}            # аккаунт Standard
+  extended: {taker: 0.00035, maker: 0}     # крипто, первый уровень объёма
+
+funding:
+  hot_net_apr: 0.30            # уровень 1: быстрый сигнал
+  stable_net_apr_7d: 0.10      # уровень 2: устойчивый спред
+  stable_min_hold_share: 0.65
+  exit_net_apr: 0.15           # выход для уровня 1
+  exit_net_apr_stable: 0.05    # выход для уровня 2
+  max_leverage: 2
+  min_liq_distance: 0.25
+  max_slippage_per_fill: 0.0010
+  switch_min_gain_apr: 0.10    # переход в лучшую пару с учётом издержек
+  notional_sizes_usd: [500, 1000, 5000]
+  max_price_mismatch: 0.02     # цены расходятся сильнее: пара блокируется
+
+pt_carry:
+  max_leverage: 2
+  min_hf: 1.3
+  min_net_edge_over_unlevered: 0.02
+  min_pool_liquidity_usd: 5000000
+  days_to_expiry: [14, 180]
+
+lst:
+  min_net: 0.005
+  zscore_30d: 3
+  max_time_skew_s: 60          # курс и цена дальше друг от друга: пара отбрасывается
+
+alerts:
+  cooldown_hours: 4
+  resend_if_change: 0.20

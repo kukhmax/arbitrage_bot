@@ -20,8 +20,11 @@ def load(name: str) -> Any:
 
 
 def pages(pattern: str, key: str) -> list[Any]:
-    return [item for path in sorted(RAW.glob(pattern))
-            for item in json.loads(path.read_text(encoding="utf-8"))["response"][key]]
+    return [
+        item
+        for path in sorted(RAW.glob(pattern))
+        for item in json.loads(path.read_text(encoding="utf-8"))["response"][key]
+    ]
 
 
 def when(value: str) -> datetime:
@@ -47,8 +50,10 @@ def units() -> None:
     print("\n=== Единицы фандинга (доля за час), базовая", f"{BASE_HOURLY:f}")
     meta, ctxs = load("hyperliquid/metaAndAssetCtxs")
     names = [item["name"] for item in meta["universe"]]
-    current = {(r["exchange"], r["symbol"]): Decimal(str(r["rate"]))
-               for r in load("lighter/funding-rates")["funding_rates"]}
+    current = {
+        (r["exchange"], r["symbol"]): Decimal(str(r["rate"]))
+        for r in load("lighter/funding-rates")["funding_rates"]
+    }
     extended = {m["name"]: m for m in load("extended/markets")["data"]}
     details = load("lighter/orderBookDetails")["order_book_details"]
     for coin in ("BTC", "ETH"):
@@ -57,16 +62,24 @@ def units() -> None:
         ex = [Decimal(r["f"]) for r in load(f"extended/funding_{coin}")["data"]]
         index = next(Decimal(m["index_price"]) for m in details if m["symbol"] == coin)
         print(f"{coin} Hyperliquid сейчас={ctxs[names.index(coin)]['funding']} 24ч: {stats(hl)}")
-        print(f"{coin} Lighter funding-rates={current['lighter', coin]:f} (за 8 ч) "
-              f"/8={current['lighter', coin] / 8:f}")
-        print(f"{coin} Lighter 24ч: {stats([lighter_signed(r) for r in rows])}; "
-              f"value/index={Decimal(rows[-1]['value']) / index:.8f}")
-        print(f"{coin} Extended сейчас={extended[coin + '-USD']['marketStats']['fundingRate']} "
-              f"24ч: {stats(ex)}")
+        print(
+            f"{coin} Lighter funding-rates={current['lighter', coin]:f} (за 8 ч) "
+            f"/8={current['lighter', coin] / 8:f}"
+        )
+        print(
+            f"{coin} Lighter 24ч: {stats([lighter_signed(r) for r in rows])}; "
+            f"value/index={Decimal(rows[-1]['value']) / index:.8f}"
+        )
+        print(
+            f"{coin} Extended сейчас={extended[coin + '-USD']['marketStats']['fundingRate']} "
+            f"24ч: {stats(ex)}"
+        )
     for coin in ("AAVE", "ONDO"):
         row = load(f"lighter/fundings_sign_{coin}")["fundings"][-1]
-        print(f"знак {coin}: funding-rates={current['lighter', coin]:f} "
-              f"история rate={row['rate']} direction={row['direction']}")
+        print(
+            f"знак {coin}: funding-rates={current['lighter', coin]:f} "
+            f"история rate={row['rate']} direction={row['direction']}"
+        )
 
 
 def history() -> None:
@@ -93,28 +106,46 @@ def split_multiplier(symbol: str) -> tuple[str, int]:
 def funding_markets() -> None:
     print("\n=== Модуль A: крипто-перпетуалы и общие монеты")
     meta, ctxs = load("hyperliquid/metaAndAssetCtxs")
-    extended = [m for m in load("extended/markets")["data"]
-                if m["category"] == "Crypto" and m["status"] == "ACTIVE"
-                and m["type"] == "PERPETUAL"]
-    lighter = [m for m in load("lighter/orderBookDetails")["order_book_details"]
-               if m["status"] == "active" and m["strategy_index"] in (2, 7)]
+    extended = [
+        m
+        for m in load("extended/markets")["data"]
+        if m["category"] == "Crypto" and m["status"] == "ACTIVE" and m["type"] == "PERPETUAL"
+    ]
+    lighter = [
+        m
+        for m in load("lighter/orderBookDetails")["order_book_details"]
+        if m["status"] == "active" and m["strategy_index"] in (2, 7)
+    ]
     raw = {
-        "HL": {u["name"]: c["markPx"] for u, c in zip(meta["universe"], ctxs, strict=True)
-               if not u.get("isDelisted")},
+        "HL": {
+            u["name"]: c["markPx"]
+            for u, c in zip(meta["universe"], ctxs, strict=True)
+            if not u.get("isDelisted")
+        },
         "LI": {m["symbol"]: m["mark_price"] for m in lighter},
         "EX": {m["assetName"]: m["marketStats"]["markPrice"] for m in extended},
     }
-    table = {venue: {split_multiplier(s)[0]: (s, Decimal(p) / split_multiplier(s)[1])
-                     for s, p in prices.items()}
-             for venue, prices in raw.items()}
+    table = {
+        venue: {
+            split_multiplier(s)[0]: (s, Decimal(p) / split_multiplier(s)[1])
+            for s, p in prices.items()
+        }
+        for venue, prices in raw.items()
+    }
     book = {split_multiplier(m["assetName"])[0] for m in extended if not m["isRfq"]}
-    print({venue: len(rows) for venue, rows in table.items()},
-          f"Extended: стакан={len(book)} RFQ={len(extended) - len(book)}")
+    print(
+        {venue: len(rows) for venue, rows in table.items()},
+        f"Extended: стакан={len(book)} RFQ={len(extended) - len(book)}",
+    )
     for a, b in (("HL", "LI"), ("HL", "EX"), ("LI", "EX")):
         common = set(table[a]) & set(table[b])
         diffs = sorted(
-            ((abs(table[a][c][1] - table[b][c][1]) / min(table[a][c][1], table[b][c][1]), c)
-             for c in common), reverse=True)
+            (
+                (abs(table[a][c][1] - table[b][c][1]) / min(table[a][c][1], table[b][c][1]), c)
+                for c in common
+            ),
+            reverse=True,
+        )
         blocked = [f"{c} ({d:.0%})" for d, c in diffs if d > MAX_PRICE_DIFF]
         extra = f", из них Extended со стаканом={len(common & book)}" if "EX" in (a, b) else ""
         print(f"{a}-{b}: общих={len(common)} заблокировано={blocked}{extra}")
@@ -128,11 +159,16 @@ def pt_markets() -> None:
     active = {m["pt"].lower(): m for m in pendle if when(m["expiry"]) > now}
     morpho: dict[str, int] = Counter(
         f"{m['chain_id']}-{m['collateral_token']}".lower()
-        for m in pages("morpho/markets_listed_*.json", "data"))
+        for m in pages("morpho/markets_listed_*.json", "data")
+    )
     aave: set[str] = set()
     for market in load("aave/markets")["data"]["markets"]:
-        emode = {r["underlyingToken"]["address"].lower()
-                 for e in market["eModeCategories"] for r in e["reserves"] if r["canBeCollateral"]}
+        emode = {
+            r["underlyingToken"]["address"].lower()
+            for e in market["eModeCategories"]
+            for r in e["reserves"]
+            if r["canBeCollateral"]
+        }
         for reserve in market["reserves"]:
             address = reserve["underlyingToken"]["address"].lower()
             usable = not reserve["isFrozen"] and not reserve["isPaused"]
@@ -141,8 +177,10 @@ def pt_markets() -> None:
         if market["chain"]["chainId"] == 1:
             for reserve in market["reserves"]:
                 if reserve["underlyingToken"]["symbol"] == "USDC":
-                    print(f"Aave {market['name']}: supply USDC "
-                          f"{Decimal(reserve['supplyInfo']['apy']['value']):.4%}")
+                    print(
+                        f"Aave {market['name']}: supply USDC "
+                        f"{Decimal(reserve['supplyInfo']['apy']['value']):.4%}"
+                    )
     on_morpho, on_aave = set(active) & set(morpho), set(active) & aave
     both = on_morpho | on_aave
     print(f"Pendle всего={len(pendle)} активных={len(active)}")
@@ -155,14 +193,18 @@ def pt_markets() -> None:
         return Decimal(str(active[key]["details"].get("liquidity") or 0))
 
     in_range = {k for k in both if 14 <= days(k) <= 180}
-    print(f"срок 14-180 дней={len(in_range)}; из них ликвидность >= 1M: "
-          f"{sum(liquidity(k) >= 10**6 for k in in_range)}, >= 5M: "
-          f"{sum(liquidity(k) >= 5 * 10**6 for k in in_range)}")
+    print(
+        f"срок 14-180 дней={len(in_range)}; из них ликвидность >= 1M: "
+        f"{sum(liquidity(k) >= 10**6 for k in in_range)}, >= 5M: "
+        f"{sum(liquidity(k) >= 5 * 10**6 for k in in_range)}"
+    )
     for key in sorted(both, key=liquidity, reverse=True)[:6]:
         m = active[key]
-        print(f"  chain {m['chainId']:>5} {m['name']:8} дней={days(key):>3} "
-              f"ликвидность={liquidity(key):>12,.0f} impliedApy="
-              f"{Decimal(str(m['details']['impliedApy'])):.2%}")
+        print(
+            f"  chain {m['chainId']:>5} {m['name']:8} дней={days(key):>3} "
+            f"ликвидность={liquidity(key):>12,.0f} impliedApy="
+            f"{Decimal(str(m['details']['impliedApy'])):.2%}"
+        )
 
 
 def base58(data: bytes) -> str:
@@ -175,7 +217,7 @@ def base58(data: bytes) -> str:
 
 
 def u64(data: bytes, offset: int) -> int:
-    return int.from_bytes(data[offset:offset + 8], "little")
+    return int.from_bytes(data[offset : offset + 8], "little")
 
 
 def lst() -> None:
@@ -188,13 +230,14 @@ def lst() -> None:
     for coin, rate in fair.items():
         for fee in (100, 500):  # котировка продажи LST за WETH
             market = call(f"uniswap_{coin}_weth_{fee}")
-            print(f"{coin:8} курс={rate:.6f} Uniswap fee={fee}: {market:.6f} "
-                  f"разница={1 - market / rate:.3%}")
+            print(
+                f"{coin:8} курс={rate:.6f} Uniswap fee={fee}: {market:.6f} "
+                f"разница={1 - market / rate:.3%}"
+            )
     print(f"stETH->ETH Curve: {call('curve_steth_to_eth'):.6f}")
     lido = load("lido/request-time-calculate")["requestInfo"]
     print(f"очередь Lido: {Decimal(lido['finalizationIn']) / 86_400_000:.1f} дней")
-    pools = {"jitosol": "jito_stake_pool", "jupsol": "jupsol_stake_pool",
-             "msol": "marinade_state"}
+    pools = {"jitosol": "jito_stake_pool", "jupsol": "jupsol_stake_pool", "msol": "marinade_state"}
     for coin, account in pools.items():
         value = load(f"solana/{account}")["result"]["value"]
         data = base64.b64decode(value["data"][0])
@@ -204,8 +247,10 @@ def lst() -> None:
             mint, rate = base58(data[162:194]), Decimal(u64(data, 258)) / u64(data, 266)
         quote = load(f"jupiter/order_sol_{coin}")
         price = Decimal(quote["inAmount"]) / Decimal(quote["outAmount"])
-        print(f"{coin:8} курс={rate:.6f} цена покупки={price:.6f} дисконт={1 - price / rate:.3%} "
-              f"mint={mint[:8]} owner={value['owner'][:8]}")
+        print(
+            f"{coin:8} курс={rate:.6f} цена покупки={price:.6f} дисконт={1 - price / rate:.3%} "
+            f"mint={mint[:8]} owner={value['owner'][:8]}"
+        )
 
 
 if __name__ == "__main__":

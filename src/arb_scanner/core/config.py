@@ -1,0 +1,109 @@
+"""Конфиг из config.yaml. Неизвестные ключи запрещены: опечатка не должна пройти молча."""
+
+from collections.abc import Mapping
+from decimal import Decimal
+from pathlib import Path
+from typing import Annotated, Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, PositiveFloat, PositiveInt
+
+Positive = Annotated[Decimal, Field(gt=0)]
+Share = Annotated[Decimal, Field(ge=0, le=1)]
+
+# Значения этих переменных вырезаются из журнала.
+SECRET_ENV_VARS = ("TELEGRAM_BOT_TOKEN", "JUPITER_API_KEY")
+
+
+class Section(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class CollectionSettings(Section):
+    interval_s: PositiveInt
+    job_timeout_s: PositiveFloat
+    raw_retention_days: PositiveInt
+
+
+class HttpSettings(Section):
+    user_agent: str
+    max_attempts: PositiveInt
+    backoff_base_s: PositiveFloat
+    backoff_max_s: PositiveFloat
+    max_retry_after_s: PositiveFloat
+
+
+class Limit(Section):
+    capacity: PositiveInt
+    period_s: PositiveFloat
+
+
+class SourceSettings(Section):
+    base_url: HttpUrl
+    limit: Limit
+    timeout_s: PositiveFloat = 10.0
+    stale_after_s: PositiveFloat = 600.0
+
+
+class Fees(Section):
+    taker: Share
+    maker: Share
+
+
+class FundingThresholds(Section):
+    hot_net_apr: Positive
+    stable_net_apr_7d: Positive
+    stable_min_hold_share: Share
+    exit_net_apr: Positive
+    exit_net_apr_stable: Positive
+    max_leverage: Positive
+    min_liq_distance: Share
+    max_slippage_per_fill: Share
+    switch_min_gain_apr: Positive
+    notional_sizes_usd: list[Positive]
+    max_price_mismatch: Share
+
+
+class PtCarryThresholds(Section):
+    max_leverage: Positive
+    min_hf: Positive
+    min_net_edge_over_unlevered: Share
+    min_pool_liquidity_usd: Positive
+    days_to_expiry: tuple[PositiveInt, PositiveInt]
+
+
+class LstThresholds(Section):
+    min_net: Share
+    zscore_30d: Positive
+    max_time_skew_s: PositiveInt
+
+
+class AlertSettings(Section):
+    cooldown_hours: Positive
+    resend_if_change: Share
+
+
+class Config(Section):
+    database_path: Path
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"]
+    paper_size_usd: Positive
+    collection: CollectionSettings
+    http: HttpSettings
+    sources: dict[str, SourceSettings]
+    fees: dict[str, Fees]
+    funding: FundingThresholds
+    pt_carry: PtCarryThresholds
+    lst: LstThresholds
+    alerts: AlertSettings
+
+
+def load_config(path: Path) -> Config:
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as error:
+        raise ValueError(f"YAML не разобран: {error}") from error
+    return Config.model_validate(data)
+
+
+def secret_values(environ: Mapping[str, str]) -> list[str]:
+    return [value for name in SECRET_ENV_VARS if (value := environ.get(name))]

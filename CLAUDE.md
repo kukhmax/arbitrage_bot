@@ -17,24 +17,43 @@
 
 Если решение можно изменить одной строкой в конфиге, выбери сам и сообщи. Если оно меняет архитектуру или смысл расчёта, спроси.
 
+## Изменения к постановке
+
+- 25.12.2026: запуск через Docker Compose вместо службы systemd (этап 5).
+- Этап 1: по согласию владельца добавлены PyYAML и types-PyYAML.
+- HTTP-клиент: `httpx` (из двух вариантов стека). На этапе 4 aiogram принесёт `aiohttp`.
+- `funding.exit_net_apr_stable: 0.05` — выход для уровня 2, отдельным ключом.
+
 ## Команды
 
 ```bash
-python3.15 scripts/probe.py          # опрос источников
-python3.15 scripts/probe_extra.py    # история, полные списки, курсы LST
-python3.15 scripts/analyze_probe.py  # цифры этапа 0 из data/raw/
-uvx ruff check .
-uvx mypy scripts
+make install   # uv sync --frozen
+make check     # ruff + mypy
+make test      # pytest
+make run-once  # один цикл сбора
+make health    # свежесть источников
+docker compose up -d --build            # запуск
+docker compose run --rm --build test    # check и test в контейнере без сети
+python3.15 scripts/probe.py             # этап 0: опрос источников
+python3.15 scripts/probe_extra.py
+python3.15 scripts/analyze_probe.py
 ```
 
-`make check` и `make test` появятся на этапе 1.
+## Как добавлять источник (этап 2)
+
+Файл в `src/arb_scanner/sources/`, запросы только через `core.http.SourceClient` (лимит и
+повторы уже внутри), задача регистрируется в `sources.build_jobs`. Новые таблицы только новой
+миграцией в `core/migrations/`. Каждое значение несёт время наблюдения (`core.models.Reading`).
 
 ## Статус этапов
 
 | Этап | Статус |
 |---|---|
-| 0. Разведка источников | сделан 25.12.2026, ждёт подтверждения |
-| 1–8 | не начаты |
+| 0. Разведка источников | принят 25.12.2026 |
+| 1. Каркас | сделан 25.12.2026, ждёт подтверждения |
+| 2–8 | не начаты |
+
+Статус дублируется в `README.md` (раздел 6): менять в обоих местах.
 
 Проект лежит в корне репозитория, рабочая ветка `defi_scanner`. Старый бот остался в `main`:
 его не переиспользовать.
