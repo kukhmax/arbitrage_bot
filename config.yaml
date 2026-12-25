@@ -18,16 +18,17 @@ http:
   max_retry_after_s: 60      # пауза длиннее: не ждём, источник пропускает цикл
 
 # Лимиты с запасом относительно опубликованных (docs/DATA_SOURCES.md).
+# У перп-бирж берём только часть: лимит считается на IP, а на сервере есть другой бот.
 sources:
   hyperliquid:               # 1200 веса в минуту; l2Book = 2, прочие info = 20
     base_url: https://api.hyperliquid.xyz
-    limit: {capacity: 1000, period_s: 60}
+    limit: {capacity: 300, period_s: 60}
   lighter:                   # 60 запросов в минуту
     base_url: https://mainnet.zklighter.elliot.ai/api/v1
-    limit: {capacity: 50, period_s: 60}
+    limit: {capacity: 30, period_s: 60}
   extended:                  # 1000 запросов в минуту
     base_url: https://api.starknet.extended.exchange/api/v1
-    limit: {capacity: 600, period_s: 60}
+    limit: {capacity: 100, period_s: 60}
     timeout_s: 30            # info/markets (1 МБ) с сервера отвечал 7,3 с
   pendle:                    # 200 CU/мин и 200 000 CU/нед; 19 CU/мин не превысит недельный
     base_url: https://api-v2.pendle.finance/core
