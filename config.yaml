@@ -7,8 +7,13 @@ paper_size_usd: 1000
 
 collection:
   interval_s: 300            # сбор каждые 5 минут
-  job_timeout_s: 240         # один источник не может занять весь цикл
+  job_timeout_s: 270         # предел задачи; стаканы Lighter занимают около 180 с
   raw_retention_days: 30     # сырые данные; часовые агрегаты хранятся постоянно
+  history_days: 90           # история фандинга; меньше, если биржа отдаёт меньше
+  history_deadline_s: 245    # история грузится после снимков и не позже этой секунды цикла
+  history_timeout_s: 285
+  book_concurrency: 4        # одновременных запросов стаканов к одной бирже
+  extended_rfq_books: false  # стакан RFQ у Extended индикативный, по нему не исполнить
 
 http:
   user_agent: arb-scanner/0.1   # Extended требует заголовок User-Agent
@@ -22,7 +27,7 @@ http:
 sources:
   hyperliquid:               # 1200 веса в минуту; l2Book = 2, прочие info = 20
     base_url: https://api.hyperliquid.xyz
-    limit: {capacity: 300, period_s: 60}
+    limit: {capacity: 90, period_s: 18}   # 300 веса в минуту порциями: пачка получала 429
   lighter:                   # 60 запросов в минуту
     base_url: https://mainnet.zklighter.elliot.ai/api/v1
     limit: {capacity: 30, period_s: 60}
@@ -74,6 +79,8 @@ funding:
   switch_min_gain_apr: 0.10    # переход в лучшую пару с учётом издержек
   notional_sizes_usd: [500, 1000, 5000]
   max_price_mismatch: 0.02     # цены расходятся сильнее: пара блокируется
+  unblocked_coins: []          # проверены вручную: блокировка с них снимается
+  ticker_aliases: {}           # ручная замена тикера, например "lighter:XYZ": "ABC"
 
 pt_carry:
   max_leverage: 2

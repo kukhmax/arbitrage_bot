@@ -46,6 +46,8 @@ make check     # ruff + mypy
 make test      # pytest
 make run-once  # один цикл сбора
 make health    # свежесть источников
+make report    # покрытие, пропуски, задержка, подозрительные пары
+docker compose exec scanner python -m arb_scanner report --hours 24
 docker compose up -d --build            # запуск
 docker compose run --rm --build test    # check и test в контейнере без сети
 python3.15 scripts/probe.py             # этап 0: опрос источников
@@ -56,16 +58,18 @@ python3.15 scripts/analyze_probe.py
 ## Как добавлять источник (этап 2)
 
 Файл в `src/arb_scanner/sources/`, запросы только через `core.http.SourceClient` (лимит и
-повторы уже внутри), задача регистрируется в `sources.build_jobs`. Новые таблицы только новой
-миграцией в `core/migrations/`. Каждое значение несёт время наблюдения (`core.models.Reading`).
+повторы уже внутри), задача регистрируется в `sources.open_jobs` (перп-биржи: класс с
+протоколом `core.market.Venue` в `PERP_VENUES`, задачи строит `collector.build_jobs`). Новые
+таблицы только новой миграцией в `core/migrations/`. Каждое значение несёт время наблюдения.
 
 ## Статус этапов
 
 | Этап | Статус |
 |---|---|
 | 0. Разведка источников | принят 25.12.2026 |
-| 1. Каркас | сделан 25.12.2026, ждёт подтверждения |
-| 2–8 | не начаты |
+| 1. Каркас | принят 25.12.2026 |
+| 2. Сбор данных модуля A | код готов 25.12.2026; нужны сутки сбора на сервере и проверка пар |
+| 3–8 | не начаты |
 
 Статус дублируется в `README.md` (раздел 6): менять в обоих местах.
 

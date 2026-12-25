@@ -1,0 +1,78 @@
+{
+ "request": {
+  "url": "https://api.hyperliquid.xyz/info",
+  "body": {
+   "type": "fundingHistory",
+   "coin": "BTC",
+   "startTime": 1790443973000,
+   "endTime": 1790479973000
+  }
+ },
+ "fetched_at": "2026-12-25T17:32:53+00:00",
+ "status": 200,
+ "elapsed_ms": 432,
+ "bytes": 898,
+ "rate_limit_headers": {},
+ "response": [
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000082686",
+   "premium": "-0.0004338515",
+   "time": 1790445600064
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000069574",
+   "premium": "-0.0004443409",
+   "time": 1790449200041
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000046593",
+   "premium": "-0.0004627255",
+   "time": 1790452800001
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000043499",
+   "premium": "-0.000465201",
+   "time": 1790456400055
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000027785",
+   "premium": "-0.0004777718",
+   "time": 1790460000014
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000085709",
+   "premium": "-0.0004314329",
+   "time": 1790463600010
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000125",
+   "premium": "-0.0003676761",
+   "time": 1790467200067
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000125",
+   "premium": "-0.0003453865",
+   "time": 1790470800109
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000125",
+   "premium": "-0.0003037097",
+   "time": 1790474400044
+  },
+  {
+   "coin": "BTC",
+   "fundingRate": "0.0000125",
+   "premium": "-0.0003107365",
+   "time": 1790478000037
+  }
+ ]
+}

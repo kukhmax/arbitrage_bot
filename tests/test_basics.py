@@ -1,7 +1,9 @@
 """Конфиг, время, журнал, командная строка."""
 
 import logging
-from collections.abc import Iterator
+import sqlite3
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -11,8 +13,9 @@ import yaml
 
 from arb_scanner.__main__ import main
 from arb_scanner.core.clock import format_warsaw, from_ms, to_ms
-from arb_scanner.core.config import load_config, secret_values
+from arb_scanner.core.config import Config, load_config, secret_values
 from arb_scanner.core.log import RedactingFormatter
+from arb_scanner.core.runner import Job
 
 CONFIG = Path(__file__).resolve().parent.parent / "config.yaml"
 
@@ -56,15 +59,21 @@ def test_broken_config_gives_exit_code_2(tmp_path: Path, content: str) -> None:
 
 @pytest.mark.usefixtures("restore_logging")
 def test_commands_work_on_an_empty_database(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    @asynccontextmanager
+    async def no_jobs(config: Config, connection: sqlite3.Connection) -> AsyncIterator[list[Job]]:
+        yield []
+
+    monkeypatch.setattr("arb_scanner.__main__.open_jobs", no_jobs)
     data = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     data["database_path"] = str(tmp_path / "arb.db")
     path = tmp_path / "config.yaml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
-    for command in (["migrate"], ["run", "--once"], ["health"]):
+    for command in (["migrate"], ["run", "--once"], ["health"], ["report"]):
         assert main(["--config", str(path), *command]) == 0
-    assert "данных нет" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "данных нет" in output and "Данных пока нет" in output
 
 
 def test_time_round_trip_and_warsaw() -> None:

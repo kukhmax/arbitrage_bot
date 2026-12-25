@@ -1,11 +1,37 @@
-"""Источники данных: по одному файлу на источник (появляются на этапе 2)."""
+"""Источники данных: по одному файлу на источник."""
 
 import sqlite3
+from collections.abc import AsyncIterator, Callable
+from contextlib import AsyncExitStack, asynccontextmanager
 
+from arb_scanner.collector import build_jobs
 from arb_scanner.core.config import Config
+from arb_scanner.core.http import SourceClient
+from arb_scanner.core.market import Venue
 from arb_scanner.core.runner import Job
+from arb_scanner.sources.extended import Extended
+from arb_scanner.sources.hyperliquid import Hyperliquid
+from arb_scanner.sources.lighter import Lighter
+
+PERP_VENUES: dict[str, Callable[[SourceClient], Venue]] = {
+    "hyperliquid": Hyperliquid,
+    "lighter": Lighter,
+    "extended": Extended,
+}
 
 
-def build_jobs(config: Config, connection: sqlite3.Connection) -> list[Job]:
-    """Задачи сбора для планировщика. На этапе 1 источников ещё нет."""
-    return []
+def job_names() -> list[str]:
+    """Имена задач в порядке вывода команды health."""
+    perps = [name for venue in PERP_VENUES for name in (venue, f"{venue}_history")]
+    return [*perps, "matching", "retention"]
+
+
+@asynccontextmanager
+async def open_jobs(config: Config, connection: sqlite3.Connection) -> AsyncIterator[list[Job]]:
+    """Задачи сбора с открытыми HTTP-клиентами; клиенты закрываются на выходе."""
+    async with AsyncExitStack() as stack:
+        venues: list[Venue] = []
+        for name, venue_class in PERP_VENUES.items():
+            client = SourceClient(name, config.sources[name], config.http)
+            venues.append(venue_class(await stack.enter_async_context(client)))
+        yield build_jobs(config, connection, venues)

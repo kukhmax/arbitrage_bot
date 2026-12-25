@@ -1,4 +1,4 @@
-"""Команды: check-config, migrate, run, health."""
+"""Команды: check-config, migrate, run, health, report."""
 
 import argparse
 import asyncio
@@ -9,13 +9,14 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from arb_scanner.analysis.coverage import build_report
 from arb_scanner.core import db
 from arb_scanner.core.clock import format_warsaw, utc_now
 from arb_scanner.core.config import Config, load_config, secret_values
 from arb_scanner.core.log import setup_logging
 from arb_scanner.core.models import DataStatus
 from arb_scanner.core.runner import run_cycle, run_forever
-from arb_scanner.sources import build_jobs
+from arb_scanner.sources import job_names, open_jobs
 
 log = logging.getLogger("arb_scanner")
 
@@ -35,36 +36,47 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     run = commands.add_parser("run", help="сбор данных по расписанию")
     run.add_argument("--once", action="store_true", help="один цикл и выход")
     commands.add_parser("health", help="свежесть данных по источникам")
+    report = commands.add_parser("report", help="покрытие, пропуски, задержка, сопоставление")
+    report.add_argument("--hours", type=int, default=24, help="за сколько последних часов")
     return parser.parse_args(argv)
 
 
 async def run(config: Config, connection: sqlite3.Connection, *, once: bool) -> None:
-    jobs = build_jobs(config, connection)
-    if not jobs:
-        log.warning("источников сбора пока нет: они появятся на этапе 2")
-    if once:
-        await run_cycle(jobs, connection, timeout_s=config.collection.job_timeout_s)
-        return
-    stop = asyncio.Event()
-    loop = asyncio.get_running_loop()
-    for signum in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(signum, stop.set)
-    log.info("запуск, интервал %d с", config.collection.interval_s)
-    await run_forever(
-        jobs,
-        connection,
-        interval_s=config.collection.interval_s,
-        timeout_s=config.collection.job_timeout_s,
-        stop=stop,
-    )
-    log.info("остановлен")
+    async with open_jobs(config, connection) as jobs:
+        if once:
+            await run_cycle(
+                jobs,
+                connection,
+                timeout_s=config.collection.job_timeout_s,
+                interval_s=config.collection.interval_s,
+            )
+            return
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(signum, stop.set)
+        log.info("запуск, интервал %d с", config.collection.interval_s)
+        await run_forever(
+            jobs,
+            connection,
+            interval_s=config.collection.interval_s,
+            timeout_s=config.collection.job_timeout_s,
+            stop=stop,
+        )
+        log.info("остановлен")
 
 
 def print_health(config: Config, connection: sqlite3.Connection) -> None:
-    stale_after = {name: source.stale_after_s for name, source in config.sources.items()}
+    # Свежесть задачи сбора считается по настройке её источника.
+    stale_after = {
+        name: config.sources[name.removesuffix("_history")].stale_after_s
+        if name.removesuffix("_history") in config.sources
+        else 2.0 * config.collection.interval_s
+        for name in job_names()
+    }
     for item in db.source_health(connection, at=utc_now(), stale_after_s=stale_after):
         last = "никогда" if item.last_success_at is None else format_warsaw(item.last_success_at)
-        line = f"{item.source:14} {STATUS_TEXT[item.status]:12} последний успех: {last}"
+        line = f"{item.source:20} {STATUS_TEXT[item.status]:12} последний успех: {last}"
         if item.consecutive_failures:
             line += f"; сбоев подряд: {item.consecutive_failures} ({item.last_error})"
         print(line)
@@ -91,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
             asyncio.run(run(config, connection, once=args.once))
         elif args.command == "health":
             print_health(config, connection)
+        elif args.command == "report":
+            print(build_report(connection, config, now=utc_now(), hours=args.hours))
     finally:
         connection.close()
     return 0

@@ -1,0 +1,155 @@
+{
+ "request": {
+  "url": "https://mainnet.zklighter.elliot.ai/api/v1/fundings?market_id=1&resolution=1h&start_timestamp=1795433573&end_timestamp=1795519973&count_back=0",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T17:32:53+00:00",
+ "status": 200,
+ "elapsed_ms": 208,
+ "bytes": 1906,
+ "rate_limit_headers": {},
+ "response": {
+  "code": 200,
+  "resolution": "1h",
+  "fundings": [
+   {
+    "timestamp": 1795438800,
+    "value": "0.55197990",
+    "rate": "0.0009",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795442400,
+    "value": "0.76625640",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795446000,
+    "value": "0.75496920",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795449600,
+    "value": "0.75474120",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795453200,
+    "value": "0.74699400",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795456800,
+    "value": "0.74009760",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795460400,
+    "value": "0.73653720",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795464000,
+    "value": "0.73511040",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795467600,
+    "value": "0.73467360",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795471200,
+    "value": "0.73603440",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795474800,
+    "value": "0.73501800",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795478400,
+    "value": "0.73539720",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795482000,
+    "value": "0.73594680",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795485600,
+    "value": "0.73307760",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795489200,
+    "value": "0.72100680",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795492800,
+    "value": "0.72402480",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795496400,
+    "value": "0.72453720",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795500000,
+    "value": "0.72752880",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795503600,
+    "value": "0.72572640",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795507200,
+    "value": "0.72527280",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795510800,
+    "value": "0.72308880",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795514400,
+    "value": "0.71986440",
+    "rate": "0.0012",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1795518000,
+    "value": "0.71743920",
+    "rate": "0.0012",
+    "direction": "long"
+   }
+  ]
+ }
+}

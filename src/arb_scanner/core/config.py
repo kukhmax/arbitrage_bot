@@ -23,6 +23,11 @@ class CollectionSettings(Section):
     interval_s: PositiveInt
     job_timeout_s: PositiveFloat
     raw_retention_days: PositiveInt
+    history_days: PositiveInt
+    history_deadline_s: PositiveFloat
+    history_timeout_s: PositiveFloat
+    book_concurrency: PositiveInt
+    extended_rfq_books: bool
 
 
 class HttpSettings(Section):
@@ -62,6 +67,8 @@ class FundingThresholds(Section):
     switch_min_gain_apr: Positive
     notional_sizes_usd: list[Positive]
     max_price_mismatch: Share
+    unblocked_coins: list[str]
+    ticker_aliases: dict[str, str]
 
 
 class PtCarryThresholds(Section):

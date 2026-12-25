@@ -9,7 +9,7 @@ from arb_scanner.core import db
 
 def test_migrations_apply_once_and_enable_wal(tmp_path: Path) -> None:
     connection = db.connect(tmp_path / "sub" / "test.db")
-    assert db.migrate(connection, now=BASE) == [1]
+    assert db.migrate(connection, now=BASE) == [1, 2]
     assert db.migrate(connection, now=BASE) == []
     assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
     connection.close()

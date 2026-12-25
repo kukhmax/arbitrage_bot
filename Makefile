@@ -3,7 +3,7 @@ UV ?= uv
 COMPOSE ?= docker compose
 ENV_FILE := $(if $(wildcard .env),--env-file .env,)
 
-.PHONY: install check test format run run-once health up down logs status docker-test
+.PHONY: install check test format run run-once health report up down logs status docker-test
 
 install:            ## зависимости строго по uv.lock
 	$(UV) sync --frozen
@@ -27,6 +27,9 @@ run-once:
 
 health:
 	$(UV) run python -m arb_scanner health
+
+report:             ## покрытие, пропуски, задержка за 24 часа
+	$(UV) run python -m arb_scanner report
 
 up:                 ## собрать образ и запустить в фоне
 	$(COMPOSE) up -d --build
