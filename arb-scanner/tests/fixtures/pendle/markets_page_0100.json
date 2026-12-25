@@ -1,0 +1,945 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v2/markets/all?limit=100&skip=100",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:32:40+00:00",
+ "status": 200,
+ "elapsed_ms": 1361,
+ "bytes": 342228,
+ "rate_limit_headers": {
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "199",
+  "x-ratelimit-reset": "1798216380",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "197760",
+  "x-ratelimit-weekly-reset": "1798675200"
+ },
+ "response": {
+  "total": 870,
+  "limit": 100,
+  "skip": 100,
+  "results": [
+   {
+    "name": "apyUSD",
+    "protocol": "APYX",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/e5a99142-298f-4f5f-b8b8-8fa2932264ad.svg",
+    "address": "0x313826e7029fdf742f3076741ed220e0e7b4968d",
+    "expiry": "2027-02-11T00:00:00.000Z",
+    "pt": "1-0x60b1e75ede859e496c281d308bc94b6965ac4847",
+    "yt": "1-0x4829d6c7f40eac2642e269d4198321891ee4449f",
+    "sy": "1-0x04f8dca7bccd8997ac57ca6fef7c705e17d6bcb6",
+    "underlyingAsset": "1-0x38eeb52f0771140d10c4e9a9a72349a329fe8a6a",
+    "accountingAsset": "1-0x98a878b1cd98131b271883b390f68d2c90674665",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x98a878b1cd98131b271883b390f68d2c90674665",
+     "1-0x38eeb52f0771140d10c4e9a9a72349a329fe8a6a"
+    ],
+    "outputTokens": [
+     "1-0x38eeb52f0771140d10c4e9a9a72349a329fe8a6a"
+    ],
+    "details": {
+     "liquidity": "2338363.5194398747",
+     "totalTvl": "25035736.338653028",
+     "tradingVolume": "111495.38483028652",
+     "underlyingApy": "0.13613183429376963",
+     "swapFeeApy": "0.000791711074686452",
+     "pendleApy": "0.0025758493290915026",
+     "ytFloatingApy": "-0.7934640973716385",
+     "impliedApy": "0.16353948165648546",
+     "feeRate": "0.004367976493410808",
+     "yieldRange": {
+      "min": "0.08",
+      "max": "0.21999999999999997"
+     },
+     "aggregatedApy": "0.1559949557956529",
+     "maxBoostedApy": "0.15985872978929017",
+     "totalPt": "1497702.7810367222",
+     "totalSy": "656436.8128689043",
+     "totalSupply": "1008954.7340697082",
+     "totalActiveSupply": "1008954.7340697082",
+     "ytRoi": "-0.1849003057486185",
+     "ptRoi": "0.019826875487765294"
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2026-10-12T18:52:11.000Z",
+    "categoryIds": [
+     "points",
+     "rwa",
+     "strc",
+     "apyx"
+    ],
+    "isVolatile": false,
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": "0.13613183429376963",
+       "items": [
+        {
+         "id": "1-0x98a878b1cd98131b271883b390f68d2c90674665",
+         "apy": "0.13613183429376963",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": "0.0541995568681738",
+       "items": [
+        {
+         "id": "1-0x98a878b1cd98131b271883b390f68d2c90674665",
+         "apy": "0.0541995568681738",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": "0.09842783835706054",
+       "items": [
+        {
+         "id": "1-0x98a878b1cd98131b271883b390f68d2c90674665",
+         "apy": "0.09842783835706054",
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.0033675604037779546",
+       "items": [
+        {
+         "id": "1-0x313826e7029fdf742f3076741ed220e0e7b4968d",
+         "apy": "0.000791711074686452",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": "0.0025758493290915026",
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "points": [
+     {
+      "key": "APYX Pips",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 64,
+      "perDollarLp": false
+     },
+     {
+      "key": "APYX Pips",
+      "type": "multiplier",
+      "pendleAsset": "lp",
+      "value": 32,
+      "perDollarLp": false
+     }
+    ],
+    "externalProtocols": {
+     "pt": [
+      {
+       "protocol": {
+        "id": "morpho",
+        "name": "Morpho",
+        "iconUrl": "https://storage.googleapis.com/external-integration-prod/f2b5eb7e-539f-4aea-b73f-d7f4e37a35c7.png",
+        "category": "money market",
+        "url": "https://app.morpho.org/ethereum/borrow",
+        "description": "A permissionless and non-custodial lending protocol where users can earn interest on over-collaterized lending and borrow digital assets using immutable infrastructure."
+       },
+       "integrationUrl": "https://app.morpho.org/ethereum/market/0xbcdb9e4b0488c72c3596d00671a0877c6b9cc39e3ab8fb0df0f4240acfa01d8a",
+       "description": "The PT-apyUSD-11FEB2027 is the asset used as collateral in a Morpho market with apxUSD as the loan token.",
+       "subtitle": "apxUSD",
+       "liquidity": "179616.13280138775",
+       "liquidityToTargetUsd": 0,
+       "optimalUtilization": "0.9",
+       "borrowApy": "0.18057948282434388",
+       "supplyApy": "0.16762789337064699",
+       "totalSupply": "2702046.238623493",
+       "maxLtv": "0.915",
+       "chainId": 1,
+       "maxLoopingApy": "-0.019891119150461156"
+      },
+      {
+       "protocol": {
+        "id": "morpho",
+        "name": "Morpho",
+        "iconUrl": "https://storage.googleapis.com/external-integration-prod/f2b5eb7e-539f-4aea-b73f-d7f4e37a35c7.png",
+        "category": "money market",
+        "url": "https://app.morpho.org/ethereum/borrow",
+        "description": "A permissionless and non-custodial lending protocol where users can earn interest on over-collaterized lending and borrow digital assets using immutable infrastructure."
+       },
+       "integrationUrl": "https://app.morpho.org/ethereum/market/0xcbc07d381ec87f070af7d94be1569458af6a95066933bb3f8f821a415ef88055",
+       "description": "The PT-apyUSD-11FEB2027 is the asset used as collateral in a Morpho market with USDC as the loan token.",
+       "subtitle": "USDC",
+       "liquidity": "278023.5352177141",
+       "liquidityToTargetUsd": "109352.97298850544",
+       "optimalUtilization": "0.9",
+       "borrowApy": "0.10267882925952887",
+       "supplyApy": "0.08505528423163189",
+       "totalSupply": "1687051.795617",
+       "maxLtv": "0.86",
+       "chainId": 1,
+       "maxLoopingApy": "0.5373977749520759"
+      }
+     ],
+     "yt": [],
+     "lp": [],
+     "crossPt": []
+    },
+    "limitOrderIncentive": {
+     "amountPerSec": "0.00007635108885669178",
+     "impliedApy": "0.16353948165648546",
+     "buyYtApr": 1,
+     "sellPtApr": "0.035940529064380125",
+     "sellYtApr": "0.47143048636021695",
+     "buyPtApr": "0.00935191092303208",
+     "long": {
+      "mode": "RELATIVE",
+      "amountPerSec": "0.00003817554442834589",
+      "minApy": "0.15781559979850848",
+      "maxApy": "0.16926336351446244"
+     },
+     "short": {
+      "mode": "RELATIVE",
+      "amountPerSec": "0.00003817554442834589",
+      "minApy": "0.15209171794053147",
+      "maxApy": "0.17498724537243945"
+     }
+    },
+    "pendleEmission": {
+     "totalIncentive": "167.64855055327232",
+     "tvlIncentive": "73.46239061956705",
+     "feeIncentive": "48.009021393178095",
+     "discretionaryIncentive": 0,
+     "cobribingIncentive": 0,
+     "limitOrderIncentive": "46.17713854052719"
+    },
+    "marketInfo": {
+     "assetDescription": "<ul><li><strong>apyUSD</strong> is the savings token of apxUSD, the dollar token of Apyx, a protocol that turns share dividends into on-chain yield.</li><li>apxUSD is backed mainly by preferred shares of companies that hold crypto, plus cash and short-term Treasuries. Apyx says apyUSD yield is meant to come from the income of these holdings.</li><li>Most of the backing is STRC, a preferred share of Strategy, the largest institutional holder of bitcoin. STRC is held directly or as STRCx, a tracker token from Backed Assets, the issuer of xStocks share tokens.</li><li>The team behind Apyx also built DeFi Development Corp., a Nasdaq-listed company whose main treasury asset is SOL, Solana's token.</li><li>apxUSD holds a reserve buffer, used only in a hack, a wind-down or another event that ends the protocol, or after a governance vote. You can lose money if the shares fall in price, an issuing company goes bankrupt, an off-chain custodian fails, or Backed, which issues STRCx, fails.</li></ul>",
+     "conversionRate": {
+      "rate": "1.4799494753688913",
+      "fromUnit": "apyUSD",
+      "toUnit": "apxUSD staked in APYX"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "apyx",
+       "url": "https://apyx.fi/",
+       "name": "APYX",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/df35ce24-1578-4527-b5d5-5b3c4be6ba5b.svg"
+      }
+     ],
+     "deposit": {
+      "url": "https://app.apyx.fi/earn",
+      "description": "Lock apxUSD: Instant · No minimum · No KYC\nBuy apxUSD"
+     },
+     "withdrawal": {
+      "url": "https://app.apyx.fi/earn",
+      "description": "Unlock apyUSD: 3 to 20 days · No KYC"
+     }
+    }
+   },
+   {
+    "name": "USR",
+    "protocol": "Resolv",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/e00775f5-9248-4ec9-8263-ba8808be8728.svg",
+    "address": "0x33bda865c6815c906e63878357335b28f063936c",
+    "expiry": "2025-09-04T00:00:00.000Z",
+    "pt": "1-0x5a5b93f762739fa94f3ecc0b34af2e56702e7f70",
+    "yt": "1-0x9ebd88a0368d53fdcad9c72c47280fecbccdcaa9",
+    "sy": "1-0x6afde97a0c27e57cf0582373f9d7dc2b9f1cc3a3",
+    "underlyingAsset": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+    "accountingAsset": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110"
+    ],
+    "outputTokens": [
+     "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110"
+    ],
+    "details": {
+     "liquidity": "23.785356794858806",
+     "totalTvl": "23.785356794858806",
+     "tradingVolume": 0,
+     "underlyingApy": 0,
+     "swapFeeApy": "0.0008472446987586313",
+     "pendleApy": "0.00014279472221073603",
+     "ytFloatingApy": 0,
+     "impliedApy": 0,
+     "feeRate": "0.0010989999999999611",
+     "yieldRange": {
+      "min": "0.04000000000000001",
+      "max": "0.3"
+     },
+     "aggregatedApy": "0.0009900394209693673",
+     "maxBoostedApy": "0.0012042315042854713",
+     "totalPt": "20061919.683461826",
+     "totalSy": "1102070.9520434514",
+     "totalSupply": "7281739.7343301745",
+     "totalActiveSupply": "2913376.1122879856",
+     "ytRoi": -1,
+     "ptRoi": "1.2776055280383503e-7"
+    },
+    "isNew": false,
+    "isPrime": true,
+    "timestamp": "2025-05-13T04:42:35.000Z",
+    "categoryIds": [
+     "stables",
+     "points"
+    ],
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+         "apy": 0,
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.0009043625876429257",
+       "items": [
+        {
+         "id": "1-0x33bda865c6815c906e63878357335b28f063936c",
+         "apy": "0.0008472446987586313",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": "0.00005711788888429441",
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "points": [
+     {
+      "key": "Resolv",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 45,
+      "perDollarLp": false
+     },
+     {
+      "key": "Resolv per $ LP",
+      "type": "multiplier",
+      "pendleAsset": "lp",
+      "value": 45,
+      "perDollarLp": true
+     }
+    ],
+    "marketInfo": {
+     "conversionRate": {
+      "rate": 1,
+      "fromUnit": "USR",
+      "toUnit": "USR"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "resolv",
+       "url": "https://app.resolv.xyz/overview",
+       "name": "Resolv",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/b42a4d90-083f-41a8-85be-f0259bbde458.png"
+      }
+     ]
+    }
+   },
+   {
+    "name": "wstETH",
+    "protocol": "Lido",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/7d7ba120-b263-4107-8f96-3a99dab402d3.svg",
+    "address": "0x34280882267ffa6383b363e278b027be083bbe3b",
+    "expiry": "2027-12-30T00:00:00.000Z",
+    "pt": "1-0xb253eff1104802b97ac7e3ac9fdd73aece295a2c",
+    "yt": "1-0x04b7fa1e727d7290d6e24fa9b426d0c940283a95",
+    "sy": "1-0xcbc72d92b2dc8187414f6734718563898740c0bc",
+    "underlyingAsset": "1-0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "accountingAsset": "1-0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x0000000000000000000000000000000000000000",
+     "1-0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "1-0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+     "1-0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+    ],
+    "outputTokens": [
+     "1-0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+     "1-0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+    ],
+    "details": {
+     "liquidity": "2587922.7901462526",
+     "totalTvl": "2909910.585717994",
+     "tradingVolume": 0,
+     "underlyingApy": "0.023383514035226094",
+     "swapFeeApy": "0.00006543610050879778",
+     "pendleApy": "0.0015335732190191068",
+     "ytFloatingApy": "-0.18047066451018223",
+     "impliedApy": "0.02793741564463348",
+     "feeRate": "0.0004999999993486881",
+     "yieldRange": {
+      "min": "0.029978328225930276",
+      "max": "0.07247767045580256"
+     },
+     "aggregatedApy": "0.02534745323491945",
+     "maxBoostedApy": "0.027647813063448108",
+     "totalPt": "135.48965638842992",
+     "totalSy": "1207.1238795681988",
+     "totalSupply": "734.6714991821942",
+     "totalActiveSupply": "295.4479691109625",
+     "ytRoi": "-0.18239474562882174",
+     "ptRoi": "0.02827198631466521"
+    },
+    "isNew": false,
+    "isPrime": true,
+    "timestamp": "2023-05-29T07:40:11.000Z",
+    "categoryIds": [
+     "eth",
+     "lido",
+     "blue-chips"
+    ],
+    "isVolatile": false,
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": "0.023383514035226094",
+       "items": [
+        {
+         "id": "1-0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+         "apy": "0.023383514035226094",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": "0.021509660917672965",
+       "items": [
+        {
+         "id": "1-0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+         "apy": "0.021509660917672965",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": "0.002238782987159687",
+       "items": [
+        {
+         "id": "1-0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+         "apy": "0.002238782987159687",
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.0006788653881164405",
+       "items": [
+        {
+         "id": "1-0x34280882267ffa6383b363e278b027be083bbe3b",
+         "apy": "0.00006543610050879778",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": "0.0006134292876076428",
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "externalProtocols": {
+     "pt": [
+      {
+       "protocol": {
+        "id": "yearn",
+        "name": "yearn",
+        "iconUrl": "https://storage.googleapis.com/external-integration-prod/dfe9328f-1644-4b76-aff6-4360590f1bfe.png",
+        "category": "yield strategy",
+        "url": "https://pendle.yearn.space/",
+        "description": "Yearn is a decentralized suite of products helping individuals, DAOs, and other protocols earn yield on their digital assets."
+       },
+       "integrationUrl": "https://yearn.fi/v3?search=yPT-wstETH&chains=1",
+       "description": "yPT-wstETH Yearn Auto-Rolling Pendle PT Vault",
+       "subtitle": null,
+       "chainId": 1
+      }
+     ],
+     "yt": [],
+     "lp": [],
+     "crossPt": []
+    },
+    "pendleEmission": {
+     "totalIncentive": "80.03822114410139",
+     "tvlIncentive": "76.79602593898053",
+     "feeIncentive": "3.2421952051208462",
+     "discretionaryIncentive": 0,
+     "cobribingIncentive": 0,
+     "limitOrderIncentive": 0
+    },
+    "marketInfo": {
+     "assetDescription": "<ul><li><strong>wstETH</strong> is ETH staked through Lido, a liquid staking protocol, in a form you can hold, trade and use in DeFi. It wraps stETH, Lido's staked-ETH token, and earns Ethereum's staking rewards.</li><li>Lido has run on Ethereum since 2020. LDO token holders govern it as the Lido DAO.</li><li>Lido spreads the ETH across Ethereum validators. Node operators that the Lido DAO selects run most of them, and community stakers can join through a permissionless module.</li><li>If validators are slashed or penalised, all holders share the loss. Operators in newer modules post a bond that covers their own validators' losses, and the DAO can vote to cover more from its reserve fund.</li></ul>",
+     "conversionRate": {
+      "rate": "1.252980466796682",
+      "fromUnit": "wstETH",
+      "toUnit": "stETH"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "lido",
+       "url": "https://stake.lido.fi/",
+       "name": "Lido",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/7c9b898e-a009-4dc2-8872-3bef7c9a659e.svg"
+      }
+     ],
+     "deposit": {
+      "url": "https://stake.lido.fi/",
+      "description": "Stake ETH: Instant · No KYC"
+     },
+     "withdrawal": {
+      "url": "https://stake.lido.fi/withdrawals/request",
+      "description": "Lido withdrawal: 1 to 5 days normally · No KYC"
+     }
+    }
+   },
+   {
+    "name": "wstUSR",
+    "protocol": "Resolv",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/61fa32cf-f89f-433d-a2f9-9433e86fcc04.svg",
+    "address": "0x353d0b2efb5b3a7987fb06d30ad6160522d08426",
+    "expiry": "2025-03-27T00:00:00.000Z",
+    "pt": "1-0xa8c8861b5ccf8cce0ade6811cd2a7a7d3222b0b8",
+    "yt": "1-0xe0e034aff49755e80b15594ce3a16d74d1a09b2f",
+    "sy": "1-0x6c78661c00d797c9c7fcbe4bcacbd9612a61c07f",
+    "underlyingAsset": "1-0x1202f5c7b4b9e47a1a484e8b270be34dbbc75055",
+    "accountingAsset": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+     "1-0x1202f5c7b4b9e47a1a484e8b270be34dbbc75055"
+    ],
+    "outputTokens": [
+     "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+     "1-0x1202f5c7b4b9e47a1a484e8b270be34dbbc75055"
+    ],
+    "details": {
+     "liquidity": "3366.616675424209",
+     "totalTvl": "3366.616675424209",
+     "tradingVolume": 0,
+     "underlyingApy": "0.0312226376184086",
+     "swapFeeApy": "0.00010064039306434402",
+     "pendleApy": "0.01605907416373193",
+     "ytFloatingApy": 0,
+     "impliedApy": 0,
+     "feeRate": "0.0020000000000000018",
+     "yieldRange": {
+      "min": "0.16834073508472386",
+      "max": "0.7270593055582559"
+     },
+     "aggregatedApy": "0.017411455431781745",
+     "maxBoostedApy": "0.04150006667737964",
+     "totalPt": "22644195.364475314",
+     "totalSy": "882651.3042552491",
+     "totalSupply": "11530520.755026909",
+     "totalActiveSupply": "5277106.376113721",
+     "ytRoi": -1,
+     "ptRoi": 0
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2024-12-23T06:58:35.000Z",
+    "categoryIds": [
+     "stables",
+     "points"
+    ],
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": "0.0312226376184086",
+       "items": [
+        {
+         "id": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+         "apy": "0.0312226376184086",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": "0.0012517441182519722",
+       "items": [
+        {
+         "id": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+         "apy": "0.0012517441182519722",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x66a1e37c9b0eaddca17d3662d6c05f4decf3e110",
+         "apy": 0,
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.006524270058557116",
+       "items": [
+        {
+         "id": "1-0x353d0b2efb5b3a7987fb06d30ad6160522d08426",
+         "apy": "0.00010064039306434402",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": "0.006423629665492772",
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "points": [
+     {
+      "key": "Resolv",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 15,
+      "perDollarLp": false
+     },
+     {
+      "key": "Resolv per $ LP",
+      "type": "multiplier",
+      "pendleAsset": "lp",
+      "value": 15,
+      "perDollarLp": true
+     }
+    ],
+    "marketInfo": {
+     "conversionRate": {
+      "rate": "1.0714759379048744",
+      "fromUnit": "wstUSR",
+      "toUnit": "stUSR"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "resolv",
+       "url": "https://app.resolv.xyz/overview",
+       "name": "Resolv",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/b42a4d90-083f-41a8-85be-f0259bbde458.png"
+      }
+     ]
+    }
+   },
+   {
+    "name": "wsrUSD",
+    "protocol": "Reservoir",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/3366dba6-b304-4979-909c-95c1a7e9179b.svg",
+    "address": "0x358e4ced73861514bc4918eec59c0ba729b8ccf5",
+    "expiry": "2025-10-30T00:00:00.000Z",
+    "pt": "1-0x10a099baf814b5fda138c4e6b60ed42c0d975be8",
+    "yt": "1-0xa43bcdedda97e7b0d706db82c020d1100b86ac87",
+    "sy": "1-0x212670e78cbec6f219204c52889763628bedd15e",
+    "underlyingAsset": "1-0xd3fd63209fa2d55b07a0f6db36c2f43900be3094",
+    "accountingAsset": "1-0x09d4214c03d01f49544c0448dbe3a27f768f2b34",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     "1-0x09d4214c03d01f49544c0448dbe3a27f768f2b34",
+     "1-0xd3fd63209fa2d55b07a0f6db36c2f43900be3094"
+    ],
+    "outputTokens": [
+     "1-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     "1-0x09d4214c03d01f49544c0448dbe3a27f768f2b34",
+     "1-0xd3fd63209fa2d55b07a0f6db36c2f43900be3094"
+    ],
+    "details": {
+     "liquidity": "5.061596765650591",
+     "totalTvl": "20683225.04940907",
+     "tradingVolume": 0,
+     "underlyingApy": "0.07859383914772367",
+     "swapFeeApy": "0.000020197255557574678",
+     "pendleApy": "0.000027316139016018946",
+     "ytFloatingApy": 0,
+     "impliedApy": 0,
+     "feeRate": "0.0013639999999999208",
+     "yieldRange": {
+      "min": "0.04000000000000001",
+      "max": "0.24999999999999997"
+     },
+     "aggregatedApy": "0.04306942206746804",
+     "maxBoostedApy": "0.043110396275992065",
+     "totalPt": "7658365.372734004",
+     "totalSy": "8850884.019780645",
+     "totalSupply": "7075873.457949553",
+     "totalActiveSupply": "2830349.8551818435",
+     "ytRoi": -1,
+     "ptRoi": "5.2073822365272804e-8"
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2025-07-18T16:02:11.000Z",
+    "categoryIds": [
+     "stables",
+     "points"
+    ],
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": "0.07859383914772367",
+       "items": [
+        {
+         "id": "1-0x09d4214c03d01f49544c0448dbe3a27f768f2b34",
+         "apy": "0.07859383914772367",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": "0.04302191745073265",
+       "items": [
+        {
+         "id": "1-0x09d4214c03d01f49544c0448dbe3a27f768f2b34",
+         "apy": "0.04302191745073265",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x09d4214c03d01f49544c0448dbe3a27f768f2b34",
+         "apy": 0,
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.000031123711163982256",
+       "items": [
+        {
+         "id": "1-0x358e4ced73861514bc4918eec59c0ba729b8ccf5",
+         "apy": "0.000020197255557574678",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": "0.000010926455606407578",
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "points": [
+     {
+      "key": "Reservoir",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 1
+     }
+    ],
+    "marketInfo": {
+     "conversionRate": {
+      "rate": "1.0464809904912902",
+      "fromUnit": "wsrUSD",
+      "toUnit": "rUSD staked in Reservoir"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "reservoir",
+       "url": "https://app.reservoir.xyz/",
+       "name": "Reservoir",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/39009bd4-6258-4e9d-84fb-479c7a800213.svg"
+      }
+     ],
+     "deposit": {
+      "url": "https://app.reservoir.xyz/mint?from=rUSD&fromNetwork=Ethereum&to=srUSD&toNetwork=Ethereum"
+     },
+     "withdrawal": {
+      "url": "https://app.reservoir.xyz/mint?from=srUSD&fromNetwork=Ethereum&to=rUSD&toNetwork=Ethereum"
+     }
+    }
+   }
+  ]
+ },
+ "trimmed": true
+}

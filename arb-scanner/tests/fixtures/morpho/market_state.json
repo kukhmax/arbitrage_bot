@@ -1,0 +1,25 @@
+{
+ "request": {
+  "url": "https://api.morpho.org/v0/blue/markets/1:0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b/state",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:40+00:00",
+ "status": 200,
+ "elapsed_ms": 172,
+ "bytes": 399,
+ "rate_limit_headers": {},
+ "response": {
+  "data": {
+   "chain_id": 1,
+   "market_id": "0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b",
+   "last_indexed_block": "26708589",
+   "last_accrual_timestamp": 1798215167,
+   "total_supply_assets": "22318214200334",
+   "total_supply_shares": "22248337158121152596",
+   "total_borrow_assets": "20658131084094",
+   "total_borrow_shares": "20586685028180089750",
+   "fee_wad": "0",
+   "rate_at_target_per_second_wad": "1547061876"
+  }
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "request": {
+  "url": "https://api.morpho.org/v0/blue/markets/1:0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b/apy/history?lookback=thirty_days",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:41+00:00",
+ "status": 200,
+ "elapsed_ms": 183,
+ "bytes": 1612,
+ "rate_limit_headers": {},
+ "response": {
+  "params": {
+   "chain_id": "1",
+   "market_id": "0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b"
+  },
+  "data": [
+   {
+    "timestamp": 1796860800,
+    "supply_apy": "0.04278781390407227",
+    "borrow_apy": "0.048465517091094146"
+   },
+   {
+    "timestamp": 1796947200,
+    "supply_apy": "0.04431149660650591",
+    "borrow_apy": "0.04998841415886024"
+   },
+   {
+    "timestamp": 1797033600,
+    "supply_apy": "0.04394680542370044",
+    "borrow_apy": "0.04960811869002901"
+   },
+   {
+    "timestamp": 1797120000,
+    "supply_apy": "0.04295457836418026",
+    "borrow_apy": "0.04856282789439681"
+   },
+   {
+    "timestamp": 1797206400,
+    "supply_apy": "0.04312292994757572",
+    "borrow_apy": "0.048703731621669855"
+   },
+   {
+    "timestamp": 1797292800,
+    "supply_apy": "0.045561914778541546",
+    "borrow_apy": "0.051114206897323156"
+   },
+   {
+    "timestamp": 1797379200,
+    "supply_apy": "0.05077437740007551",
+    "borrow_apy": "0.0564671905223062"
+   },
+   {
+    "timestamp": 1797465600,
+    "supply_apy": "0.051435472883712086",
+    "borrow_apy": "0.05651023689870849"
+   },
+   {
+    "timestamp": 1797552000,
+    "supply_apy": "0.05117117370904589",
+    "borrow_apy": "0.0563296241305149"
+   },
+   {
+    "timestamp": 1797638400,
+    "supply_apy": "0.053886190593903205",
+    "borrow_apy": "0.05919051009330545"
+   },
+   {
+    "timestamp": 1797724800,
+    "supply_apy": "0.05696196190524483",
+    "borrow_apy": "0.062454177932274035"
+   },
+   {
+    "timestamp": 1797811200,
+    "supply_apy": "0.05782757737807076",
+    "borrow_apy": "0.06343870104054172"
+   },
+   {
+    "timestamp": 1797897600,
+    "supply_apy": "0.0573446922600922",
+    "borrow_apy": "0.06300949045639404"
+   },
+   {
+    "timestamp": 1797984000,
+    "supply_apy": "0.05657731036171909",
+    "borrow_apy": "0.062226978574533076"
+   },
+   {
+    "timestamp": 1798070400,
+    "supply_apy": "0.05711528118058884",
+    "borrow_apy": "0.06280998342851052"
+   },
+   {
+    "timestamp": 1798156800,
+    "supply_apy": "0.056595148645134596",
+    "borrow_apy": "0.062339369461849925"
+   }
+  ],
+  "last_indexed_block": "26708589"
+ }
+}

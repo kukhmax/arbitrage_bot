@@ -1,0 +1,550 @@
+{
+ "request": {
+  "url": "https://api.starknet.extended.exchange/api/v1/info/markets",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:31:57+00:00",
+ "status": 200,
+ "elapsed_ms": 1521,
+ "bytes": 1020512,
+ "rate_limit_headers": {},
+ "response": {
+  "status": "OK",
+  "data": [
+   {
+    "name": "ENA-USD",
+    "type": "PERPETUAL",
+    "uiName": "ENA-USD",
+    "category": "Crypto",
+    "subCategory": "DeFi",
+    "assetName": "ENA",
+    "assetPrecision": 0,
+    "collateralAssetName": "USD",
+    "collateralAssetPrecision": 6,
+    "description": "Ethena",
+    "active": true,
+    "isRfq": false,
+    "isOffHours": false,
+    "status": "ACTIVE",
+    "tradingHours": "CONTINUOUS",
+    "marketStats": {
+     "dailyVolume": "2580549.889800",
+     "dailyVolumeBase": "19722480",
+     "dailyPriceChange": "-0.00338",
+     "dailyPriceChangePercentage": "-0.0257",
+     "dailyLow": "0.12618",
+     "dailyHigh": "0.13634",
+     "lastPrice": "0.12804",
+     "askPrice": "0.12817",
+     "bidPrice": "0.12816",
+     "markPrice": "0.128058631099",
+     "indexPrice": "0.12816856125",
+     "fundingRate": "0.000013",
+     "nextFundingRate": 1798218000000,
+     "openInterest": "752842.222667",
+     "openInterestBase": "5892080",
+     "deleverageLevels": {
+      "shortPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "-355.6125"
+       },
+       {
+        "level": 2,
+        "rankingLowerBound": "-0.7527"
+       },
+       {
+        "level": 3,
+        "rankingLowerBound": "0.0000"
+       },
+       {
+        "level": 4,
+        "rankingLowerBound": "0.0000"
+       }
+      ],
+      "longPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "-314.4472"
+       },
+       {
+        "level": 2,
+        "rankingLowerBound": "0.0000"
+       },
+       {
+        "level": 3,
+        "rankingLowerBound": "0.0010"
+       },
+       {
+        "level": 4,
+        "rankingLowerBound": "0.0053"
+       }
+      ]
+     }
+    },
+    "tradingConfig": {
+     "minOrderSize": "100",
+     "minOrderSizeChange": "10",
+     "minPriceChange": "0.00001",
+     "maxMarketOrderValue": "500000",
+     "maxLimitOrderValue": "2500000",
+     "maxPositionValue": "7000000",
+     "maxLeverage": "50.00",
+     "hourlyFundingRateCap": "0.5",
+     "openInterestLimit": "0",
+     "maxNumOrders": "200",
+     "limitPriceCap": "0.15",
+     "limitPriceFloor": "0.15",
+     "riskFactorConfig": [
+      {
+       "upperBound": "500000",
+       "riskFactor": "0.02",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "1000000",
+       "riskFactor": "0.04",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "1500000",
+       "riskFactor": "0.06",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "2000000",
+       "riskFactor": "0.08",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "2500000",
+       "riskFactor": "0.1",
+       "isAvailableForUsers": true
+      }
+     ],
+     "uPnlWithdrawable": false,
+     "postWithdrawalMarginFactor": "0"
+    },
+    "l2Config": {
+     "type": "STARKX",
+     "collateralId": "0x1",
+     "syntheticId": "0x454e412d3000000000000000000000",
+     "syntheticResolution": 1,
+     "collateralResolution": 1000000
+    },
+    "visibleOnUi": true,
+    "referenceMarket": "null",
+    "createdAt": 1752829532673
+   },
+   {
+    "name": "SHOP-USD",
+    "type": "PERPETUAL",
+    "uiName": "SHOP-USD",
+    "category": "RWA",
+    "subCategory": "Equity",
+    "assetName": "SHOP",
+    "assetPrecision": 2,
+    "collateralAssetName": "USD",
+    "collateralAssetPrecision": 6,
+    "description": "Shopify",
+    "active": true,
+    "isRfq": true,
+    "isOffHours": true,
+    "status": "ACTIVE",
+    "tradingHours": "NO_OVERNIGHT",
+    "marketStats": {
+     "dailyVolume": "0.000000",
+     "dailyVolumeBase": "0.00",
+     "dailyPriceChange": "0",
+     "dailyPriceChangePercentage": "0",
+     "dailyLow": "0",
+     "dailyHigh": "0",
+     "lastPrice": "168.286",
+     "askPrice": "184.823",
+     "bidPrice": "173.986",
+     "markPrice": "179.40385",
+     "indexPrice": "179.40385",
+     "fundingRate": "0.000005",
+     "nextFundingRate": 1798218000000,
+     "openInterest": "2630.808101",
+     "openInterestBase": "14.66",
+     "deleverageLevels": {
+      "shortPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "-4.3421"
+       }
+      ],
+      "longPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "0"
+       },
+       {
+        "level": 2,
+        "rankingLowerBound": "0.0000"
+       }
+      ]
+     }
+    },
+    "tradingConfig": {
+     "minOrderSize": "0.1",
+     "minOrderSizeChange": "0.01",
+     "minPriceChange": "0.001",
+     "maxMarketOrderValue": "50000",
+     "maxLimitOrderValue": "200000",
+     "maxPositionValue": "250000",
+     "maxLeverage": "10.00",
+     "hourlyFundingRateCap": "1",
+     "openInterestLimit": "500000",
+     "maxNumOrders": "200",
+     "limitPriceCap": "0.15",
+     "limitPriceFloor": "0.15",
+     "riskFactorConfig": [
+      {
+       "upperBound": "250000",
+       "riskFactor": "0.1",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "500000",
+       "riskFactor": "0.2",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "750000",
+       "riskFactor": "0.3",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "1000000",
+       "riskFactor": "0.4",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "1250000",
+       "riskFactor": "0.5",
+       "isAvailableForUsers": false
+      }
+     ],
+     "uPnlWithdrawable": false,
+     "postWithdrawalMarginFactor": "0"
+    },
+    "l2Config": {
+     "type": "STARKX",
+     "collateralId": "0x1",
+     "syntheticId": "0x53484f502d33000000000000000000",
+     "syntheticResolution": 1000,
+     "collateralResolution": 1000000
+    },
+    "visibleOnUi": true,
+    "referenceMarket": "us_equity",
+    "createdAt": 1785349134165
+   },
+   {
+    "name": "AIA-USD",
+    "type": "PERPETUAL",
+    "uiName": "AIA-USD",
+    "category": "Crypto",
+    "subCategory": "AI",
+    "assetName": "AIA",
+    "assetPrecision": 0,
+    "collateralAssetName": "USD",
+    "collateralAssetPrecision": 6,
+    "description": "DeAgentAI",
+    "active": true,
+    "isRfq": true,
+    "isOffHours": false,
+    "status": "ACTIVE",
+    "tradingHours": "CONTINUOUS",
+    "marketStats": {
+     "dailyVolume": "0.000000",
+     "dailyVolumeBase": "0",
+     "dailyPriceChange": "0",
+     "dailyPriceChangePercentage": "0",
+     "dailyLow": "0",
+     "dailyHigh": "0",
+     "lastPrice": "0.042727",
+     "askPrice": "0.038296",
+     "bidPrice": "0.038265",
+     "markPrice": "0.03829367",
+     "indexPrice": "0.03821273",
+     "fundingRate": "0.000013",
+     "nextFundingRate": 1798218000000,
+     "openInterest": "7.664720",
+     "openInterestBase": "200",
+     "deleverageLevels": {
+      "shortPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "0.0000"
+       }
+      ],
+      "longPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "-7.6476"
+       }
+      ]
+     }
+    },
+    "tradingConfig": {
+     "minOrderSize": "100",
+     "minOrderSizeChange": "10",
+     "minPriceChange": "0.000001",
+     "maxMarketOrderValue": "50000",
+     "maxLimitOrderValue": "200000",
+     "maxPositionValue": "250000",
+     "maxLeverage": "5.00",
+     "hourlyFundingRateCap": "1",
+     "openInterestLimit": "500000",
+     "maxNumOrders": "200",
+     "limitPriceCap": "0.15",
+     "limitPriceFloor": "0.15",
+     "riskFactorConfig": [
+      {
+       "upperBound": "250000",
+       "riskFactor": "0.2",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "500000",
+       "riskFactor": "0.4",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "750000",
+       "riskFactor": "0.6",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "1000000",
+       "riskFactor": "0.8",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "1250000",
+       "riskFactor": "1",
+       "isAvailableForUsers": false
+      }
+     ],
+     "uPnlWithdrawable": false,
+     "postWithdrawalMarginFactor": "0"
+    },
+    "l2Config": {
+     "type": "STARKX",
+     "collateralId": "0x1",
+     "syntheticId": "0x4149412d3000000000000000000000",
+     "syntheticResolution": 1,
+     "collateralResolution": 1000000
+    },
+    "visibleOnUi": true,
+    "referenceMarket": "null",
+    "createdAt": 1784639596147
+   },
+   {
+    "name": "ZBT-USD",
+    "type": "PERPETUAL",
+    "uiName": "ZBT-USD",
+    "category": "Crypto",
+    "subCategory": "DeFi",
+    "assetName": "ZBT",
+    "assetPrecision": 0,
+    "collateralAssetName": "USD",
+    "collateralAssetPrecision": 6,
+    "description": "Zerobase",
+    "active": true,
+    "isRfq": true,
+    "isOffHours": false,
+    "status": "ACTIVE",
+    "tradingHours": "CONTINUOUS",
+    "marketStats": {
+     "dailyVolume": "0.000000",
+     "dailyVolumeBase": "0",
+     "dailyPriceChange": "0",
+     "dailyPriceChangePercentage": "0",
+     "dailyLow": "0",
+     "dailyHigh": "0",
+     "lastPrice": "0.053644",
+     "askPrice": "0.059845",
+     "bidPrice": "0.059843",
+     "markPrice": "0.05985514",
+     "indexPrice": "0.05978442",
+     "fundingRate": "0.000013",
+     "nextFundingRate": 1798218000000,
+     "openInterest": "196.291502",
+     "openInterestBase": "3280",
+     "deleverageLevels": {
+      "shortPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "-23.0664"
+       }
+      ],
+      "longPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "0.0000"
+       }
+      ]
+     }
+    },
+    "tradingConfig": {
+     "minOrderSize": "100",
+     "minOrderSizeChange": "10",
+     "minPriceChange": "0.000001",
+     "maxMarketOrderValue": "75000",
+     "maxLimitOrderValue": "375000",
+     "maxPositionValue": "500000",
+     "maxLeverage": "5.00",
+     "hourlyFundingRateCap": "1",
+     "openInterestLimit": "1000000",
+     "maxNumOrders": "200",
+     "limitPriceCap": "0.15",
+     "limitPriceFloor": "0.15",
+     "riskFactorConfig": [
+      {
+       "upperBound": "500000",
+       "riskFactor": "0.2",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "1000000",
+       "riskFactor": "0.4",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "1500000",
+       "riskFactor": "0.6",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "2000000",
+       "riskFactor": "0.8",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "2500000",
+       "riskFactor": "1",
+       "isAvailableForUsers": false
+      }
+     ],
+     "uPnlWithdrawable": false,
+     "postWithdrawalMarginFactor": "0"
+    },
+    "l2Config": {
+     "type": "STARKX",
+     "collateralId": "0x1",
+     "syntheticId": "0x5a42542d3000000000000000000000",
+     "syntheticResolution": 1,
+     "collateralResolution": 1000000
+    },
+    "visibleOnUi": true,
+    "referenceMarket": "null",
+    "createdAt": 1784635569876
+   },
+   {
+    "name": "US-USD",
+    "type": "PERPETUAL",
+    "uiName": "US-USD",
+    "category": "Crypto",
+    "subCategory": "Meme",
+    "assetName": "US",
+    "assetPrecision": 0,
+    "collateralAssetName": "USD",
+    "collateralAssetPrecision": 6,
+    "description": "Talus",
+    "active": true,
+    "isRfq": true,
+    "isOffHours": false,
+    "status": "ACTIVE",
+    "tradingHours": "CONTINUOUS",
+    "marketStats": {
+     "dailyVolume": "0.000000",
+     "dailyVolumeBase": "0",
+     "dailyPriceChange": "0",
+     "dailyPriceChangePercentage": "0",
+     "dailyLow": "0",
+     "dailyHigh": "0",
+     "lastPrice": "0.002041",
+     "askPrice": "0.002218",
+     "bidPrice": "0.002213",
+     "markPrice": "0.0022127",
+     "indexPrice": "0.00220832",
+     "fundingRate": "0.000055",
+     "nextFundingRate": 1798218000000,
+     "openInterest": "0.000000",
+     "openInterestBase": "0",
+     "deleverageLevels": {
+      "shortPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "-60.7118"
+       }
+      ],
+      "longPositions": [
+       {
+        "level": 1,
+        "rankingLowerBound": "0.0002"
+       }
+      ]
+     }
+    },
+    "tradingConfig": {
+     "minOrderSize": "1000",
+     "minOrderSizeChange": "100",
+     "minPriceChange": "0.000001",
+     "maxMarketOrderValue": "50000",
+     "maxLimitOrderValue": "200000",
+     "maxPositionValue": "250000",
+     "maxLeverage": "5.00",
+     "hourlyFundingRateCap": "1",
+     "openInterestLimit": "500000",
+     "maxNumOrders": "200",
+     "limitPriceCap": "0.15",
+     "limitPriceFloor": "0.15",
+     "riskFactorConfig": [
+      {
+       "upperBound": "250000",
+       "riskFactor": "0.2",
+       "isAvailableForUsers": true
+      },
+      {
+       "upperBound": "500000",
+       "riskFactor": "0.4",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "750000",
+       "riskFactor": "0.6",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "1000000",
+       "riskFactor": "0.8",
+       "isAvailableForUsers": false
+      },
+      {
+       "upperBound": "1250000",
+       "riskFactor": "1",
+       "isAvailableForUsers": false
+      }
+     ],
+     "uPnlWithdrawable": false,
+     "postWithdrawalMarginFactor": "0"
+    },
+    "l2Config": {
+     "type": "STARKX",
+     "collateralId": "0x1",
+     "syntheticId": "0x55532d300000000000000000000000",
+     "syntheticResolution": 1,
+     "collateralResolution": 1000000
+    },
+    "visibleOnUi": true,
+    "referenceMarket": "null",
+    "createdAt": 1784647125495
+   }
+  ]
+ },
+ "trimmed": true
+}

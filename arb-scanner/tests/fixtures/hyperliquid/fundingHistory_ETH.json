@@ -1,0 +1,161 @@
+{
+ "request": {
+  "url": "https://api.hyperliquid.xyz/info",
+  "body": {
+   "type": "fundingHistory",
+   "coin": "ETH",
+   "startTime": 1798129913000
+  }
+ },
+ "fetched_at": "2026-12-25T16:31:54+00:00",
+ "status": 200,
+ "elapsed_ms": 206,
+ "bytes": 2181,
+ "rate_limit_headers": {},
+ "response": [
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000125",
+   "premium": "-0.0003754093",
+   "time": 1798131600007
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000114254",
+   "premium": "-0.000408597",
+   "time": 1798135200025
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000117948",
+   "premium": "-0.0004056418",
+   "time": 1798138800003
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000074272",
+   "premium": "-0.0004405821",
+   "time": 1798142400029
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000123368",
+   "premium": "-0.0004013055",
+   "time": 1798146000046
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000082639",
+   "premium": "-0.0004338886",
+   "time": 1798149600024
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.000009646",
+   "premium": "-0.0004228324",
+   "time": 1798153200014
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000103561",
+   "premium": "-0.0004171513",
+   "time": 1798156800060
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000091917",
+   "premium": "-0.0004264665",
+   "time": 1798160400057
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000074648",
+   "premium": "-0.0004402814",
+   "time": 1798164000018
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "-0.0000004888",
+   "premium": "-0.0005039106",
+   "time": 1798167600021
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000010752",
+   "premium": "-0.0004913985",
+   "time": 1798171200002
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "-0.0000024012",
+   "premium": "-0.0005192092",
+   "time": 1798174800069
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000051407",
+   "premium": "-0.0004588744",
+   "time": 1798178400036
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000048907",
+   "premium": "-0.0004608748",
+   "time": 1798182000056
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000024111",
+   "premium": "-0.0004807114",
+   "time": 1798185600054
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "-0.0000014736",
+   "premium": "-0.0005117889",
+   "time": 1798189200083
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000040479",
+   "premium": "-0.0004676168",
+   "time": 1798192800007
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000036584",
+   "premium": "-0.0004707329",
+   "time": 1798196400044
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000065369",
+   "premium": "-0.0004477051",
+   "time": 1798200000023
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000037339",
+   "premium": "-0.0004701285",
+   "time": 1798203600019
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.000000332",
+   "premium": "-0.0004973437",
+   "time": 1798207200024
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.000007569",
+   "premium": "-0.0004394482",
+   "time": 1798210800035
+  },
+  {
+   "coin": "ETH",
+   "fundingRate": "0.0000002273",
+   "premium": "-0.0004981814",
+   "time": 1798214400011
+  }
+ ]
+}

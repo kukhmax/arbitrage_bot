@@ -1,0 +1,23 @@
+{
+ "request": {
+  "url": "https://api.morpho.org/v0/blue/markets/1:0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:40+00:00",
+ "status": 200,
+ "elapsed_ms": 172,
+ "bytes": 414,
+ "rate_limit_headers": {},
+ "response": {
+  "data": {
+   "chain_id": 1,
+   "market_id": "0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b",
+   "loan_token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "collateral_token": "0x5fa2b8E778eefC416811cD13322faC6eB36f29E0",
+   "oracle_address": "0x500c08C14004dc62934be8923db02B47bA07E27f",
+   "irm_address": "0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC",
+   "lltv_wad": "915000000000000000",
+   "creation_block_number": "26544200"
+  }
+ }
+}

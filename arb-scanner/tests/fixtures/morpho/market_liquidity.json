@@ -1,0 +1,19 @@
+{
+ "request": {
+  "url": "https://api.morpho.org/v0/blue/markets/1:0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b/liquidity",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:40+00:00",
+ "status": 200,
+ "elapsed_ms": 164,
+ "bytes": 149,
+ "rate_limit_headers": {},
+ "response": {
+  "data": {
+   "market_liquidity": "1660083116240",
+   "reallocatable_liquidity": "0",
+   "borrow_amount_to_target_utilization": "0",
+   "last_indexed_block": "26708589"
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "request": {
+  "url": "https://wq-api.lido.fi/v2/request-time/calculate?amount=1",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:07+00:00",
+ "status": 200,
+ "elapsed_ms": 639,
+ "bytes": 185,
+ "rate_limit_headers": {
+  "x-ratelimit-limit": "30",
+  "x-ratelimit-remaining": "29",
+  "x-ratelimit-reset": "30"
+ },
+ "response": {
+  "requestInfo": {
+   "finalizationIn": 1713435000,
+   "finalizationAt": "2027-01-14T12:30:22.603Z",
+   "type": "validatorBalances"
+  },
+  "status": "calculated",
+  "nextCalculationAt": "2026-12-25T16:35:00.092Z"
+ }
+}

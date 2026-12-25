@@ -1,0 +1,129 @@
+{
+ "request": {
+  "url": "https://api.v3.aave.com/graphql",
+  "body": {
+   "query": "{ chains { name chainId isTestnet } }"
+  }
+ },
+ "fetched_at": "2026-12-25T16:33:06+00:00",
+ "status": 200,
+ "elapsed_ms": 125,
+ "bytes": 1152,
+ "rate_limit_headers": {},
+ "response": {
+  "data": {
+   "chains": [
+    {
+     "chainId": 1,
+     "name": "Ethereum",
+     "isTestnet": false
+    },
+    {
+     "chainId": 10,
+     "name": "OP Mainnet",
+     "isTestnet": false
+    },
+    {
+     "chainId": 56,
+     "name": "BNB",
+     "isTestnet": false
+    },
+    {
+     "chainId": 100,
+     "name": "Gnosis",
+     "isTestnet": false
+    },
+    {
+     "chainId": 137,
+     "name": "Polygon",
+     "isTestnet": false
+    },
+    {
+     "chainId": 143,
+     "name": "Monad",
+     "isTestnet": false
+    },
+    {
+     "chainId": 146,
+     "name": "Sonic",
+     "isTestnet": false
+    },
+    {
+     "chainId": 196,
+     "name": "X Layer",
+     "isTestnet": false
+    },
+    {
+     "chainId": 324,
+     "name": "zkSync Era",
+     "isTestnet": false
+    },
+    {
+     "chainId": 1088,
+     "name": "Metis",
+     "isTestnet": false
+    },
+    {
+     "chainId": 1868,
+     "name": "Soneium",
+     "isTestnet": false
+    },
+    {
+     "chainId": 4326,
+     "name": "MegaETH",
+     "isTestnet": false
+    },
+    {
+     "chainId": 5000,
+     "name": "Mantle",
+     "isTestnet": false
+    },
+    {
+     "chainId": 8453,
+     "name": "Base",
+     "isTestnet": false
+    },
+    {
+     "chainId": 9745,
+     "name": "Plasma",
+     "isTestnet": false
+    },
+    {
+     "chainId": 42161,
+     "name": "Arbitrum One",
+     "isTestnet": false
+    },
+    {
+     "chainId": 42220,
+     "name": "Celo",
+     "isTestnet": false
+    },
+    {
+     "chainId": 43114,
+     "name": "Avalanche",
+     "isTestnet": false
+    },
+    {
+     "chainId": 57073,
+     "name": "Ink",
+     "isTestnet": false
+    },
+    {
+     "chainId": 59144,
+     "name": "Linea",
+     "isTestnet": false
+    },
+    {
+     "chainId": 84532,
+     "name": "Base Sepolia",
+     "isTestnet": true
+    },
+    {
+     "chainId": 534352,
+     "name": "Scroll",
+     "isTestnet": false
+    }
+   ]
+  }
+ }
+}

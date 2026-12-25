@@ -1,0 +1,42 @@
+{
+ "request": {
+  "url": "https://api.starknet.extended.exchange/api/v1/info/BTC-USD/funding?startTime=1711816323000&endTime=1798216323000",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:32:15+00:00",
+ "status": 200,
+ "elapsed_ms": 1412,
+ "bytes": 490260,
+ "rate_limit_headers": {},
+ "response": {
+  "status": "OK",
+  "data": [
+   {
+    "m": "BTC-USD",
+    "f": "0.000013",
+    "T": 1798214400673
+   },
+   {
+    "m": "BTC-USD",
+    "f": "0.000013",
+    "T": 1798210800673
+   },
+   {
+    "m": "BTC-USD",
+    "f": "0.000013",
+    "T": 1798207200673
+   },
+   {
+    "m": "BTC-USD",
+    "f": "0.000013",
+    "T": 1798203600673
+   },
+   {
+    "m": "BTC-USD",
+    "f": "0.000013",
+    "T": 1798200000673
+   }
+  ]
+ },
+ "trimmed": true
+}

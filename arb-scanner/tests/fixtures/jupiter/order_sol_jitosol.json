@@ -1,0 +1,66 @@
+{
+ "request": {
+  "url": "https://api.jup.ag/swap/v2/order?inputMint=So11111111111111111111111111111111111111112&outputMint=J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn&amount=1000000000",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:14+00:00",
+ "status": 200,
+ "elapsed_ms": 216,
+ "bytes": 1253,
+ "rate_limit_headers": {
+  "x-ratelimit-remaining": "19",
+  "x-ratelimit-current": "1",
+  "x-ratelimit-reset": "1798216404"
+ },
+ "response": {
+  "swapType": "aggregator",
+  "inAmount": "1000000000",
+  "outAmount": "759028282",
+  "otherAmountThreshold": "759028282",
+  "swapMode": "ExactIn",
+  "slippageBps": 0,
+  "priceImpactPct": "-0.0002206981048515811",
+  "routePlan": [
+   {
+    "percent": 100,
+    "bps": 10000,
+    "usdValue": "60.93864240799205",
+    "swapInfo": {
+     "ammKey": "7ecvmhGKVcK4SgxeGQJG6yVwVAhbQxLrBuaMoUmpRZ6i",
+     "label": "Manifest",
+     "inputMint": "So11111111111111111111111111111111111111112",
+     "outputMint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+     "inAmount": "1000000000",
+     "outAmount": "759028282"
+    }
+   }
+  ],
+  "feeMint": "So11111111111111111111111111111111111111112",
+  "feeBps": 0,
+  "platformFee": {
+   "feeBps": 0,
+   "feeMint": "So11111111111111111111111111111111111111112"
+  },
+  "signatureFeeLamports": 0,
+  "signatureFeePayer": null,
+  "prioritizationFeeLamports": 0,
+  "prioritizationFeePayer": null,
+  "rentFeeLamports": 0,
+  "rentFeePayer": null,
+  "transaction": null,
+  "gasless": false,
+  "jitOptimized": false,
+  "taker": null,
+  "inputMint": "So11111111111111111111111111111111111111112",
+  "outputMint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+  "router": "metis",
+  "guaranteedPrice": false,
+  "requestId": "01a2ae0c-a525-71bf-b06f-5f0941fa6d26",
+  "inUsdValue": "60.93864240799205",
+  "outUsdValue": "60.92519336510038",
+  "swapUsdValue": "60.93864240799205",
+  "priceImpact": "-0.02206981048515811",
+  "mode": "ultra",
+  "totalTime": 104
+ }
+}

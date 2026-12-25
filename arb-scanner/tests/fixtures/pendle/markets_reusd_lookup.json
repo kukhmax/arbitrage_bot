@@ -1,0 +1,891 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v2/markets/all?limit=100&skip=0",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:41+00:00",
+ "status": 200,
+ "elapsed_ms": 152,
+ "bytes": 323733,
+ "rate_limit_headers": {
+  "x-computing-unit": "2",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "199",
+  "x-ratelimit-reset": "1798216440",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "197869",
+  "x-ratelimit-weekly-reset": "1798675200"
+ },
+ "response": {
+  "total": 870,
+  "limit": 100,
+  "skip": 0,
+  "results": [
+   {
+    "name": "USDe",
+    "protocol": "Ethena",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/9d6a9131-19e5-43b0-ac70-68a3090c9e5d.svg",
+    "address": "0x00b0d4645233b74fd84f39ea3df52bd0202a1448",
+    "expiry": "2027-05-31T00:00:00.000Z",
+    "pt": "1-0x2757eea99c54dcb9e319ae00f08fe841e4574450",
+    "yt": "1-0x0f0815baeaa76a147b957fe061d76b49e93c065c",
+    "sy": "1-0xa57854210b569aabf55f8f99ad16705053e563b8",
+    "underlyingAsset": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+    "accountingAsset": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+    ],
+    "outputTokens": [
+     "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+    ],
+    "details": {
+     "liquidity": "14952.706663447643",
+     "totalTvl": "705800.4572555505",
+     "tradingVolume": 0,
+     "underlyingApy": 0,
+     "swapFeeApy": "0.000012009226551645824",
+     "pendleApy": 0,
+     "ytFloatingApy": -1,
+     "impliedApy": "0.05506084062665417",
+     "feeRate": "0.000005349536163823387",
+     "yieldRange": {
+      "min": "0.01000052724315303",
+      "max": "0.15000059942732138"
+     },
+     "aggregatedApy": "0.017468971317268423",
+     "maxBoostedApy": "0.017468971317268423",
+     "totalPt": "4851.540956963574",
+     "totalSy": "10213.513035388854",
+     "totalSupply": "7016.862676258728",
+     "totalActiveSupply": "7016.862676258728",
+     "ytRoi": -1,
+     "ptRoi": "0.023218837549876303"
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2026-11-06T08:48:35.000Z",
+    "categoryIds": [
+     "stables",
+     "ethena",
+     "usde"
+    ],
+    "marketType": "credit",
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": "0.017456945249939147",
+       "items": [
+        {
+         "id": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+         "apy": "0.017456945249939147",
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.000012009226551645824",
+       "items": [
+        {
+         "id": "1-0x00b0d4645233b74fd84f39ea3df52bd0202a1448",
+         "apy": "0.000012009226551645824",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": 0,
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "pendleEmission": {
+     "totalIncentive": 0,
+     "tvlIncentive": 0,
+     "feeIncentive": 0,
+     "discretionaryIncentive": 0,
+     "cobribingIncentive": 0,
+     "limitOrderIncentive": 0
+    },
+    "marketInfo": {
+     "assetDescription": "<ul><li><strong>USDe</strong> is Ethena's synthetic dollar. This market holds USDe itself, not staked USDe (sUSDe), the form that earns Ethena's rewards.</li><li>The money behind USDe sits in stablecoins, DeFi lending markets, crypto-backed loans to institutions, and tokenized AAA-rated bundles of corporate loans. Another part holds crypto, tokenized stocks and gold, paired with futures bets of about the same size that their price falls. Price moves mostly cancel out.</li><li>Ethena runs the backing and decides how much of its income goes to sUSDe holders.</li><li>Ethena's docs say its reserve fund is meant to take losses first. You can lose money if a failure at an exchange, a custodian or a stablecoin exceeds it.</li><li>Ethena's terms say only its Italian arm is registered with a regulator.</li></ul>",
+     "conversionRate": {
+      "rate": 1,
+      "fromUnit": "USDe",
+      "toUnit": "USDe on Ethena"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "ethena",
+       "url": "https://app.ethena.fi/",
+       "name": "Ethena",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/d0918b29-562c-4534-ae7c-089646d37a65.svg"
+      }
+     ],
+     "deposit": {
+      "url": "https://app.ethena.fi/",
+      "description": "Mint USDe: Same transaction · KYC only · Not in the US"
+     },
+     "withdrawal": {
+      "url": "https://app.ethena.fi/",
+      "description": "Redeem USDe with Ethena: KYC only · Not in the US"
+     }
+    }
+   },
+   {
+    "name": "USD0++",
+    "protocol": "Usual",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/3c9a13b5-2552-4c85-9e70-922aa4277398.svg",
+    "address": "0x00b321d89a8c36b3929f20b7955080baed706d1b",
+    "expiry": "2024-10-31T00:00:00.000Z",
+    "pt": "1-0x270d664d2fc7d962012a787aec8661ca83df24eb",
+    "yt": "1-0x4f0b4e6512630480b868e62a8a1d3451b0e9192d",
+    "sy": "1-0x47bce1bb5d9a9072161ec25009bcd6e8d367b7d3",
+    "underlyingAsset": "1-0x35d8949372d46b7a3d5a56006ae77b215fc69bc0",
+    "accountingAsset": "1-0x35d8949372d46b7a3d5a56006ae77b215fc69bc0",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+    ],
+    "outputTokens": [
+     "1-0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+    ],
+    "details": {
+     "liquidity": "7074.843640933155",
+     "totalTvl": "7074.843640933155",
+     "tradingVolume": 0,
+     "underlyingApy": 0,
+     "swapFeeApy": 0,
+     "pendleApy": 0,
+     "ytFloatingApy": 0,
+     "impliedApy": 0,
+     "feeRate": "0.000999999999916401",
+     "yieldRange": {
+      "min": "0.013436736071054393",
+      "max": "0.5200950077387284"
+     },
+     "aggregatedApy": 0,
+     "maxBoostedApy": 0,
+     "totalPt": "178401.28677910106",
+     "totalSy": "7462.289393383086",
+     "totalSupply": "93250.65624517394",
+     "totalActiveSupply": "38076.7840071317",
+     "ytRoi": -1,
+     "ptRoi": 0
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2024-08-06T08:47:11.000Z",
+    "categoryIds": [
+     "stables",
+     "points",
+     "rwa"
+    ],
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x35d8949372d46b7a3d5a56006ae77b215fc69bc0",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x35d8949372d46b7a3d5a56006ae77b215fc69bc0",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x35d8949372d46b7a3d5a56006ae77b215fc69bc0",
+         "apy": 0,
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x00b321d89a8c36b3929f20b7955080baed706d1b",
+         "apy": 0,
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": 0,
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "points": [
+     {
+      "key": "Pills per USD0 + 10x Boost at Maturity",
+      "type": "points-per-asset",
+      "pendleAsset": "basic",
+      "value": 3
+     }
+    ],
+    "marketInfo": {
+     "conversionRate": {
+      "rate": 1,
+      "fromUnit": "USD0++",
+      "toUnit": "USD0++"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "usual.money",
+       "url": "https://app.usual.money/#JN2H8",
+       "name": "Usual.money",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/98970c61-1519-4c4b-8e07-7bbf2e6d2801.svg"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Re7LRT",
+    "protocol": "Mellow (Re7 Labs)",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/de31e7df-32e5-4794-a66d-8363c2d6ac78.svg",
+    "address": "0x020aba13e46baa0ddcbab4505fabad697e223908",
+    "expiry": "2024-09-26T00:00:00.000Z",
+    "pt": "1-0x5c8151643f7aac530e2c5d13f91ca2a2d645a9a7",
+    "yt": "1-0xfdfc9e828ae3708814996147d23aceaef4e4cdf2",
+    "sy": "1-0xe833c7a12a10a44cb8b19bdf0931053ac136f105",
+    "underlyingAsset": "1-0x84631c0d0081fde56deb72f6de77abbbf6a9f93a",
+    "accountingAsset": "1-0x84631c0d0081fde56deb72f6de77abbbf6a9f93a",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x0000000000000000000000000000000000000000",
+     "1-0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+     "1-0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+     "1-0x84631c0d0081fde56deb72f6de77abbbf6a9f93a"
+    ],
+    "outputTokens": [
+     "1-0x84631c0d0081fde56deb72f6de77abbbf6a9f93a"
+    ],
+    "details": {
+     "liquidity": "2.3503364727469562",
+     "totalTvl": "2.3503364727469562",
+     "tradingVolume": 0,
+     "underlyingApy": 0,
+     "swapFeeApy": 0,
+     "pendleApy": 0,
+     "ytFloatingApy": 0,
+     "impliedApy": 0,
+     "feeRate": "0.000999999999916401",
+     "yieldRange": {
+      "min": "0.008801833751987972",
+      "max": "0.3114337702087319"
+     },
+     "aggregatedApy": 0,
+     "maxBoostedApy": 0,
+     "totalPt": "1.4781594885565614",
+     "totalSy": "0.2475271716838659",
+     "totalSupply": "0.8636421434732457",
+     "totalActiveSupply": "0.34545685738929827",
+     "ytRoi": -1,
+     "ptRoi": 0
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2024-07-22T06:48:47.000Z",
+    "categoryIds": [
+     "points",
+     "eth"
+    ],
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x84631c0d0081fde56deb72f6de77abbbf6a9f93a",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x84631c0d0081fde56deb72f6de77abbbf6a9f93a",
+         "apy": 0,
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x84631c0d0081fde56deb72f6de77abbbf6a9f93a",
+         "apy": 0,
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x020aba13e46baa0ddcbab4505fabad697e223908",
+         "apy": 0,
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": 0,
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "points": [
+     {
+      "key": "Mellow",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 2
+     },
+     {
+      "key": "Symbiotic",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 1
+     }
+    ],
+    "marketInfo": {
+     "conversionRate": {
+      "rate": 1,
+      "fromUnit": "Re7LRT",
+      "toUnit": "Re7LRT"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "mellow",
+       "url": "https://app.mellow.finance/restake",
+       "name": "Mellow",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/a24da5ce-d8cd-4f7d-950c-9203623d7b5e.svg"
+      }
+     ],
+     "withdrawal": {
+      "url": "https://app.mellow.finance/vaults/ethereum-re7lrt"
+     }
+    }
+   },
+   {
+    "name": "sUSDe (Bera Concrete)",
+    "protocol": "Ethena",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/7b09ca4e-b00b-4c1d-812f-e51e4e8b8e46.svg",
+    "address": "0x0271a803f0d3dec9ccd105a4a4d41e6ee1458765",
+    "expiry": "2025-05-08T00:00:00.000Z",
+    "pt": "1-0xe92a73e619a5bc344b394d5d2d030002b7edd0ac",
+    "yt": "1-0x93d5ced9fb7e784400590b3b978c015d4a7d9f46",
+    "sy": "1-0xd84e88abbe6a44a2ef9b72de9def68317d6df336",
+    "underlyingAsset": "1-0xf80c6636f9597d6a7fc1e5182b168b71e98fd1cb",
+    "accountingAsset": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0xf80c6636f9597d6a7fc1e5182b168b71e98fd1cb"
+    ],
+    "outputTokens": [
+     "1-0xf80c6636f9597d6a7fc1e5182b168b71e98fd1cb"
+    ],
+    "details": {
+     "liquidity": "1.1689068962645541e-10",
+     "totalTvl": "1.1689068962645541e-10",
+     "tradingVolume": 0,
+     "underlyingApy": "0.038869190531490405",
+     "swapFeeApy": "0.00039568539454104545",
+     "pendleApy": "0.0005400748245831553",
+     "ytFloatingApy": 0,
+     "impliedApy": 0,
+     "feeRate": "0.0006999999999999229",
+     "yieldRange": {
+      "min": "0.009999999999999997",
+      "max": "0.24999999999999994"
+     },
+     "aggregatedApy": "0.0033557667033952323",
+     "maxBoostedApy": "0.004165878940269966",
+     "totalPt": "4597445.473991673",
+     "totalSy": "260744.39400024462",
+     "totalSupply": "71577778140.11137",
+     "totalActiveSupply": "33138578968.105316",
+     "ytRoi": -1,
+     "ptRoi": "1.0333475164436834e-7"
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2025-04-04T06:52:35.000Z",
+    "categoryIds": [
+     "stables",
+     "points",
+     "ethena",
+     "blue-chips"
+    ],
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": "0.038869190531490405",
+       "items": [
+        {
+         "id": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+         "apy": "0.038869190531490405",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": "0.0024200090591999846",
+       "items": [
+        {
+         "id": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+         "apy": "0.0024200090591999846",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": 0,
+       "items": [
+        {
+         "id": "1-0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+         "apy": 0,
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.0006117153243743076",
+       "items": [
+        {
+         "id": "1-0x0271a803f0d3dec9ccd105a4a4d41e6ee1458765",
+         "apy": "0.00039568539454104545",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": "0.00021602992983326213",
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "points": [
+     {
+      "key": "Ethena",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 5
+     },
+     {
+      "key": "Concrete",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 4
+     },
+     {
+      "key": "Berachain",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": "2.69"
+     },
+     {
+      "key": "Kodiak",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 1
+     },
+     {
+      "key": "Dolomite",
+      "type": "multiplier",
+      "pendleAsset": "basic",
+      "value": 1
+     }
+    ],
+    "marketInfo": {
+     "conversionRate": {
+      "rate": "1.170658423",
+      "fromUnit": "sUSDe (Bera Concrete)",
+      "toUnit": "USDe staked on Ethena and Concrete"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "ethena",
+       "url": "https://app.ethena.fi/",
+       "name": "Ethena",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/d0918b29-562c-4534-ae7c-089646d37a65.svg"
+      },
+      {
+       "id": "concrete",
+       "url": "https://app.concrete.xyz/earn",
+       "name": "Concrete",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/be12db14-5fdf-4d4c-a20b-8354488656dd.svg"
+      },
+      {
+       "id": "berachain",
+       "url": "https://www.berachain.com/",
+       "name": "Berachain",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/3fe979b7-babb-4ea2-b416-6307291a07c4.svg"
+      },
+      {
+       "id": "kodiak-finance",
+       "url": "https://kodiak.finance/",
+       "name": "Kodiak Finance",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/9353bfaa-d84a-4be2-aa69-6243d6c6aa84.svg"
+      },
+      {
+       "id": "dolomite",
+       "url": "https://app.dolomite.io/balances",
+       "name": "Dolomite",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/6c217f71-aac9-40d2-acb0-bcc3bbf8247c.svg"
+      }
+     ]
+    }
+   },
+   {
+    "name": "pufETH",
+    "protocol": "Puffer",
+    "icon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/fc513c57-76da-4663-a29b-e896376571a6.svg",
+    "address": "0x02c1289dacb6d459fc784236e862bc504c991f81",
+    "expiry": "2026-06-25T00:00:00.000Z",
+    "pt": "1-0x84013d1a574515b6a05a0e2392584d445d39d1df",
+    "yt": "1-0xb1dd1a6f9a9f09867c7a128d99e4c1f9510d8466",
+    "sy": "1-0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905",
+    "underlyingAsset": "1-0xd9a442856c234a39a81a089c06451ebaa4306a72",
+    "accountingAsset": "1-0x0000000000000000000000000000000000000000",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0xd9a442856c234a39a81a089c06451ebaa4306a72",
+     "1-0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    ],
+    "outputTokens": [
+     "1-0xd9a442856c234a39a81a089c06451ebaa4306a72"
+    ],
+    "details": {
+     "liquidity": "4840.857753857297",
+     "totalTvl": "12107.133341945653",
+     "tradingVolume": 0,
+     "underlyingApy": "0.006125041843148882",
+     "swapFeeApy": "0.0011279997708582012",
+     "pendleApy": 0,
+     "ytFloatingApy": -1,
+     "impliedApy": "0.2098545470144937",
+     "feeRate": "0.0024217699485700184",
+     "yieldRange": {
+      "min": "0.025",
+      "max": "0.09999999999999999"
+     },
+     "aggregatedApy": "0.20179519019234715",
+     "maxBoostedApy": "0.20179519019234715",
+     "totalPt": "374.5765197059728",
+     "totalSy": "16.41400258598539",
+     "totalSupply": "175.93986993781962",
+     "totalActiveSupply": "70.57264256147201",
+     "ytRoi": "-0.9695483571966539",
+     "ptRoi": "9.061080286087986e-8"
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2025-06-11T11:32:11.000Z",
+    "categoryIds": [
+     "points",
+     "eth"
+    ],
+    "isVolatile": false,
+    "underlyingRewardApyBreakdown": [],
+    "lpRewardApyBreakdown": [],
+    "ytApyBreakdown": {
+     "categories": [
+      {
+       "label": "Protocol Yield",
+       "apy": "0.006125041843148882",
+       "items": [
+        {
+         "id": "1-0x0000000000000000000000000000000000000000",
+         "apy": "0.006125041843148882",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      }
+     ]
+    },
+    "lpApyBreakdown": {
+     "categories": [
+      {
+       "label": "Underlying Yield",
+       "apy": "0.00027620978803957096",
+       "items": [
+        {
+         "id": "1-0x0000000000000000000000000000000000000000",
+         "apy": "0.00027620978803957096",
+         "tags": [
+          "INTEREST",
+          "AUTO"
+         ],
+         "source": "CONTRACT"
+        }
+       ]
+      },
+      {
+       "label": "PT Fixed Yield",
+       "apy": "0.20039112106013085",
+       "items": [
+        {
+         "id": "1-0x0000000000000000000000000000000000000000",
+         "apy": "0.20039112106013085",
+         "tags": [
+          "FIXED_YIELD",
+          "AUTO"
+         ]
+        }
+       ]
+      },
+      {
+       "label": "LP Rewards",
+       "apy": "0.0011279997708582012",
+       "items": [
+        {
+         "id": "1-0x02c1289dacb6d459fc784236e862bc504c991f81",
+         "apy": "0.0011279997708582012",
+         "tags": [
+          "SWAP_FEE",
+          "AUTO"
+         ]
+        },
+        {
+         "id": "PENDLE",
+         "apy": 0,
+         "tags": [
+          "INCENTIVE",
+          "BOOSTABLE"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "chainId": 1,
+    "externalProtocols": {
+     "pt": [
+      {
+       "protocol": {
+        "id": "termmax",
+        "name": "TermMax",
+        "iconUrl": "https://storage.googleapis.com/external-integration-prod/59d353f2-f701-43b3-9296-4117faca5a73.png",
+        "category": "money market",
+        "url": "https://app.termmax.ts.finance/borrow?chain=eth",
+        "description": "TermMax is a DeFi AMM protocol that allows users to lend, borrow and one-click leverage at fixed-rates and with maturity dates."
+       },
+       "integrationUrl": "https://app-v2.termmax.ts.finance/?q=pufeth",
+       "description": "Borrow wETH at a fixed rate with PT-pufETH-25JUN2026 as collateral on TermMax.",
+       "subtitle": "Fixed-rate Borrow",
+       "chainId": 1
+      },
+      {
+       "protocol": {
+        "id": "termmax",
+        "name": "TermMax",
+        "iconUrl": "https://storage.googleapis.com/external-integration-prod/59d353f2-f701-43b3-9296-4117faca5a73.png",
+        "category": "money market",
+        "url": "https://app.termmax.ts.finance/borrow?chain=eth",
+        "description": "TermMax is a DeFi AMM protocol that allows users to lend, borrow and one-click leverage at fixed-rates and with maturity dates."
+       },
+       "integrationUrl": "https://app.termmax.ts.finance/leverage?collateralToken=1%3A0x84013d1a574515b6a05a0e2392584d445d39d1df",
+       "description": "Earn leveraged fixed-rate yields with wETH on TermMax, with yields from PT-pufETH-25JUN2026.",
+       "subtitle": "Levered Yields",
+       "chainId": 1
+      }
+     ],
+     "yt": [],
+     "lp": [],
+     "crossPt": []
+    },
+    "marketInfo": {
+     "conversionRate": {
+      "rate": "1.0777123966281714",
+      "fromUnit": "pufETH",
+      "toUnit": "ETH on Puffer"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "puffer",
+       "url": "https://quest.puffer.fi/restake",
+       "name": "Puffer",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/2c480eef-9761-4878-baf0-d746abc32b93.svg"
+      }
+     ],
+     "deposit": {
+      "url": "https://app.puffer.fi/stake"
+     },
+     "withdrawal": {
+      "url": "https://app.puffer.fi/stake"
+     }
+    }
+   }
+  ]
+ },
+ "trimmed": true
+}

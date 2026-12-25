@@ -1,0 +1,27 @@
+{
+ "request": {
+  "url": "https://ethereum-rpc.publicnode.com",
+  "body": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+     "data": "0x035faf82"
+    },
+    "latest"
+   ]
+  }
+ },
+ "fetched_at": "2026-12-25T16:33:07+00:00",
+ "status": 200,
+ "elapsed_ms": 98,
+ "bytes": 103,
+ "rate_limit_headers": {},
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x00000000000000000000000000000000000000000000000011637b1891eb5b05"
+ }
+}

@@ -1,0 +1,1412 @@
+{
+ "request": {
+  "url": "https://api.v3.aave.com/graphql",
+  "body": {
+   "query": "\nquery($chainIds: [ChainId!]!) {\n  markets(request: { chainIds: $chainIds }) {\n    name\n    chain { chainId }\n    eModeCategories {\n      label\n      maxLTV { value }\n      liquidationThreshold { value }\n      reserves { underlyingToken { symbol address } canBeCollateral canBeBorrowed }\n    }\n    reserves {\n      underlyingToken { symbol address decimals }\n      isFrozen\n      isPaused\n      supplyInfo {\n        apy { value }\n        maxLTV { value }\n        liquidationThreshold { value }\n        canBeCollateral\n        supplyCapReached\n      }\n      borrowInfo {\n        apy { value }\n        availableLiquidity { amount { value } usd }\n        borrowCapReached\n      }\n    }\n  }\n}\n",
+   "variables": {
+    "chainIds": [
+     1,
+     10,
+     56,
+     100,
+     137,
+     143,
+     146,
+     196,
+     324,
+     1088,
+     1868,
+     4326,
+     5000,
+     8453,
+     9745,
+     42161,
+     42220,
+     43114,
+     57073,
+     59144,
+     534352
+    ]
+   }
+  }
+ },
+ "fetched_at": "2026-12-25T16:33:07+00:00",
+ "status": 200,
+ "elapsed_ms": 253,
+ "bytes": 256817,
+ "rate_limit_headers": {},
+ "response": {
+  "data": {
+   "markets": [
+    {
+     "chain": {
+      "chainId": 1
+     },
+     "name": "AaveV3Ethereum",
+     "eModeCategories": [
+      {
+       "label": "ETH correlated",
+       "maxLTV": {
+        "value": "0.93"
+       },
+       "liquidationThreshold": {
+        "value": "0.95"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "WETH",
+          "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "wstETH",
+          "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "cbETH",
+          "address": "0xBe9895146f7AF43049ca1c1AE358B0541Ea49704"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "rETH",
+          "address": "0xae78736Cd615f374D3085123A210448E74Fc6393"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "weETH",
+          "address": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee"
+         }
+        }
+       ]
+      },
+      {
+       "label": "sUSDe Stablecoins",
+       "maxLTV": {
+        "value": "0.9"
+       },
+       "liquidationThreshold": {
+        "value": "0.92"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "USDT",
+          "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "USDe",
+          "address": "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "sUSDe",
+          "address": "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"
+         }
+        }
+       ]
+      },
+      {
+       "label": "rsETH_wstETH_weETH_cbETH__WETH_ETHx",
+       "maxLTV": {
+        "value": "0.93"
+       },
+       "liquidationThreshold": {
+        "value": "0.95"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "WETH",
+          "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "wstETH",
+          "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "cbETH",
+          "address": "0xBe9895146f7AF43049ca1c1AE358B0541Ea49704"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "weETH",
+          "address": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "ETHx",
+          "address": "0xA35b1B31Ce002FBF2058D22F30f95D405200A15b"
+         }
+        }
+       ]
+      },
+      {
+       "label": "LBTC_WBTC",
+       "maxLTV": {
+        "value": "0.84"
+       },
+       "liquidationThreshold": {
+        "value": "0.86"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "WBTC",
+          "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "LBTC",
+          "address": "0x8236a87084f8B84306f72007F36F2618A5634494"
+         }
+        }
+       ]
+      },
+      {
+       "label": "LBTC_cbBTC",
+       "maxLTV": {
+        "value": "0.84"
+       },
+       "liquidationThreshold": {
+        "value": "0.86"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "cbBTC",
+          "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "LBTC",
+          "address": "0x8236a87084f8B84306f72007F36F2618A5634494"
+         }
+        }
+       ]
+      }
+     ],
+     "reserves": [
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "1INCH",
+        "address": "0x111111111117dC0aa78b770fA6A738034120C302",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.67"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.001781216902189701106053225"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.027039718906226894047155807"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "368101.959546804326219496"
+         },
+         "usd": "18706.94158416859585847478672"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "AAVE",
+        "address": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0.69"
+        },
+        "liquidationThreshold": {
+         "value": "0.76"
+        },
+        "canBeCollateral": true,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": null
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "BAL",
+        "address": "0xba100000625a3754423978a60c9317c58a424e3D",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.59"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.020522429566666828431735464"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.266027391921189942961596555"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "131473.446588917600132348"
+         },
+         "usd": "17577.9998089382831376949276"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "BTC.b",
+        "address": "0xB0F70C0bD6FD87dbEb7C10dC692a2a6106817072",
+        "decimals": 8
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.78"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "amount": {
+          "value": "6.38692554"
+         },
+         "usd": "315076.2907377884108952"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "CRV",
+        "address": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.41"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.109305546687753352441812428"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "1285200.608760369418971850"
+         },
+         "usd": "176551.52907507995049637101737"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "chain": {
+      "chainId": 1
+     },
+     "name": "AaveV3EthereumEtherFi",
+     "eModeCategories": [],
+     "reserves": [
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "FRAX",
+        "address": "0x853d955aCEf822Db058eb8505911ED77F175b99e",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.232049189335072486460138879"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "1607.899016044406594629"
+         },
+         "usd": "1607.899016044406594629"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "PYUSD",
+        "address": "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.000000104539253745301403571"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "amount": {
+          "value": "111.600744"
+         },
+         "usd": "111.58290908510136"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "USDC",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.016971899367008211746448546"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "6300.157628"
+         },
+         "usd": "6299.05421839303208"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "weETH",
+        "address": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.81"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": null
+      }
+     ]
+    },
+    {
+     "chain": {
+      "chainId": 1
+     },
+     "name": "AaveV3EthereumHorizon",
+     "eModeCategories": [
+      {
+       "label": "VBILL GHO",
+       "maxLTV": {
+        "value": "0.9"
+       },
+       "liquidationThreshold": {
+        "value": "0.92"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "GHO",
+          "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "VBILL",
+          "address": "0x2255718832bC9fD3bE1CaF75084F4803DA14FF01"
+         }
+        }
+       ]
+      },
+      {
+       "label": "USTB GHO",
+       "maxLTV": {
+        "value": "0.9"
+       },
+       "liquidationThreshold": {
+        "value": "0.92"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "GHO",
+          "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "USTB",
+          "address": "0x43415eB6ff9DB7E26A15b704e7A3eDCe97d31C4e"
+         }
+        }
+       ]
+      },
+      {
+       "label": "ACRED GHO",
+       "maxLTV": {
+        "value": "0.68"
+       },
+       "liquidationThreshold": {
+        "value": "0.78"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "GHO",
+          "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "ACRED",
+          "address": "0x17418038ecF73BA4026c4f428547BF099706F27B"
+         }
+        }
+       ]
+      },
+      {
+       "label": "USCC GHO",
+       "maxLTV": {
+        "value": "0.87"
+       },
+       "liquidationThreshold": {
+        "value": "0.9"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "GHO",
+          "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "USCC",
+          "address": "0x14d60E7FDC0D71d8611742720E4C50E7a974020c"
+         }
+        }
+       ]
+      },
+      {
+       "label": "mGLOBAL Stablecoins",
+       "maxLTV": {
+        "value": "0.75"
+       },
+       "liquidationThreshold": {
+        "value": "0.8"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "RLUSD",
+          "address": "0x8292Bb45bf1Ee4d140127049757C2E0fF06317eD"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "mGLOBAL",
+          "address": "0x7433806912Eae67919e66aea853d46Fa0aef98A8"
+         }
+        }
+       ]
+      }
+     ],
+     "reserves": [
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "ACRED",
+        "address": "0x17418038ecF73BA4026c4f428547BF099706F27B",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0.66"
+        },
+        "liquidationThreshold": {
+         "value": "0.76"
+        },
+        "canBeCollateral": true,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": null
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "GHO",
+        "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.011709991214444826864525046"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.033033893126672668643857778"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "amount": {
+          "value": "21776116.396442820409180661"
+         },
+         "usd": "21776116.396442820409180661"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "HINC",
+        "address": "0x015C477A4E2881C4B3bB8999f59ee4A04e812344",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0.55"
+        },
+        "liquidationThreshold": {
+         "value": "0.67"
+        },
+        "canBeCollateral": true,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": null
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "JAAA",
+        "address": "0x5a0F93D040De44e78F251b03c43be9CF317Dcf64",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0.87"
+        },
+        "liquidationThreshold": {
+         "value": "0.89"
+        },
+        "canBeCollateral": true,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": null
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "JTRSY",
+        "address": "0x8c213ee79581Ff4984583C6a801e5263418C4b86",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0.86"
+        },
+        "liquidationThreshold": {
+         "value": "0.88"
+        },
+        "canBeCollateral": true,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": null
+      }
+     ]
+    },
+    {
+     "chain": {
+      "chainId": 1
+     },
+     "name": "AaveV3EthereumLido",
+     "eModeCategories": [
+      {
+       "label": "wstETH/WETH",
+       "maxLTV": {
+        "value": "0.95"
+       },
+       "liquidationThreshold": {
+        "value": "0.965"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "wstETH",
+          "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "WETH",
+          "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+         }
+        }
+       ]
+      },
+      {
+       "label": "LRT Stablecoins main",
+       "maxLTV": {
+        "value": "0.75"
+       },
+       "liquidationThreshold": {
+        "value": "0.78"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "ezETH",
+          "address": "0xbf5495Efe5DB9ce00f80364C8B423567e58d2110"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "GHO",
+          "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"
+         }
+        }
+       ]
+      },
+      {
+       "label": "LRT wstETH main",
+       "maxLTV": {
+        "value": "0.93"
+       },
+       "liquidationThreshold": {
+        "value": "0.95"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "wstETH",
+          "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "ezETH",
+          "address": "0xbf5495Efe5DB9ce00f80364C8B423567e58d2110"
+         }
+        }
+       ]
+      },
+      {
+       "label": "sUSDe Stablecoins",
+       "maxLTV": {
+        "value": "0.9"
+       },
+       "liquidationThreshold": {
+        "value": "0.92"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "USDC",
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "sUSDe",
+          "address": "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "GHO",
+          "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f"
+         }
+        }
+       ]
+      },
+      {
+       "label": "rsETH LST main",
+       "maxLTV": {
+        "value": "0.93"
+       },
+       "liquidationThreshold": {
+        "value": "0.95"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "wstETH",
+          "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "rsETH",
+          "address": "0xA1290d69c65A6Fe4DF752f95823fae25cB99e5A7"
+         }
+        }
+       ]
+      }
+     ],
+     "reserves": [
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "GHO",
+        "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.008248555628990680960130881"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.034255589229502390229581616"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "amount": {
+          "value": "15299588.955851119225623574"
+         },
+         "usd": "15299588.955851119225623574"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "USDC",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.031989535384766688391075166"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.04679629403032745898282362"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "amount": {
+          "value": "736639.392433"
+         },
+         "usd": "736499.54881074051928"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "USDS",
+        "address": "0xdC035D45d973E3EC169d2276DDab16f1e407384F",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.00106425498780554132840836"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.046559504652310106641308529"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "51620.679482976323976806"
+         },
+         "usd": "51613.524340593188628539574920"
+        }
+       }
+      },
+      {
+       "underlyingToken": {
+        "symbol": "WETH",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "decimals": 18
+       },
+       "isFrozen": false,
+       "isPaused": false,
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0.84"
+        },
+        "liquidationThreshold": {
+         "value": "0.85"
+        },
+        "canBeCollateral": true,
+        "apy": {
+         "value": "0.015024772262066392317002"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.020407057972988979174370244"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "amount": {
+          "value": "2452.135047016561218035"
+         },
+         "usd": "3858335.0128222319043458133521"
+        }
+       }
+      },
+      {
+       "underlyingToken": {
+        "symbol": "ezETH",
+        "address": "0xbf5495Efe5DB9ce00f80364C8B423567e58d2110",
+        "decimals": 18
+       },
+       "isFrozen": true,
+       "isPaused": false,
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.001"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "amount": {
+          "value": "11.040387802515655519"
+         },
+         "usd": "18978.375230355669250696564974"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "chain": {
+      "chainId": 10
+     },
+     "name": "AaveV3Optimism",
+     "eModeCategories": [
+      {
+       "label": "Stablecoins",
+       "maxLTV": {
+        "value": "0.0001"
+       },
+       "liquidationThreshold": {
+        "value": "0.87"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "DAI",
+          "address": "0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "USDC",
+          "address": "0x7F5c764cBc14f9669B88837ca1490cCa17c31607"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "USDT",
+          "address": "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "sUSD",
+          "address": "0x8c6f28f2F1A3C87F0f938b96d27520d9751ec8d9"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "USDC",
+          "address": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"
+         }
+        }
+       ]
+      },
+      {
+       "label": "ETH correlated",
+       "maxLTV": {
+        "value": "0.93"
+       },
+       "liquidationThreshold": {
+        "value": "0.95"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "symbol": "WETH",
+          "address": "0x4200000000000000000000000000000000000006"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "wstETH",
+          "address": "0x1F32b1c2345538c0c6f582fCB022739c4A194Ebb"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "symbol": "rETH",
+          "address": "0x9Bcef72be871e61ED4fBbc7630889beE758eb81D"
+         }
+        }
+       ]
+      }
+     ],
+     "reserves": [
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "AAVE",
+        "address": "0x76FB31fb4af56892A25e32cFC43De717950c9278",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.7"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": null
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "DAI",
+        "address": "0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.77"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.011893278242754506337219704"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.03691020506719932468265131"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "169365.093784653214714108"
+         },
+         "usd": "169360.43285727226105763906775"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "LINK",
+        "address": "0x350a791Bfc2C21F9Ed5d10980Dad2e2638ffa7f6",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.71"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.000140001786303981835131449"
+        },
+        "supplyCapReached": false
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.005230976979043083592154997"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "34626.541068000722065728"
+         },
+         "usd": "271972.20037734441970425446331"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "LUSD",
+        "address": "0xc40F949F8a4e094D1b49a23ea9241D289B7b2819",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.091899754202053095243029655"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.282259133536103374070134867"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "5878.403057543522192318"
+         },
+         "usd": "5878.403057543522192318"
+        }
+       }
+      },
+      {
+       "isFrozen": true,
+       "isPaused": false,
+       "underlyingToken": {
+        "symbol": "MAI",
+        "address": "0xdFA46478F9e5EA86d57387849598dbFB2e964b02",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.01"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.003837035244943519471169651"
+        },
+        "supplyCapReached": true
+       },
+       "borrowInfo": {
+        "apy": {
+         "value": "0.270163340817217569870845923"
+        },
+        "borrowCapReached": true,
+        "availableLiquidity": {
+         "amount": {
+          "value": "5949.842452628766048801"
+         },
+         "usd": "5670.199857355214044507353"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "trimmed": true
+}

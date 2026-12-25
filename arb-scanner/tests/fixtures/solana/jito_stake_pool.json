@@ -1,0 +1,56 @@
+{
+ "request": {
+  "url": "https://api.mainnet-beta.solana.com",
+  "body": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "getAccountInfo",
+   "params": [
+    "Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb",
+    {
+     "encoding": "base64"
+    }
+   ]
+  }
+ },
+ "fetched_at": "2026-12-25T16:33:10+00:00",
+ "status": 200,
+ "elapsed_ms": 135,
+ "bytes": 1073,
+ "rate_limit_headers": {
+  "x-ratelimit-tier": "free",
+  "x-ratelimit-method-limit": "50",
+  "x-ratelimit-method-remaining": "49",
+  "x-ratelimit-rps-limit": "250",
+  "x-ratelimit-rps-remaining": "244",
+  "x-ratelimit-endpoint-limit": "unlimited",
+  "x-ratelimit-endpoint-remaining": "-21486",
+  "x-ratelimit-conn-limit": "40",
+  "x-ratelimit-conn-remaining": "35",
+  "x-ratelimit-connrate-limit": "40",
+  "x-ratelimit-connrate-remaining": "35",
+  "x-ratelimit-pubsub-limit": "5",
+  "x-ratelimit-pubsub-remaining": "5"
+ },
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.5.1",
+    "slot": 485865153
+   },
+   "value": {
+    "data": [
+     "AUUePdUNO3uFNgRcK3rC7CWUc+vCWuO8vh++sX1S+8e+eXhXwruGsaac0PTcoWwisNzj3eyWuEBcCPHEcDrQj9NUtd6+o5sz4PHc+gqPYiqVuLTrluhPL6HjF2cPHpbB2P0j4HUJut3t/bUWqQuRl7tQR0MlXQ43xf9dzookHu3EMZ6naP7fZEyKrpuOIYit0GvFUPv3Fsgiuc5jx3g9lS4f/NFB6YMsrxCtkXSVyg8nG1spPNRwJ+pzcAftQOs5oL12jyijo7L7UvNaWKfli1lcRMd47QEs9xqm+cI2cAxkJwbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCpPE4PeoavIgCEBx6f7E0aAGQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADoAwAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6AMAAAAAAAABAAAAAAAAAADTuqvyAlQaAGpqGwxDtiIAAwAAAAAAAAEAAAAAAAAAAPdO5G5V4RQApItSanmLFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "base64"
+    ],
+    "executable": false,
+    "lamports": 2719416388,
+    "owner": "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy",
+    "rentEpoch": 18446744073709551615,
+    "space": 611
+   }
+  },
+  "id": 1
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "request": {
+  "url": "https://api.starknet.extended.exchange/api/v1/info/markets/BTC-USD/orderbook",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:31:59+00:00",
+ "status": 200,
+ "elapsed_ms": 1138,
+ "bytes": 182686,
+ "rate_limit_headers": {},
+ "response": {
+  "status": "OK",
+  "data": {
+   "market": "BTC-USD",
+   "bid": [
+    {
+     "qty": "1.03180",
+     "price": "49407"
+    },
+    {
+     "qty": "0.10250",
+     "price": "49406"
+    },
+    {
+     "qty": "1.09111",
+     "price": "49405"
+    },
+    {
+     "qty": "2.02152",
+     "price": "49404"
+    },
+    {
+     "qty": "1.09101",
+     "price": "49403"
+    }
+   ],
+   "ask": [
+    {
+     "qty": "0.98861",
+     "price": "49408"
+    },
+    {
+     "qty": "0.98871",
+     "price": "49409"
+    },
+    {
+     "qty": "1.91811",
+     "price": "49410"
+    },
+    {
+     "qty": "1.49385",
+     "price": "49411"
+    },
+    {
+     "qty": "5.94791",
+     "price": "49412"
+    }
+   ]
+  }
+ },
+ "trimmed": true
+}

@@ -1,0 +1,212 @@
+{
+ "request": {
+  "url": "https://api.morpho.org/v0/blue/markets/1:0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b/state/history?lookback=thirty_days",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:33:41+00:00",
+ "status": 200,
+ "elapsed_ms": 253,
+ "bytes": 5856,
+ "rate_limit_headers": {},
+ "response": {
+  "params": {
+   "chain_id": "1",
+   "market_id": "0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b"
+  },
+  "data": [
+   {
+    "timestamp": 1796256000,
+    "total_supply_assets": "1001028",
+    "total_supply_shares": "1001000000000",
+    "total_borrow_assets": "910028",
+    "total_borrow_shares": "910000000000",
+    "total_collateral_assets": "4156708387408124416"
+   },
+   {
+    "timestamp": 1796342400,
+    "total_supply_assets": "1001156",
+    "total_supply_shares": "1001000000000",
+    "total_borrow_assets": "910156",
+    "total_borrow_shares": "910000000000",
+    "total_collateral_assets": "4156708387408124416"
+   },
+   {
+    "timestamp": 1796428800,
+    "total_supply_assets": "1001286",
+    "total_supply_shares": "1001000000000",
+    "total_borrow_assets": "910286",
+    "total_borrow_shares": "910000000000",
+    "total_collateral_assets": "4156708387408124416"
+   },
+   {
+    "timestamp": 1796515200,
+    "total_supply_assets": "1001417",
+    "total_supply_shares": "1001000000000",
+    "total_borrow_assets": "910417",
+    "total_borrow_shares": "910000000000",
+    "total_collateral_assets": "4156708387408124416"
+   },
+   {
+    "timestamp": 1796601600,
+    "total_supply_assets": "1001550",
+    "total_supply_shares": "1001000000000",
+    "total_borrow_assets": "910550",
+    "total_borrow_shares": "910000000000",
+    "total_collateral_assets": "4156708387408124416"
+   },
+   {
+    "timestamp": 1796688000,
+    "total_supply_assets": "1112793",
+    "total_supply_shares": "1112047113428",
+    "total_borrow_assets": "910674",
+    "total_borrow_shares": "910000000000",
+    "total_collateral_assets": "4156708387408124416"
+   },
+   {
+    "timestamp": 1796774400,
+    "total_supply_assets": "360641871425",
+    "total_supply_shares": "360380774268498238",
+    "total_borrow_assets": "26002232157",
+    "total_borrow_shares": "25981267729147931",
+    "total_collateral_assets": "30301052911184393107331"
+   },
+   {
+    "timestamp": 1796860800,
+    "total_supply_assets": "351836270816",
+    "total_supply_shares": "351543844243320249",
+    "total_borrow_assets": "332110857004",
+    "total_borrow_shares": "331799342742316945",
+    "total_collateral_assets": "390629458725764674046155"
+   },
+   {
+    "timestamp": 1796947200,
+    "total_supply_assets": "26849031722211",
+    "total_supply_shares": "26822535367280845837",
+    "total_borrow_assets": "24617637163146",
+    "total_borrow_shares": "24590402876689712209",
+    "total_collateral_assets": "32993016792833131800519005"
+   },
+   {
+    "timestamp": 1797033600,
+    "total_supply_assets": "26395352901840",
+    "total_supply_shares": "26366057271511687232",
+    "total_borrow_assets": "23873859804386",
+    "total_borrow_shares": "23844208298622460675",
+    "total_collateral_assets": "29122792341549083264866528"
+   },
+   {
+    "timestamp": 1797120000,
+    "total_supply_assets": "27562056159975",
+    "total_supply_shares": "27528366132100380350",
+    "total_borrow_assets": "25505403406407",
+    "total_borrow_shares": "25470546799389118762",
+    "total_collateral_assets": "30895346469296064451933293"
+   },
+   {
+    "timestamp": 1797206400,
+    "total_supply_assets": "22714726197043",
+    "total_supply_shares": "22683878310764913572",
+    "total_borrow_assets": "21409354283898",
+    "total_borrow_shares": "21376917503005433725",
+    "total_collateral_assets": "26253994153949706661628030"
+   },
+   {
+    "timestamp": 1797292800,
+    "total_supply_assets": "23129041465775",
+    "total_supply_shares": "23093797087176784470",
+    "total_borrow_assets": "21027727858967",
+    "total_borrow_shares": "20992086094316756689",
+    "total_collateral_assets": "25821168211180898132757227"
+   },
+   {
+    "timestamp": 1797379200,
+    "total_supply_assets": "24841282791685",
+    "total_supply_shares": "24799731245147294102",
+    "total_borrow_assets": "21416397577456",
+    "total_borrow_shares": "21376599207041941110",
+    "total_collateral_assets": "26255253641839635843849062"
+   },
+   {
+    "timestamp": 1797465600,
+    "total_supply_assets": "22032540727094",
+    "total_supply_shares": "21993063153586246729",
+    "total_borrow_assets": "20118981707511",
+    "total_borrow_shares": "20078931212513377636",
+    "total_collateral_assets": "24737147242772250716269045"
+   },
+   {
+    "timestamp": 1797552000,
+    "total_supply_assets": "22790895575312",
+    "total_supply_shares": "22746623264814791454",
+    "total_borrow_assets": "21021890102958",
+    "total_borrow_shares": "20976576540015692183",
+    "total_collateral_assets": "26347708181738535344167231"
+   },
+   {
+    "timestamp": 1797638400,
+    "total_supply_assets": "22747884317431",
+    "total_supply_shares": "22699776938312237533",
+    "total_borrow_assets": "21016734543552",
+    "total_borrow_shares": "20967495173433445503",
+    "total_collateral_assets": "26337472010453009850412561"
+   },
+   {
+    "timestamp": 1797724800,
+    "total_supply_assets": "22958215021255",
+    "total_supply_shares": "22905803421649209267",
+    "total_borrow_assets": "20970698247433",
+    "total_borrow_shares": "20917721828444572107",
+    "total_collateral_assets": "26278175672155202139453897"
+   },
+   {
+    "timestamp": 1797811200,
+    "total_supply_assets": "23233116209287",
+    "total_supply_shares": "23176563243018998953",
+    "total_borrow_assets": "21180243382759",
+    "total_borrow_shares": "21123222067219392062",
+    "total_collateral_assets": "26536119768632903247441453"
+   },
+   {
+    "timestamp": 1797897600,
+    "total_supply_assets": "23340441237102",
+    "total_supply_shares": "23279966175664557946",
+    "total_borrow_assets": "20752736706068",
+    "total_borrow_shares": "20693297227157000860",
+    "total_collateral_assets": "26117707717633426942189228"
+   },
+   {
+    "timestamp": 1797984000,
+    "total_supply_assets": "23108365987795",
+    "total_supply_shares": "23045376730679868162",
+    "total_borrow_assets": "20862398018354",
+    "total_borrow_shares": "20799534851653057118",
+    "total_collateral_assets": "26241410982858407409955649"
+   },
+   {
+    "timestamp": 1798070400,
+    "total_supply_assets": "23354966881062",
+    "total_supply_shares": "23288299357296621975",
+    "total_borrow_assets": "21160370233318",
+    "total_borrow_shares": "21093589502631853380",
+    "total_collateral_assets": "26584178226394217040467986"
+   },
+   {
+    "timestamp": 1798156800,
+    "total_supply_assets": "22942417249963",
+    "total_supply_shares": "22873688166326106741",
+    "total_borrow_assets": "20655263948576",
+    "total_borrow_shares": "20586850916559979096",
+    "total_collateral_assets": "27164760823536674965029770"
+   },
+   {
+    "timestamp": 1798215479,
+    "total_supply_assets": "22318160967949",
+    "total_supply_shares": "22248337158121152596",
+    "total_borrow_assets": "20658077851709",
+    "total_borrow_shares": "20586685028180089750",
+    "total_collateral_assets": "27164531373792273021654921"
+   }
+  ],
+  "last_indexed_block": "26708589"
+ }
+}

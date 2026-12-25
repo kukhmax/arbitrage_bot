@@ -1,0 +1,53 @@
+{
+ "request": {
+  "url": "https://mainnet.zklighter.elliot.ai/api/v1/fundings?market_id=27&resolution=1h&start_timestamp=1798194723&end_timestamp=1798216323&count_back=0",
+  "body": null
+ },
+ "fetched_at": "2026-12-25T16:32:05+00:00",
+ "status": 200,
+ "elapsed_ms": 204,
+ "bytes": 534,
+ "rate_limit_headers": {},
+ "response": {
+  "code": 200,
+  "resolution": "1h",
+  "fundings": [
+   {
+    "timestamp": 1798196400,
+    "value": "0.00019716",
+    "rate": "0.0002",
+    "direction": "long"
+   },
+   {
+    "timestamp": 1798200000,
+    "value": "0.00049545",
+    "rate": "0.0005",
+    "direction": "short"
+   },
+   {
+    "timestamp": 1798203600,
+    "value": "0.00274568",
+    "rate": "0.0028",
+    "direction": "short"
+   },
+   {
+    "timestamp": 1798207200,
+    "value": "0.00524070",
+    "rate": "0.0054",
+    "direction": "short"
+   },
+   {
+    "timestamp": 1798210800,
+    "value": "0.00738668",
+    "rate": "0.0078",
+    "direction": "short"
+   },
+   {
+    "timestamp": 1798214400,
+    "value": "0.00577011",
+    "rate": "0.0061",
+    "direction": "short"
+   }
+  ]
+ }
+}
