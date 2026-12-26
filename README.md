@@ -247,7 +247,7 @@ docker compose down                                         # остановит
    Токен это пароль от бота: не присылайте его в чаты и не кладите в git.
 2. На сервере создайте `.env` и впишите токен в строку `TELEGRAM_BOT_TOKEN=`:
    ```bash
-   cp -n .env.example .env && chmod 600 .env && nano .env
+   [ -f .env ] || cp .env.example .env; chmod 600 .env && nano .env
    ```
 3. Примените:
    ```bash
