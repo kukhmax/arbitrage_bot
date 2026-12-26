@@ -27,11 +27,18 @@ def job_names() -> list[str]:
 
 
 @asynccontextmanager
-async def open_jobs(config: Config, connection: sqlite3.Connection) -> AsyncIterator[list[Job]]:
-    """Задачи сбора с открытыми HTTP-клиентами; клиенты закрываются на выходе."""
+async def open_venues(config: Config) -> AsyncIterator[list[Venue]]:
+    """Перп-биржи с открытыми HTTP-клиентами; клиенты закрываются на выходе."""
     async with AsyncExitStack() as stack:
         venues: list[Venue] = []
         for name, venue_class in PERP_VENUES.items():
             client = SourceClient(name, config.sources[name], config.http)
             venues.append(venue_class(await stack.enter_async_context(client)))
+        yield venues
+
+
+@asynccontextmanager
+async def open_jobs(config: Config, connection: sqlite3.Connection) -> AsyncIterator[list[Job]]:
+    """Задачи сбора с открытыми HTTP-клиентами."""
+    async with open_venues(config) as venues:
         yield build_jobs(config, connection, venues)

@@ -10,7 +10,7 @@ from itertools import combinations, groupby
 
 from arb_scanner.core import tickers
 from arb_scanner.core.clock import to_ms
-from arb_scanner.core.market import HOUR_MS, FundingPoint, PerpQuote
+from arb_scanner.core.market import HOUR_MS, Candle, FundingPoint, PerpQuote
 from arb_scanner.core.orderbook import Book, slippage
 
 SLIPPAGE_STEP = Decimal("0.00000001")
@@ -208,6 +208,43 @@ def mark_exhausted(connection: sqlite3.Connection, venue: str, symbol: str, at_m
         "ON CONFLICT (venue, symbol) DO UPDATE SET exhausted_at_ms = excluded.exhausted_at_ms",
         (venue, symbol, at_ms),
     )
+
+
+def book_markets(connection: sqlite3.Connection, venue: str) -> list[MarketRef]:
+    """Рынки, по которым есть хотя бы один стакан: только их можно считать в бэктесте."""
+    rows = connection.execute(
+        "SELECT symbol, venue_ref, coin, rfq FROM markets m WHERE venue = ? AND EXISTS ("
+        "SELECT 1 FROM book_snapshots b WHERE b.venue = m.venue AND b.symbol = m.symbol) "
+        "ORDER BY symbol",
+        (venue,),
+    )
+    return [MarketRef(r["symbol"], r["venue_ref"], r["coin"], bool(r["rfq"])) for r in rows]
+
+
+def candle_bounds(
+    connection: sqlite3.Connection, venue: str, symbol: str
+) -> tuple[int, int] | None:
+    """(начало первой, начало последней) загруженной свечи."""
+    row = connection.execute(
+        "SELECT min(open_ms), max(open_ms) FROM price_candles WHERE venue = ? AND symbol = ?",
+        (venue, symbol),
+    ).fetchone()
+    return None if row[0] is None else (row[0], row[1])
+
+
+def save_candles(
+    connection: sqlite3.Connection, venue: str, symbol: str, candles: Sequence[Candle]
+) -> int:
+    with transaction(connection):
+        before = connection.total_changes
+        connection.executemany(
+            "INSERT OR IGNORE INTO price_candles VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [
+                (venue, symbol, c.open_ms, text(c.open), text(c.high), text(c.low), text(c.close))
+                for c in candles
+            ],
+        )
+        return connection.total_changes - before
 
 
 def price_mismatch(price_a: Decimal, mult_a: int, price_b: Decimal, mult_b: int) -> Decimal:

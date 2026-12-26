@@ -44,6 +44,22 @@ services:
     stop_grace_period: 15s
     logging: *logging
 
+  tools:                             # разовые расчёты: свечи и бэктест, по требованию
+    image: arb-scanner:local
+    pull_policy: never
+    profiles: [tools]
+    mem_limit: 1536m                 # бэктест держит в памяти 90 дней всех рынков
+    cpus: 0.5
+    volumes:
+      - arb-data:/app/data
+      - ./config.yaml:/app/config.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
   test:
     build:
       context: .

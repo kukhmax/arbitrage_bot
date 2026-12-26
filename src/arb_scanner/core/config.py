@@ -69,6 +69,17 @@ class FundingThresholds(Section):
     max_price_mismatch: Share
     unblocked_coins: list[str]
     ticker_aliases: dict[str, str]
+    horizon_h: PositiveInt  # на какой срок считается net_apr в сигналах
+    stable_window_h: PositiveInt
+
+
+class BacktestSettings(Section):
+    validation_days: PositiveInt  # последние дни истории, на которых пороги не подбираются
+    min_trades: PositiveInt  # меньше сделок: вывод «данных мало»
+    grid_window_h: list[PositiveInt]
+    grid_entry_net_apr: list[Positive]
+    cost_multipliers: list[Positive]
+    delays_min: list[PositiveInt]
 
 
 class PtCarryThresholds(Section):
@@ -104,6 +115,7 @@ class Config(Section):
     sources: dict[str, SourceSettings]
     fees: dict[str, Fees]
     funding: FundingThresholds
+    backtest: BacktestSettings
     pt_carry: PtCarryThresholds
     lst: LstThresholds
     alerts: AlertSettings

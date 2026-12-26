@@ -5,7 +5,7 @@ from typing import Any
 
 from arb_scanner.core.clock import utc_now
 from arb_scanner.core.http import SourceClient
-from arb_scanner.core.market import FundingPoint, PerpQuote
+from arb_scanner.core.market import CANDLE_MS, Candle, FundingPoint, PerpQuote
 from arb_scanner.core.orderbook import Book, make_book
 from arb_scanner.sources.base import (
     Now,
@@ -72,9 +72,18 @@ def parse_funding(payload: Any) -> list[FundingPoint]:
         return [FundingPoint(int(x["T"]), required(x["f"])) for x in _data(payload)]
 
 
+def parse_candles(payload: Any) -> list[Candle]:
+    with parsing(NAME):
+        return [
+            Candle(int(x["T"]), *(required(x[key]) for key in ("o", "h", "l", "c")))
+            for x in _data(payload)
+        ]
+
+
 class Extended(VenueBase):
     name = NAME
     page_hours = 5000  # ответ не длиннее 10 000 строк
+    candle_page = 2800
 
     def __init__(self, client: SourceClient, now: Now = utc_now) -> None:
         super().__init__(now)
@@ -92,3 +101,14 @@ class Extended(VenueBase):
     ) -> list[FundingPoint]:
         params: dict[str, str | int] = {"startTime": start_ms, "endTime": end_ms}
         return parse_funding(await self._client.get_json(f"info/{symbol}/funding", params=params))
+
+    async def candles(
+        self, symbol: str, venue_ref: str, start_ms: int, end_ms: int
+    ) -> list[Candle]:
+        params: dict[str, str | int] = {
+            "interval": "PT30M",
+            "limit": min(self.candle_page, (end_ms - start_ms) // CANDLE_MS),
+            "endTime": end_ms,
+        }
+        path = f"info/candles/{symbol}/mark-prices"
+        return parse_candles(await self._client.get_json(path, params=params))

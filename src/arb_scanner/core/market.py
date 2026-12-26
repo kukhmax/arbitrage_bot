@@ -8,6 +8,7 @@ from typing import Protocol
 from arb_scanner.core.orderbook import Book
 
 HOUR_MS = 3_600_000
+CANDLE_MS = HOUR_MS // 2  # свечи 30 минут: 5-минутных за 90 дней Hyperliquid не отдаёт
 
 
 @dataclass(frozen=True)
@@ -33,9 +34,19 @@ class FundingPoint:
     rate_1h: Decimal  # доля за час, плюс: платит лонг
 
 
+@dataclass(frozen=True)
+class Candle:
+    open_ms: int
+    open: Decimal
+    high: Decimal
+    low: Decimal
+    close: Decimal
+
+
 class Venue(Protocol):
     name: str
     page_hours: int  # сколько часов истории помещается в один запрос
+    candle_page: int  # сколько свечей отдаётся одним запросом
 
     async def quotes(self) -> list[PerpQuote]: ...
 
@@ -45,4 +56,10 @@ class Venue(Protocol):
         self, symbol: str, venue_ref: str, start_ms: int, end_ms: int
     ) -> list[FundingPoint]:
         """Ставки за [start_ms, end_ms]; окно не длиннее page_hours."""
+        ...
+
+    async def candles(
+        self, symbol: str, venue_ref: str, start_ms: int, end_ms: int
+    ) -> list[Candle]:
+        """Свечи CANDLE_MS с началом в [start_ms, end_ms); не больше candle_page штук."""
         ...

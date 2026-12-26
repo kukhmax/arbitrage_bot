@@ -13,7 +13,7 @@ from typing import Any
 from arb_scanner.core.clock import utc_now
 from arb_scanner.core.errors import SourceError
 from arb_scanner.core.http import SourceClient
-from arb_scanner.core.market import FundingPoint, PerpQuote
+from arb_scanner.core.market import CANDLE_MS, Candle, FundingPoint, PerpQuote
 from arb_scanner.core.orderbook import Book, make_book
 from arb_scanner.sources.base import (
     Now,
@@ -102,9 +102,18 @@ def parse_funding(payload: Any) -> list[FundingPoint]:
         return points
 
 
+def parse_candles(payload: Any) -> list[Candle]:
+    with parsing(NAME):
+        return [
+            Candle(int(x["t"]), *(required(x[key]) for key in ("o", "h", "l", "c")))
+            for x in payload["c"]
+        ]
+
+
 class Lighter(VenueBase):
     name = NAME
     page_hours = 720  # ответ не длиннее 750 строк
+    candle_page = 500
 
     def __init__(self, client: SourceClient, now: Now = utc_now) -> None:
         super().__init__(now)
@@ -135,3 +144,16 @@ class Lighter(VenueBase):
             "count_back": 0,
         }
         return parse_funding(await self._client.get_json("fundings", params=params))
+
+    async def candles(
+        self, symbol: str, venue_ref: str, start_ms: int, end_ms: int
+    ) -> list[Candle]:
+        # Сколько строк вернуть, решает count_back: начало окна биржа соблюдает не всегда.
+        params: dict[str, str | int] = {
+            "market_id": int(venue_ref),
+            "resolution": "30m",
+            "start_timestamp": start_ms,
+            "end_timestamp": end_ms,
+            "count_back": min(self.candle_page, (end_ms - start_ms) // CANDLE_MS),
+        }
+        return parse_candles(await self._client.get_json("markPriceCandles", params=params))

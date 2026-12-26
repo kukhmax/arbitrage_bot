@@ -16,7 +16,7 @@ from arb_scanner.core import db, store
 from arb_scanner.core.clock import to_ms
 from arb_scanner.core.config import Config, load_config
 from arb_scanner.core.errors import UnavailableError
-from arb_scanner.core.market import HOUR_MS, FundingPoint, PerpQuote
+from arb_scanner.core.market import HOUR_MS, Candle, FundingPoint, PerpQuote
 from arb_scanner.core.orderbook import Book, make_book
 from arb_scanner.core.runner import JobResult, run_cycle
 
@@ -25,6 +25,7 @@ SLOT = 300_000
 
 
 class FakeVenue:
+    candle_page = 10
     page_hours = 24
 
     def __init__(self, name: str, clock: FakeClock, prices: dict[str, str]) -> None:
@@ -64,6 +65,11 @@ class FakeVenue:
             [(price * D("0.999"), D(10_000_000) / price)],
             [(price * D("1.001"), D(10_000_000) / price)],
         )
+
+    async def candles(
+        self, symbol: str, venue_ref: str, start_ms: int, end_ms: int
+    ) -> list[Candle]:
+        raise AssertionError("сбор не запрашивает свечи")
 
     async def funding(
         self, symbol: str, venue_ref: str, start_ms: int, end_ms: int

@@ -1,4 +1,4 @@
-"""Команды: check-config, migrate, run, health, report, bot."""
+"""Команды: check-config, migrate, run, health, report, bot, candles, backtest."""
 
 import argparse
 import asyncio
@@ -9,14 +9,16 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from arb_scanner.analysis import funding_report
 from arb_scanner.analysis.coverage import build_report
+from arb_scanner.candles import download
 from arb_scanner.core import db
 from arb_scanner.core.clock import format_warsaw, utc_now
 from arb_scanner.core.config import Config, load_config, secret_values
 from arb_scanner.core.log import setup_logging
 from arb_scanner.core.models import DataStatus
 from arb_scanner.core.runner import run_cycle, run_forever
-from arb_scanner.sources import job_names, open_jobs
+from arb_scanner.sources import job_names, open_jobs, open_venues
 
 log = logging.getLogger("arb_scanner")
 
@@ -39,6 +41,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     report = commands.add_parser("report", help="покрытие, пропуски, задержка, сопоставление")
     report.add_argument("--hours", type=int, default=24, help="за сколько последних часов")
     commands.add_parser("bot", help="Telegram-бот: состояние сбора")
+    commands.add_parser("candles", help="загрузить свечи за 90 дней для бэктеста")
+    backtest = commands.add_parser("backtest", help="расчёт и бэктест фандинга (этап 3)")
+    backtest.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
     return parser.parse_args(argv)
 
 
@@ -65,6 +70,13 @@ async def run(config: Config, connection: sqlite3.Connection, *, once: bool) -> 
             stop=stop,
         )
         log.info("остановлен")
+
+
+async def load_candles(config: Config, connection: sqlite3.Connection) -> int:
+    async with open_venues(config) as venues:
+        written, failed = await download(config, connection, venues)
+    log.info("свечи: новых %d, рынков с ошибкой %d", written, failed)
+    return 1 if failed else 0
 
 
 def print_health(config: Config, connection: sqlite3.Connection) -> None:
@@ -106,6 +118,14 @@ def main(argv: list[str] | None = None) -> int:
             print_health(config, connection)
         elif args.command == "report":
             print(build_report(connection, config, now=utc_now(), hours=args.hours))
+        elif args.command == "backtest":
+            text = funding_report.build(connection, config, now=utc_now())
+            if args.out:
+                args.out.write_text(text, encoding="utf-8")
+            else:
+                print(text)
+        elif args.command == "candles":
+            return asyncio.run(load_candles(config, connection))
         elif args.command == "bot":
             # Импорт здесь: сборщику библиотека Telegram не нужна и не должна занимать память.
             from arb_scanner.bot.app import serve

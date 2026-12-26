@@ -83,6 +83,16 @@ funding:
   # DYM и MOVE разрешены владельцем 26.12.2026: те же монеты с очень высоким фандингом.
   unblocked_coins: [DYM, MOVE]
   ticker_aliases: {}           # ручная замена тикера, например "lighter:XYZ": "ABC"
+  horizon_h: 168               # net_apr в сигналах считается на неделю удержания
+  stable_window_h: 168         # окно устойчивого сигнала
+
+backtest:                      # правило вывода и сетка заданы до просмотра результатов
+  validation_days: 30          # на этих днях пороги не подбираются
+  min_trades: 30
+  grid_window_h: [1, 24, 72, 168]
+  grid_entry_net_apr: [0.10, 0.20, 0.30, 0.50, 1.00]   # выход это половина входа
+  cost_multipliers: [1, 2, 3]
+  delays_min: [5, 30, 60]
 
 pt_carry:
   max_leverage: 2
