@@ -416,10 +416,16 @@ class Summary:
     max_drawdown: Decimal  # по закрытым сделкам
     reasons: Counter[str]
     period_hours: int
+    held_hours: int  # сумма часов всех сделок
 
     @property
     def mean_net(self) -> Decimal | None:
         return None if not self.trades else self.net / self.trades
+
+    @property
+    def apr_while_open(self) -> Decimal | None:
+        """net_apr на номинал ноги за то время, что позиции были открыты."""
+        return None if not self.held_hours else self.net * f.HOURS_PER_YEAR / self.held_hours
 
     @property
     def without_top(self) -> Decimal:
@@ -465,6 +471,7 @@ def summarize(trades: Sequence[Trade], period_hours: int) -> Summary:
         max_drawdown=drawdown,
         reasons=Counter(t.reason for t in done),
         period_hours=period_hours,
+        held_hours=sum(held),
     )
 
 

@@ -207,7 +207,8 @@ RESULT_HEADER = (
     "В плюс",
     "Часов в сделке",
     "Позиций макс.",
-    "Годовых на капитал",
+    "В позиции: net_apr / roc_apr",
+    "Годовых на весь капитал",
 )
 PARTS_HEADER = (
     "Стратегия",
@@ -228,6 +229,12 @@ class Results:
     def money(self, fraction: Decimal) -> str:
         return usd(fraction * self.size)
 
+    def while_open(self, s: bt.Summary) -> str:
+        apr = s.apr_while_open
+        if apr is None:
+            return "нет"
+        return f"{pct(apr)} / {pct(f.roc_apr(apr, self.leverage))}"
+
     def row(self, name: str, s: bt.Summary) -> list[str]:
         return [
             name,
@@ -238,6 +245,7 @@ class Results:
             pct(s.win_share, 0),
             num(s.avg_hours, 0),
             str(s.max_open),
+            self.while_open(s),
             pct(s.annual_return(self.leverage)),
         ]
 
@@ -437,6 +445,8 @@ def build(connection: sqlite3.Connection, config: Config, *, now: datetime) -> s
         f"издержек не меньше {pct(config.funding.switch_min_gain_apr, 0)}.",
         "- Вход и выход через 5 минут после решения, по одной позиции на монету.",
         "- Результат = фандинг + разница цен между биржами − комиссии − проскальзывание.",
+        "- «В позиции» это доходность за часы, когда позиция открыта. «Годовых на весь капитал» "
+        "считает капитал по наибольшему числу одновременных позиций, вместе с простоем.",
         "",
     ]
 

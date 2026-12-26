@@ -209,4 +209,6 @@ def test_summary_counts_capital_by_the_peak_number_of_positions() -> None:
     (trade,) = trades(example_pair())
     summary = bt.summarize([trade, trade], 100)
     assert summary.max_open == 2
+    # Две сделки по 11 часов: доходность в позиции считается на часы обеих.
+    assert summary.apr_while_open == summary.net * 8760 / 22
     assert summary.return_on_capital(D(2)) == summary.net * 2 / 4

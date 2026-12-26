@@ -104,6 +104,7 @@ def summary(trades: int, net: str, top: str = "0") -> bt.Summary:
         max_drawdown=zero,
         reasons=Counter(),
         period_hours=720,
+        held_hours=0,
     )
 
 
