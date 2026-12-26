@@ -5,9 +5,6 @@ services:
     restart: unless-stopped          # поднимается сам после перезагрузки сервера
     mem_limit: 256m                  # на сервере работают и другие проекты
     cpus: 0.5
-    env_file:
-      - path: .env
-        required: false
     volumes:
       - arb-data:/app/data           # база живёт вне контейнера
       - ./config.yaml:/app/config.yaml:ro
@@ -18,11 +15,34 @@ services:
     security_opt:
       - no-new-privileges:true
     stop_grace_period: 30s
-    logging:                         # ротация журналов
+    logging: &logging                # ротация журналов
       driver: json-file
       options:
         max-size: "10m"
         max-file: "5"
+
+  bot:                               # Telegram; отдельно от сбора, чтобы сообщить о его падении
+    image: arb-scanner:local         # собирается службой scanner
+    pull_policy: never
+    command: [bot]
+    restart: unless-stopped
+    depends_on: [scanner]
+    mem_limit: 256m                  # сама библиотека Telegram занимает около 160 МБ
+    cpus: 0.5
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - arb-data:/app/data
+      - ./config.yaml:/app/config.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 15s
+    logging: *logging
 
   test:
     build:

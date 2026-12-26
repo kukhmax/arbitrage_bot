@@ -186,8 +186,10 @@ def common_coins(connection: sqlite3.Connection) -> dict[tuple[str, str], int]:
     return result
 
 
-def history_summary(connection: sqlite3.Connection, venue: str, *, now: datetime, days: int) -> str:
-    """Сколько часов истории есть и сколько дыр внутри загруженного отрезка."""
+def history_rows(
+    connection: sqlite3.Connection, venue: str, *, now: datetime, days: int
+) -> tuple[list[sqlite3.Row], int]:
+    """(отрезки загруженной истории по рынкам, скольким рынкам она нужна)."""
     target = (to_ms(now) // HOUR_MS - days * 24) * HOUR_MS
     rows = connection.execute(
         "SELECT min(hour_ms) AS low, max(hour_ms) AS high, count(*) AS n FROM funding_history "
@@ -199,6 +201,12 @@ def history_summary(connection: sqlite3.Connection, venue: str, *, now: datetime
         "(SELECT 1 FROM markets o WHERE o.coin = m.coin AND o.venue != m.venue)",
         (venue,),
     ).fetchone()[0]
+    return rows, wanted
+
+
+def history_summary(connection: sqlite3.Connection, venue: str, *, now: datetime, days: int) -> str:
+    """Сколько часов истории есть и сколько дыр внутри загруженного отрезка."""
+    rows, wanted = history_rows(connection, venue, now=now, days=days)
     if not rows:
         return f"рынков 0 из {wanted}"
     expected = sum((r["high"] - r["low"]) // HOUR_MS + 1 for r in rows)

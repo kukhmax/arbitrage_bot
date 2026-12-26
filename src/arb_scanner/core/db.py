@@ -54,19 +54,23 @@ def migrate(
     for version, (name, path) in sorted(found.items()):
         if version in applied:
             continue
-        # version и name проверены регулярным выражением, поэтому подстановка безопасна.
-        script = (
-            f"BEGIN IMMEDIATE;\n{path.read_text(encoding='utf-8')}\n;"
-            f"INSERT INTO schema_migrations VALUES ({version}, '{name}', {to_ms(now)});\n"
-            "COMMIT;"
-        )
+        # Блокировка до проверки: сканер и бот мигрируют одну базу и могут стартовать вместе.
+        connection.execute("BEGIN IMMEDIATE")
         try:
-            connection.executescript(script)
+            row = connection.execute(
+                "SELECT 1 FROM schema_migrations WHERE version = ?", (version,)
+            ).fetchone()
+            if row is None:
+                connection.executescript(path.read_text(encoding="utf-8"))
+                connection.execute(
+                    "INSERT INTO schema_migrations VALUES (?, ?, ?)", (version, name, to_ms(now))
+                )
+                done.append(version)
+            connection.execute("COMMIT")
         except sqlite3.Error:
             if connection.in_transaction:
                 connection.execute("ROLLBACK")
             raise
-        done.append(version)
     return done
 
 

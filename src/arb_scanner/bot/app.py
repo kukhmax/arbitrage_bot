@@ -1,0 +1,243 @@
+"""Подключение к Telegram (aiogram 3): команды владельца и проверка базы по расписанию."""
+
+import asyncio
+import contextlib
+import logging
+import signal
+import sqlite3
+from collections.abc import Mapping
+from datetime import datetime, timedelta
+
+from aiogram import Bot, Dispatcher, F, Router
+from aiogram.client.session.base import BaseSession
+from aiogram.exceptions import TelegramAPIError, TelegramNetworkError, TelegramUnauthorizedError
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import BotCommand, Message
+from aiogram.utils.token import TokenValidationError
+
+from arb_scanner.bot import messages, watch
+from arb_scanner.core.clock import format_warsaw, to_ms, utc_now
+from arb_scanner.core.config import Config
+from arb_scanner.core.runner import Now
+
+log = logging.getLogger(__name__)
+
+COMMANDS = {
+    "health": "свежесть сбора по задачам",
+    "report": "сводка за сутки",
+    "mute": "молчать N часов: /mute 8",
+    "unmute": "снова присылать сообщения",
+    "help": "список команд",
+}
+# Команды из постановки, для которых ещё нет расчёта.
+NOT_READY = {
+    "top": "Появится после этапа 3: нужен расчёт доходности с комиссиями.",
+    "funding": "Появится после этапа 3: нужен расчёт доходности с комиссиями.",
+    "paper": "Появится на этапе 4: виртуальные сделки.",
+    "pt": "Модуль PT против займа ещё не готов (этап 6).",
+    "lst": "Модуль дисконтов LST ещё не готов (этап 7).",
+}
+MAX_MUTE_HOURS = 24 * 7
+RETRY_S = 30
+HELLO_COOLDOWN = timedelta(minutes=10)  # чтобы цикл перезапусков не засыпал сообщениями
+
+
+def help_text() -> str:
+    return "\n".join(f"/{name}: {text}" for name, text in COMMANDS.items())
+
+
+def build_dispatcher(
+    config: Config, connection: sqlite3.Connection, chat_id: int | None, *, now: Now = utc_now
+) -> Dispatcher:
+    dispatcher = Dispatcher()
+    owner = Router(name="owner")
+    others = Router(name="others")
+
+    if chat_id is None:
+        # Настройка: владелец узнаёт свой chat_id. Никаких данных сканера здесь не отдаётся.
+        @owner.message(CommandStart())
+        async def tell_chat_id(message: Message) -> None:
+            await message.answer(
+                f"Ваш chat_id: {message.chat.id}\n"
+                f"Впишите на сервере в .env: TELEGRAM_CHAT_ID={message.chat.id}\n"
+                "и выполните: docker compose up -d"
+            )
+
+    else:
+        owner.message.filter(F.chat.id == chat_id)
+
+        @owner.message(CommandStart())
+        @owner.message(Command("help"))
+        async def show_help(message: Message) -> None:
+            await message.answer(help_text())
+
+        @owner.message(Command("health"))
+        async def show_health(message: Message) -> None:
+            await message.answer(messages.health_text(connection, config, now()))
+
+        @owner.message(Command("report"))
+        async def show_report(message: Message) -> None:
+            await message.answer(messages.summary_text(connection, config, now()))
+
+        @owner.message(Command("mute"))
+        async def mute(message: Message, command: CommandObject) -> None:
+            text = (command.args or str(config.alerts.mute_default_hours)).strip()
+            if not (text.isascii() and text.isdigit()) or int(text) > MAX_MUTE_HOURS:
+                await message.answer(f"Нужно целое число часов от 0 до {MAX_MUTE_HOURS}: /mute 8")
+                return
+            until = watch.mute(connection, now(), int(text))
+            await message.answer(
+                "Сообщения снова включены."
+                if until is None
+                else f"Молчу до {format_warsaw(until)}. Команды работают. Отменить: /unmute"
+            )
+
+        @owner.message(Command("unmute"))
+        async def unmute(message: Message) -> None:
+            watch.mute(connection, now(), 0)
+            await message.answer("Сообщения снова включены.")
+
+        @owner.message(Command(*NOT_READY))
+        async def not_ready(message: Message, command: CommandObject) -> None:
+            await message.answer(NOT_READY[command.command])
+
+        @owner.message()
+        async def unknown(message: Message) -> None:
+            await message.answer("Не понял. Список команд: /help")
+
+        @others.message()
+        async def stranger(message: Message) -> None:
+            log.warning("сообщение из чужого чата %s оставлено без ответа", message.chat.id)
+
+    dispatcher.include_routers(owner, others)
+    return dispatcher
+
+
+async def deliver(
+    bot: Bot, chat_id: int, connection: sqlite3.Connection, notices: list[watch.Notice]
+) -> int:
+    """Отправить по очереди; отметка ставится только после успеха."""
+    for sent, notice in enumerate(notices):
+        try:
+            await bot.send_message(chat_id, notice.text)
+        except TelegramAPIError as error:
+            log.error("сообщение не отправлено, повторю позже: %s", error)
+            return sent
+        watch.commit(connection, notice)
+    return len(notices)
+
+
+async def hello(
+    bot: Bot, chat_id: int, connection: sqlite3.Connection, config: Config, now: datetime
+) -> None:
+    last = watch.get_state(connection, "hello_ms")
+    if last is not None and to_ms(now) - int(last) < HELLO_COOLDOWN / timedelta(milliseconds=1):
+        return
+    if watch.muted_until(connection, now) is not None:
+        return
+    text = (
+        f"Бот запущен. Напишу, если сбор остановится, и пришлю сводку в "
+        f"{config.alerts.daily_summary_time} по Варшаве. Команды: /help"
+    )
+    await deliver(bot, chat_id, connection, [watch.Notice(text, {"hello_ms": str(to_ms(now))})])
+
+
+async def wait_or_stop(stop: asyncio.Event, seconds: float) -> None:
+    with contextlib.suppress(TimeoutError):
+        async with asyncio.timeout(seconds):
+            await stop.wait()
+
+
+async def watch_loop(
+    bot: Bot,
+    chat_id: int,
+    connection: sqlite3.Connection,
+    config: Config,
+    stop: asyncio.Event,
+) -> None:
+    started_at = utc_now()
+    await hello(bot, chat_id, connection, config, started_at)
+    while not stop.is_set():
+        try:
+            notices = watch.pending(connection, config, utc_now(), started_at)
+            await deliver(bot, chat_id, connection, notices)
+        except Exception:  # база занята или неожиданная ошибка: бот должен жить дальше
+            log.exception("проверка не удалась")
+        await wait_or_stop(stop, config.alerts.check_every_s)
+
+
+def parse_chat_id(value: str) -> int | None:
+    """Пусто: ещё не настроен. Не число: ошибка настройки."""
+    return int(value) if value.strip() else None
+
+
+async def serve(
+    config: Config,
+    connection: sqlite3.Connection,
+    environ: Mapping[str, str],
+    *,
+    session: BaseSession | None = None,
+    stop: asyncio.Event | None = None,
+) -> None:
+    """Работает до SIGTERM. Ошибки настройки не роняют процесс в цикл перезапусков."""
+    if stop is None:
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(signum, stop.set)
+
+    async def idle(reason: str) -> None:
+        log.error("%s. Исправьте .env и выполните: docker compose up -d", reason)
+        await stop.wait()
+
+    token = environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return await idle("TELEGRAM_BOT_TOKEN не задан")
+    try:
+        chat_id = parse_chat_id(environ.get("TELEGRAM_CHAT_ID", ""))
+    except ValueError:
+        return await idle("TELEGRAM_CHAT_ID должен быть числом")
+    try:
+        bot = Bot(token, session=session)
+    except TokenValidationError:
+        return await idle("TELEGRAM_BOT_TOKEN имеет неверный вид")
+
+    try:
+        while not stop.is_set():
+            try:
+                await bot.me()
+                await bot.set_my_commands(
+                    [BotCommand(command=n, description=t) for n, t in COMMANDS.items()]
+                )
+                break
+            except TelegramUnauthorizedError:
+                return await idle("Telegram отверг токен")
+            except TelegramNetworkError as error:
+                log.warning("Telegram недоступен, повтор через %d с: %s", RETRY_S, error)
+                await wait_or_stop(stop, RETRY_S)
+        if stop.is_set():
+            return
+        if chat_id is None:
+            log.warning("TELEGRAM_CHAT_ID не задан: напишите боту /start, он ответит номером")
+
+        dispatcher = build_dispatcher(config, connection, chat_id)
+        tasks = [
+            asyncio.create_task(
+                dispatcher.start_polling(
+                    bot,
+                    allowed_updates=["message"],
+                    handle_signals=False,
+                    close_bot_session=False,
+                )
+            )
+        ]
+        if chat_id is not None:
+            tasks.append(asyncio.create_task(watch_loop(bot, chat_id, connection, config, stop)))
+        stopping = asyncio.create_task(stop.wait())
+        await asyncio.wait([stopping, *tasks], return_when=asyncio.FIRST_COMPLETED)
+        stop.set()
+        with contextlib.suppress(RuntimeError):  # опрос мог ещё не начаться или уже кончиться
+            await dispatcher.stop_polling()
+        await asyncio.gather(*tasks)
+    finally:
+        await bot.session.close()

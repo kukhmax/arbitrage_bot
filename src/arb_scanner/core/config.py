@@ -88,6 +88,11 @@ class LstThresholds(Section):
 class AlertSettings(Section):
     cooldown_hours: Positive
     resend_if_change: Share
+    stale_after_min: PositiveInt
+    check_every_s: PositiveInt
+    # Строкой, а не временем: YAML без кавычек превращает 10:00 в число 600.
+    daily_summary_time: Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+    mute_default_hours: PositiveInt
 
 
 class Config(Section):

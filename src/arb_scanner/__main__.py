@@ -1,4 +1,4 @@
-"""Команды: check-config, migrate, run, health, report."""
+"""Команды: check-config, migrate, run, health, report, bot."""
 
 import argparse
 import asyncio
@@ -38,6 +38,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     commands.add_parser("health", help="свежесть данных по источникам")
     report = commands.add_parser("report", help="покрытие, пропуски, задержка, сопоставление")
     report.add_argument("--hours", type=int, default=24, help="за сколько последних часов")
+    commands.add_parser("bot", help="Telegram-бот: состояние сбора")
     return parser.parse_args(argv)
 
 
@@ -105,6 +106,11 @@ def main(argv: list[str] | None = None) -> int:
             print_health(config, connection)
         elif args.command == "report":
             print(build_report(connection, config, now=utc_now(), hours=args.hours))
+        elif args.command == "bot":
+            # Импорт здесь: сборщику библиотека Telegram не нужна и не должна занимать память.
+            from arb_scanner.bot.app import serve
+
+            asyncio.run(serve(config, connection, os.environ))
     finally:
         connection.close()
     return 0

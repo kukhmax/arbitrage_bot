@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Сканер DeFi-арбитража: только чтение и виртуальные сделки"
 requires-python = ">=3.15"
 dependencies = [
+    "aiogram>=3.34,<4",
     "httpx>=0.29,<0.30",
     "pydantic>=2.14,<3",
     "pyyaml>=6.0.3,<7",

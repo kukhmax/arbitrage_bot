@@ -79,7 +79,9 @@ funding:
   switch_min_gain_apr: 0.10    # переход в лучшую пару с учётом издержек
   notional_sizes_usd: [500, 1000, 5000]
   max_price_mismatch: 0.02     # цены расходятся сильнее: пара блокируется
-  unblocked_coins: []          # проверены вручную: блокировка с них снимается
+  # Проверены вручную: пара с этой монетой не блокируется, как бы ни расходились цены.
+  # DYM и MOVE разрешены владельцем 26.12.2026: те же монеты с очень высоким фандингом.
+  unblocked_coins: [DYM, MOVE]
   ticker_aliases: {}           # ручная замена тикера, например "lighter:XYZ": "ABC"
 
 pt_carry:
@@ -95,5 +97,9 @@ lst:
   max_time_skew_s: 60          # курс и цена дальше друг от друга: пара отбрасывается
 
 alerts:
-  cooldown_hours: 4
-  resend_if_change: 0.20
+  cooldown_hours: 4          # о той же проблеме напоминать не чаще
+  resend_if_change: 0.20     # для сигналов этапа 4
+  stale_after_min: 15        # задача сбора без успеха дольше: сообщение в Telegram
+  check_every_s: 60          # как часто бот смотрит в базу
+  daily_summary_time: "09:00"  # суточная сводка по Варшаве, обязательно в кавычках
+  mute_default_hours: 8      # /mute без числа

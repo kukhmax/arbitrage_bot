@@ -38,7 +38,7 @@ down:               ## остановить; том с базой остаётс
 	$(COMPOSE) down
 
 logs:
-	$(COMPOSE) logs -f --tail=100 scanner
+	$(COMPOSE) logs -f --tail=100 scanner bot
 
 status:             ## свежесть данных в работающем контейнере
 	$(COMPOSE) exec scanner python -m arb_scanner health
