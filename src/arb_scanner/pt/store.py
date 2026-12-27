@@ -302,12 +302,16 @@ def rate(connection: sqlite3.Connection, name: str, at_ms: int, max_age_ms: int)
 
 
 def compact(connection: sqlite3.Connection, cutoff_ms: int) -> int:
-    """Почасовые строки старше срока хранения. Истории по суткам и сделки остаются."""
+    """Почасовые строки старше срока хранения. Истории по суткам и сделки остаются.
+
+    Ставка размещения USDC в Aave тоже остаётся: с ней сравнивается итог за весь замер.
+    """
     removed = 0
     with transaction(connection):
         for table in ("pt_markets", "pt_loans", "pt_prices", "pt_quotes", "pt_rates"):
+            keep = " AND name != 'usdc_supply_apy'" if table == "pt_rates" else ""
             removed += connection.execute(
-                f"DELETE FROM {table} WHERE observed_at_ms < ?",
+                f"DELETE FROM {table} WHERE observed_at_ms < ?{keep}",
                 (cutoff_ms,),
             ).rowcount
     return removed

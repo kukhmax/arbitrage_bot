@@ -99,6 +99,14 @@ def database_bytes(path: Path) -> int:
     return sum(file.stat().st_size for file in files if file.exists())
 
 
+def measurement_line(config: Config, now: datetime) -> str:
+    """Сколько дней набрано для итогового решения: чтобы о нём не забыть."""
+    days, need = (now - config.final.since).days, config.final.min_days
+    if days >= need:
+        return f"Замер: {days} дн., пора строить итоговый отчёт командой final"
+    return f"Замер для итогового решения: день {max(0, days)} из {need}"
+
+
 def summary_text(connection: sqlite3.Connection, config: Config, now: datetime) -> str:
     lines = [f"📊 Сводка за сутки · {format_warsaw(now)}"]
 
@@ -145,6 +153,7 @@ def summary_text(connection: sqlite3.Connection, config: Config, now: datetime) 
     lines.append("Заблокированные пары: " + (", ".join(listed(coins)) if coins else "нет"))
 
     lines.append(backup_line(backup_health(connection, config, now)))
+    lines.append(measurement_line(config, now))
     path = config.database_path
     free = shutil.disk_usage(path.parent).free
     lines.append(f"База: {size(database_bytes(path))}, свободно на диске: {size(free)}")

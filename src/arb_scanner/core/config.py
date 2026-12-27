@@ -6,7 +6,15 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, PositiveFloat, PositiveInt
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    PositiveFloat,
+    PositiveInt,
+)
 
 Positive = Annotated[Decimal, Field(gt=0)]
 Share = Annotated[Decimal, Field(ge=0, le=1)]
@@ -116,6 +124,15 @@ class LstThresholds(Section):
     reentry_h: PositiveInt
 
 
+class FinalSettings(Section):
+    since: AwareDatetime  # начало замера виртуальной торговли
+    min_days: PositiveInt
+    min_trades: PositiveInt
+    server_usd_month: Annotated[Decimal, Field(ge=0)]
+    api_usd_month: Annotated[Decimal, Field(ge=0)]
+    capitals_usd: list[Positive]
+
+
 class AlertSettings(Section):
     cooldown_hours: Positive
     resend_if_change: Share
@@ -148,6 +165,7 @@ class Config(Section):
     backtest: BacktestSettings
     pt_carry: PtCarryThresholds
     lst: LstThresholds
+    final: FinalSettings
     alerts: AlertSettings
     backup: BackupSettings
 

@@ -1,5 +1,5 @@
 """Команды: check-config, migrate, run, health, report, bot, candles, backtest, paper,
-backup, restore, pt, lst."""
+backup, restore, pt, lst, final."""
 
 import argparse
 import asyncio
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from arb_scanner import backup
-from arb_scanner.analysis import funding_report, lst_analysis, pt_analysis
+from arb_scanner.analysis import final_report, funding_report, lst_analysis, pt_analysis
 from arb_scanner.analysis.coverage import build_report
 from arb_scanner.bot import lst_cards, pt_cards
 from arb_scanner.candles import download
@@ -60,6 +60,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     lst.add_argument("--trade", type=int, help="разбор одной LST-сделки с проверкой")
     lst.add_argument("--analysis", action="store_true", help="отчёт docs/ANALYSIS_LST.md")
     lst.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
+    final = commands.add_parser("final", help="итоговый отчёт по всем модулям (этап 8)")
+    final.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
     copy = commands.add_parser("backup", help="копия базы сейчас")
     copy.add_argument("--loop", action="store_true", help="служба: копия раз в сутки")
     back = commands.add_parser("restore", help="поставить базу из копии; службы остановить")
@@ -193,6 +195,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(lst_cards.lst_text(connection, config, utc_now()))
             else:
                 print(lst_report.trade_text(connection, args.trade))
+        elif args.command == "final":
+            text = final_report.build(connection, config, now=utc_now())
+            if args.out:
+                args.out.write_text(text, encoding="utf-8")
+            else:
+                print(text)
         elif args.command == "paper":
             if args.trade is None:
                 print(paper_report.account_text(connection, config, utc_now()))
