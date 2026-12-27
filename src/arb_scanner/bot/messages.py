@@ -12,6 +12,7 @@ from arb_scanner.core.clock import format_warsaw, from_ms
 from arb_scanner.core.config import Config
 from arb_scanner.core.market import HOUR_MS
 from arb_scanner.core.models import DataStatus
+from arb_scanner.lst import signals as lst_signals
 from arb_scanner.pt import signals as pt_signals
 from arb_scanner.sources import job_names
 
@@ -162,6 +163,15 @@ def summary_text(connection: sqlite3.Connection, config: Config, now: datetime) 
         f"PT против займа: пар {len(pairs)}, прошли пороги {sum(x.passes for x in pairs)}; "
         f"сделок открыто {pt_states.get('open', 0)}, закрыто {pt_states.get('closed', 0)}. "
         "Подробнее: /pt"
+    )
+    _, tokens = lst_signals.load(connection)
+    lst_states = dict(
+        connection.execute("SELECT state, count(*) FROM lst_trades GROUP BY state").fetchall()
+    )
+    lines.append(
+        f"Дисконты LST: токенов {len(tokens)}, сигналов {sum(bool(x.signals) for x in tokens)}; "
+        f"сделок открыто {lst_states.get('open', 0)}, закрыто {lst_states.get('closed', 0)}. "
+        "Подробнее: /lst"
     )
     return "\n".join(lines)
 

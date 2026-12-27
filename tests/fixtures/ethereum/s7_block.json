@@ -1,0 +1,21 @@
+{
+ "request": {
+  "url": "https://ethereum-rpc.publicnode.com",
+  "body": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "eth_blockNumber",
+   "params": []
+  }
+ },
+ "fetched_at": "2026-12-27T13:16:03+00:00",
+ "status": 200,
+ "elapsed_ms": 93,
+ "bytes": 46,
+ "rate_limit_headers": {},
+ "response": {
+  "jsonrpc": "2.0",
+  "result": "0x197be6c",
+  "id": 1
+ }
+}

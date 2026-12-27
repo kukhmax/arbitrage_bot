@@ -275,7 +275,7 @@ def test_owner_commands(connection: sqlite3.Connection, config: Config) -> None:
     assert texts[1].startswith("Состояние сбора")
     assert texts[2].startswith("📊 Сводка")
     assert "ещё не посчитаны" in texts[3] and "ещё не посчитаны" in texts[4]
-    assert "/help" in texts[5] and "этап 7" in texts[6]
+    assert "/help" in texts[5] and "LST ещё не посчитаны" in texts[6]
 
 
 def test_mute_and_unmute_commands(connection: sqlite3.Connection, config: Config) -> None:

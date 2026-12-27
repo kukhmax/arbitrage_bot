@@ -15,10 +15,11 @@ from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import BotCommand, Message
 from aiogram.utils.token import TokenValidationError
 
-from arb_scanner.bot import cards, messages, pt_cards, watch
+from arb_scanner.bot import cards, lst_cards, messages, pt_cards, watch
 from arb_scanner.core.clock import format_warsaw, to_ms, utc_now
 from arb_scanner.core.config import Config
 from arb_scanner.core.runner import Now
+from arb_scanner.lst import report as lst_report
 from arb_scanner.paper import report
 from arb_scanner.pt import report as pt_report
 
@@ -29,15 +30,12 @@ COMMANDS = {
     "funding": "сигналы сейчас или по монете: /funding BTC",
     "paper": "виртуальный счёт; разбор сделки: /paper 1",
     "pt": "PT против займа; разбор PT-сделки: /pt 1",
+    "lst": "дисконты стейкинг-токенов; разбор сделки: /lst 1",
     "health": "свежесть сбора по задачам",
     "report": "сводка за сутки",
     "mute": "молчать N часов: /mute 8",
     "unmute": "снова присылать сообщения",
     "help": "список команд",
-}
-# Команды из постановки, для которых ещё нет расчёта.
-NOT_READY = {
-    "lst": "Модуль дисконтов LST ещё не готов (этап 7).",
 }
 MAX_MUTE_HOURS = 24 * 7
 RETRY_S = 30
@@ -92,17 +90,27 @@ def build_dispatcher(
             else:
                 await message.answer("Нужен номер PT-сделки: /pt 1. Все пары: /pt")
 
+        @owner.message(Command("lst"))
+        async def show_lst(message: Message, command: CommandObject) -> None:
+            text = (command.args or "").strip().removeprefix("#")
+            if not text:
+                await message.answer(lst_cards.lst_text(connection, config, now()))
+            elif text.isascii() and text.isdigit() and len(text) < 10:
+                await message.answer(lst_report.trade_text(connection, int(text)))
+            else:
+                await message.answer("Нужен номер LST-сделки: /lst 1. Все токены: /lst")
+
         @owner.message(Command("paper"))
         async def show_paper(message: Message, command: CommandObject) -> None:
             text = (command.args or "").strip().removeprefix("#")
             if not text:
-                account = report.account_text(connection, config, now())
-                pt_part = "\n".join(pt_report.account_lines(connection))
-                if len(account) + len(pt_part) > watch.MESSAGE_CHARS:  # не влезает в одно
-                    await message.answer(account)
-                    await message.answer(pt_part)
-                else:
-                    await message.answer(f"{account}\n\n{pt_part}")
+                parts = [
+                    report.account_text(connection, config, now()),
+                    "\n".join(pt_report.account_lines(connection)),
+                    "\n".join(lst_report.account_lines(connection)),
+                ]
+                for chunk in watch.joined(parts):  # не влезает в одно: несколькими
+                    await message.answer(chunk)
             elif text.isascii() and text.isdigit() and len(text) < 10:
                 await message.answer(report.trade_text(connection, config, int(text)))
             else:
@@ -133,10 +141,6 @@ def build_dispatcher(
         async def unmute(message: Message) -> None:
             watch.mute(connection, now(), 0)
             await message.answer("Сообщения снова включены.")
-
-        @owner.message(Command(*NOT_READY))
-        async def not_ready(message: Message, command: CommandObject) -> None:
-            await message.answer(NOT_READY[command.command])
 
         @owner.message()
         async def unknown(message: Message) -> None:

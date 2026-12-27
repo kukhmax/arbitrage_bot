@@ -104,6 +104,16 @@ class LstThresholds(Section):
     min_net: Share
     zscore_30d: Positive
     max_time_skew_s: PositiveInt
+    max_age_min: PositiveInt
+    zscore_window_days: PositiveInt
+    zscore_min_days: PositiveInt
+    stress_wait_multiplier: Positive
+    gas_units_wsteth: PositiveInt
+    gas_units_reth: PositiveInt
+    gas_sol: Positive
+    marinade_buffer_h: PositiveInt
+    funding_window_h: PositiveInt
+    reentry_h: PositiveInt
 
 
 class AlertSettings(Section):

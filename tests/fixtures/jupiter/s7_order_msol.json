@@ -1,0 +1,119 @@
+{
+ "request": {
+  "url": "https://api.jup.ag/swap/v2/order?inputMint=So11111111111111111111111111111111111111112&outputMint=mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So&amount=16539724282",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T13:16:13+00:00",
+ "status": 200,
+ "elapsed_ms": 173,
+ "bytes": 2440,
+ "rate_limit_headers": {
+  "x-ratelimit-remaining": "19",
+  "x-ratelimit-current": "1",
+  "x-ratelimit-reset": "1798377383"
+ },
+ "response": {
+  "swapType": "aggregator",
+  "inAmount": "16539724282",
+  "outAmount": "11607818360",
+  "otherAmountThreshold": "11607818360",
+  "swapMode": "ExactIn",
+  "slippageBps": 0,
+  "priceImpactPct": "-0.0004292587752354873",
+  "routePlan": [
+   {
+    "percent": "46.96",
+    "bps": 4696,
+    "usdValue": "469.52120799937063",
+    "swapInfo": {
+     "ammKey": "DtYKbQELgMZ3ihFUrCcCs9gy4djcUuhwgR7UpxVpP2Tg",
+     "label": "Whirlpool",
+     "inputMint": "So11111111111111111111111111111111111111112",
+     "outputMint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+     "inAmount": "7767054522",
+     "outAmount": "6336224972"
+    }
+   },
+   {
+    "percent": 100,
+    "bps": 10000,
+    "usdValue": "469.52120799937063",
+    "swapInfo": {
+     "ammKey": "2NjYrAWmiNE4dRRB8am4p8mWcvBDg22aGB9AfQoU9RRJ",
+     "label": "Whirlpool",
+     "inputMint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+     "outputMint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+     "inAmount": "6336224972",
+     "outAmount": "5450997579"
+    }
+   },
+   {
+    "percent": "43.57",
+    "bps": 4357,
+    "usdValue": "435.62689592275507",
+    "swapInfo": {
+     "ammKey": "8EzbUfvcRT1Q6RL462ekGkgqbxsPmwC5FMLQZhSPMjJ3",
+     "label": "Raydium CLMM",
+     "inputMint": "So11111111111111111111111111111111111111112",
+     "outputMint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+     "inAmount": "7206357869",
+     "outAmount": "5057485553"
+    }
+   },
+   {
+    "percent": "9.47",
+    "bps": 947,
+    "usdValue": "94.68411072730068",
+    "swapInfo": {
+     "ammKey": "DynamicSwap11111111111111111111111111111112",
+     "label": "Dynamic Swap",
+     "inputMint": "So11111111111111111111111111111111111111112",
+     "outputMint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+     "inAmount": "1566311891",
+     "outAmount": "1099335228"
+    },
+    "candidateSwaps": [
+     {
+      "ammKey": "AxSHFMAZbY3gEcKzzmweFZHxCAxCFtZruRDdS1WouLDL",
+      "label": "Manifest",
+      "outAmount": "1099335228",
+      "bps": 947
+     },
+     {
+      "ammKey": "EGyhb2uLAsRUbRx9dNFBjMVYnFaASWMvD6RE1aEf2LxL",
+      "label": "Raydium",
+      "outAmount": "1092945726",
+      "bps": 0
+     }
+    ]
+   }
+  ],
+  "feeMint": "So11111111111111111111111111111111111111112",
+  "feeBps": 0,
+  "platformFee": {
+   "feeBps": 0,
+   "feeMint": "So11111111111111111111111111111111111111112"
+  },
+  "signatureFeeLamports": 0,
+  "signatureFeePayer": null,
+  "prioritizationFeeLamports": 0,
+  "prioritizationFeePayer": null,
+  "rentFeeLamports": 0,
+  "rentFeePayer": null,
+  "transaction": null,
+  "gasless": false,
+  "jitOptimized": true,
+  "taker": null,
+  "inputMint": "So11111111111111111111111111111111111111112",
+  "outputMint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+  "router": "metis",
+  "guaranteedPrice": false,
+  "requestId": "01a2b7a4-fe17-7223-903c-9c0881f388cd",
+  "inUsdValue": "999.8322146494264",
+  "outUsdValue": "999.403027897525",
+  "swapUsdValue": "999.8322146494264",
+  "priceImpact": "-0.04292587752354873",
+  "mode": "ultra",
+  "totalTime": 96
+ }
+}

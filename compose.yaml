@@ -5,6 +5,8 @@ services:
     restart: unless-stopped          # поднимается сам после перезагрузки сервера
     mem_limit: 256m                  # на сервере работают и другие проекты
     cpus: 0.5
+    environment:                     # только необязательный ключ Jupiter, не весь .env
+      JUPITER_API_KEY: ${JUPITER_API_KEY:-}
     volumes:
       - arb-data:/app/data           # база живёт вне контейнера
       - ./config.yaml:/app/config.yaml:ro

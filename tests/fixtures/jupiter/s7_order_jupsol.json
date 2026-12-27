@@ -1,0 +1,66 @@
+{
+ "request": {
+  "url": "https://api.jup.ag/swap/v2/order?inputMint=So11111111111111111111111111111111111111112&outputMint=jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v&amount=16539724282",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T13:16:10+00:00",
+ "status": 200,
+ "elapsed_ms": 179,
+ "bytes": 1260,
+ "rate_limit_headers": {
+  "x-ratelimit-remaining": "19",
+  "x-ratelimit-current": "1",
+  "x-ratelimit-reset": "1798377380"
+ },
+ "response": {
+  "swapType": "aggregator",
+  "inAmount": "16539724282",
+  "outAmount": "13492796419",
+  "otherAmountThreshold": "13492796419",
+  "swapMode": "ExactIn",
+  "slippageBps": 0,
+  "priceImpactPct": "-0.0005408278066876941",
+  "routePlan": [
+   {
+    "percent": 100,
+    "bps": 10000,
+    "usdValue": "999.8866145030951",
+    "swapInfo": {
+     "ammKey": "DtYKbQELgMZ3ihFUrCcCs9gy4djcUuhwgR7UpxVpP2Tg",
+     "label": "Whirlpool",
+     "inputMint": "So11111111111111111111111111111111111111112",
+     "outputMint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+     "inAmount": "16539724282",
+     "outAmount": "13492796419"
+    }
+   }
+  ],
+  "feeMint": "So11111111111111111111111111111111111111112",
+  "feeBps": 0,
+  "platformFee": {
+   "feeBps": 0,
+   "feeMint": "So11111111111111111111111111111111111111112"
+  },
+  "signatureFeeLamports": 0,
+  "signatureFeePayer": null,
+  "prioritizationFeeLamports": 0,
+  "prioritizationFeePayer": null,
+  "rentFeeLamports": 0,
+  "rentFeePayer": null,
+  "transaction": null,
+  "gasless": false,
+  "jitOptimized": false,
+  "taker": null,
+  "inputMint": "So11111111111111111111111111111111111111112",
+  "outputMint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+  "router": "metis",
+  "guaranteedPrice": false,
+  "requestId": "01a2b7a4-f39e-722f-ad0b-5bb90bb82abb",
+  "inUsdValue": "999.8866145030952",
+  "outUsdValue": "999.3458480184371",
+  "swapUsdValue": "999.8866145030952",
+  "priceImpact": "-0.05408278066876941",
+  "mode": "ultra",
+  "totalTime": 101
+ }
+}

@@ -1,5 +1,5 @@
 """Команды: check-config, migrate, run, health, report, bot, candles, backtest, paper,
-backup, restore, pt."""
+backup, restore, pt, lst."""
 
 import argparse
 import asyncio
@@ -11,9 +11,9 @@ import sys
 from pathlib import Path
 
 from arb_scanner import backup
-from arb_scanner.analysis import funding_report, pt_analysis
+from arb_scanner.analysis import funding_report, lst_analysis, pt_analysis
 from arb_scanner.analysis.coverage import build_report
-from arb_scanner.bot import pt_cards
+from arb_scanner.bot import lst_cards, pt_cards
 from arb_scanner.candles import download
 from arb_scanner.core import db
 from arb_scanner.core.clock import format_warsaw, utc_now
@@ -21,6 +21,7 @@ from arb_scanner.core.config import Config, load_config, secret_values
 from arb_scanner.core.log import setup_logging
 from arb_scanner.core.models import DataStatus
 from arb_scanner.core.runner import run_cycle, run_forever
+from arb_scanner.lst import report as lst_report
 from arb_scanner.paper import report as paper_report
 from arb_scanner.pt import report as pt_paper_report
 from arb_scanner.sources import job_names, open_jobs, open_venues
@@ -55,6 +56,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     pt.add_argument("--trade", type=int, help="разбор одной PT-сделки с отметками и проверкой")
     pt.add_argument("--analysis", action="store_true", help="отчёт docs/ANALYSIS_PT.md")
     pt.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
+    lst = commands.add_parser("lst", help="дисконты стейкинг-токенов (этап 7)")
+    lst.add_argument("--trade", type=int, help="разбор одной LST-сделки с проверкой")
+    lst.add_argument("--analysis", action="store_true", help="отчёт docs/ANALYSIS_LST.md")
+    lst.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
     copy = commands.add_parser("backup", help="копия базы сейчас")
     copy.add_argument("--loop", action="store_true", help="служба: копия раз в сутки")
     back = commands.add_parser("restore", help="поставить базу из копии; службы остановить")
@@ -177,11 +182,24 @@ def main(argv: list[str] | None = None) -> int:
                 print(pt_cards.pt_text(connection, config, utc_now()))
             else:
                 print(pt_paper_report.trade_text(connection, args.trade, full=True))
+        elif args.command == "lst":
+            if args.analysis:
+                text = lst_analysis.build(connection, config, now=utc_now())
+                if args.out:
+                    args.out.write_text(text, encoding="utf-8")
+                else:
+                    print(text)
+            elif args.trade is None:
+                print(lst_cards.lst_text(connection, config, utc_now()))
+            else:
+                print(lst_report.trade_text(connection, args.trade))
         elif args.command == "paper":
             if args.trade is None:
                 print(paper_report.account_text(connection, config, utc_now()))
                 print()
                 print("\n".join(pt_paper_report.account_lines(connection)))
+                print()
+                print("\n".join(lst_report.account_lines(connection)))
             else:
                 print(paper_report.trade_text(connection, config, args.trade, full=True))
         elif args.command == "backup":

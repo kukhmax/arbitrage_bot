@@ -10,10 +10,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from arb_scanner.bot import cards, messages, pt_cards
+from arb_scanner.bot import cards, lst_cards, messages, pt_cards
 from arb_scanner.core.clock import WARSAW, from_ms, to_ms
 from arb_scanner.core.config import Config
 from arb_scanner.core.models import DataStatus
+from arb_scanner.lst import report as lst_report
+from arb_scanner.lst import signals as lst_signals
 from arb_scanner.paper import report
 from arb_scanner.paper.signals import Signal, best_by_coin, load, net_apr
 from arb_scanner.pt import report as pt_report
@@ -44,6 +46,17 @@ def set_state(connection: sqlite3.Connection, key: str, value: str) -> None:
 
 def drop_state(connection: sqlite3.Connection, key: str) -> None:
     connection.execute("DELETE FROM bot_state WHERE key = ?", (key,))
+
+
+def joined(parts: Sequence[str]) -> list[str]:
+    """Склеить части в столько сообщений, сколько нужно под предел Telegram."""
+    chunks: list[str] = []
+    for part in parts:
+        if chunks and len(chunks[-1]) + len(part) + 2 <= MESSAGE_CHARS:
+            chunks[-1] += f"\n\n{part}"
+        else:
+            chunks.append(part)
+    return chunks
 
 
 def commit(connection: sqlite3.Connection, notice: Notice) -> None:
@@ -254,6 +267,41 @@ def pt_paper_notices(connection: sqlite3.Connection) -> list[Notice]:
     return notices
 
 
+def lst_notices(connection: sqlite3.Connection, config: Config, now: datetime) -> list[Notice]:
+    """Сигналы LST по порогу или отклонению, повтор по тем же правилам."""
+    now_ms = to_ms(now)
+    computed, items = lst_signals.load(connection)
+    if computed is None or now_ms - computed > 2 * config.collection.interval_s * 1000:
+        return []
+    found = {item.inputs.token: item for item in items if item.signals}
+    values = {}
+    for key, item in found.items():  # без пути погашения сравниваем повторы по дисконту
+        value = item.net if item.net is not None else item.discount
+        assert value is not None
+        values[key] = value
+    return [
+        Notice(
+            lst_cards.card(found[key], config, now_ms),
+            remember={f"sig:lst:{key}": f"{now_ms}:{values[key]:f}:1"},
+        )
+        for key in due_marks(connection, config, "lst", values, now_ms)
+    ]
+
+
+def lst_paper_notices(connection: sqlite3.Connection) -> list[Notice]:
+    """Открытие и закрытие каждой LST-сделки, по одному разу."""
+    notices = []
+    for trade in connection.execute(
+        "SELECT * FROM lst_trades WHERE entry_ms IS NOT NULL ORDER BY id"
+    ).fetchall():
+        key = f"lst:{trade['id']}"
+        if get_state(connection, f"{key}:open") is None:
+            notices.append(Notice(lst_report.opened_text(trade), remember={f"{key}:open": "1"}))
+        if trade["state"] == "closed" and get_state(connection, f"{key}:close") is None:
+            notices.append(Notice(lst_report.closed_text(trade), remember={f"{key}:close": "1"}))
+    return notices
+
+
 def sent_mark(signal: Signal, config: Config, now_ms: int) -> str:
     return f"{now_ms}:{net_apr(signal, config):f}:1"
 
@@ -324,7 +372,9 @@ def pending(
         *pair_notices(connection, config),
         *paper_notices(connection, now),
         *pt_paper_notices(connection),
+        *lst_paper_notices(connection),
         *signal_notices(connection, config, now),
         *pt_notices(connection, config, now),
+        *lst_notices(connection, config, now),
         *summary_notices(connection, config, now),
     ]

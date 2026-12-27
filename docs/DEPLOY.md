@@ -76,6 +76,16 @@ docker compose logs --since=15m scanner backup
 docker compose exec scanner python -m arb_scanner pt
 ```
 
+Задачи `lido`, `lst_eth`, `lst_sol` и `lst` это модуль дисконтов LST, они идут каждый цикл.
+Отклонение от нормы появится через 14 суток сбора.
+
+```bash
+docker compose exec scanner python -m arb_scanner lst
+```
+
+Ключ Jupiter не обязателен. Если он есть, допишите в `.env` строку `JUPITER_API_KEY=ключ` и
+выполните `docker compose up -d`: сборщик получит только эту переменную.
+
 ## Обновление
 
 ```bash

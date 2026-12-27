@@ -25,8 +25,8 @@
 - `funding.exit_net_apr_stable: 0.05` — выход для уровня 2, отдельным ключом.
 - 26.12.2026: по просьбе владельца бот Telegram сделан раньше этапа 3. С согласия добавлен
   `aiogram` 3.34.0. Пока он присылает только состояние сбора, без спредов и доходности.
-  Отдельная служба Compose `bot`; `.env` получает только она (на этапе 7 ключ Jupiter
-  понадобится передать и сборщику).
+  Отдельная служба Compose `bot`; весь `.env` получает только она, сборщику с этапа 7 передаётся
+  одна переменная `JUPITER_API_KEY` (необязательная).
 - 26.12.2026: владелец разрешил пары DYM и MOVE (`funding.unblocked_coins`).
 
 ## Сервер владельца (проверено 25.12.2026)
@@ -77,6 +77,9 @@ docker compose run --rm tools backtest  # отчёт этапа 3
 docker compose exec scanner python -m arb_scanner pt            # пары PT и заём
 docker compose exec scanner python -m arb_scanner pt --trade 1  # разбор PT-сделки
 docker compose run --rm tools pt --analysis                     # таблицы этапа 6
+docker compose exec scanner python -m arb_scanner lst           # дисконты LST
+docker compose exec scanner python -m arb_scanner lst --trade 1  # разбор LST-сделки
+docker compose run --rm tools lst --analysis                    # таблицы этапа 7
 docker compose up -d --build            # запуск сборщика, бота и копий
 docker compose exec backup python -m arb_scanner backup   # копия базы сейчас
 docker compose run --rm tools restore backups/ФАЙЛ        # после stop scanner bot backup
@@ -85,6 +88,7 @@ docker compose run --rm --build test    # check и test в контейнере 
 python3.15 scripts/probe.py             # этап 0: опрос источников
 python3.15 scripts/probe_extra.py
 python3.15 scripts/analyze_probe.py
+python3.15 scripts/probe_stage7.py   # ответы модуля C
 ```
 
 ## Как добавлять источник (этап 2)
@@ -149,6 +153,31 @@ python3.15 scripts/analyze_probe.py
   дважды отказывал по общему лимиту IP).
 - С 14:01 CET того же дня Lighter отвечал 503, с сервера и из облака: сбой на их стороне.
 
+## Модуль C: дисконты LST (этап 7)
+
+- `sources/{lido,jupiter,solana,ethereum}.py` разбор ответов; `strategies/lst_discount.py`
+  формулы 5.3; `lst/collect.py` задачи `lido`, `lst_eth`, `lst_sol`, `lst` (каждый цикл);
+  `lst/signals.py` расчёт по базе на момент `now`; `lst/paper.py` сделки; `lst/report.py` тексты
+  счёта; `bot/lst_cards.py` `/lst` и карточки; `analysis/lst_analysis.py` отчёт. Таблицы `lst_*`
+  в миграции 0007.
+- Котировка покупки на `paper_size_usd` в ETH или SOL по цене из снимков Hyperliquid: без них
+  модуль стоит. Ethereum: лучшее из Uniswap V3 (0,01% и 0,05%) и Curve. Solana: Jupiter
+  `/swap/v2/order` только **без `taker`** (с ним API строит транзакцию).
+- Публичный RPC Ethereum не отдаёт прошлые блоки: истории задним числом нет.
+- `docs/ANALYSIS_LST.md` это вывод `lst --analysis` плюс раздел «Комментарий», написанный
+  вручную. Перестроить на сервере после 2–4 недель сбора.
+- Мой выбор, не из постановки: погашение wstETH через очередь Lido; rETH только burn, если в
+  контракте хватает ETH; JitoSOL и JupSOL из резерва пула (нужно на 1 SOL больше суммы), иначе
+  стейк-счётом до конца эпохи; mSOL отложенный вывод (эпоха плюс 2 часа). Стресс: медленный
+  путь и ожидание ×3. Газ: 590 000 для wstETH, 360 000 для rETH (burn не измерен), 0,001 SOL.
+  Отклонение: σ по часовым точкам за 30 дней, не меньше 14 разных суток, только при чистыми
+  выше нуля, а если погасить нельзя, то при дисконте от 0,5%. Сделка открывается только по
+  порогу; получаем меньшее из курса входа и выхода; хедж шортом Hyperliquid по фактическим
+  выплатам; повторный вход через 24 часа; наблюдение старше 15 минут не используется.
+- Прогон из облака 27.12.2026 13:25 UTC: порог не проходит ни один токен (wstETH +0,07%
+  чистыми при очереди 18 дней, токены Solana от −0,01% до −0,09%), rETH погасить нельзя
+  (залог 1 wei), резерв JupSOL за 10 минут опустел с 322 до 1 SOL. На сервере ещё не проверено.
+
 ## Запуск и копии (этап 5)
 
 - Инструкция для владельца: `docs/DEPLOY.md`. Служба `backup` (`backup.py`): `VACUUM INTO`,
@@ -197,7 +226,8 @@ python3.15 scripts/analyze_probe.py
 | 4. Виртуальные сделки и Telegram | принят 27.12.2026 |
 | 5. Запуск на сервере | принят 27.12.2026 |
 | 6. PT против займа | принят 27.12.2026 |
-| 7–8 | не начаты |
+| 7. Дисконты LST | сделан 27.12.2026, ждёт приёмки |
+| 8 | не начат |
 
 Статус дублируется в `README.md` (раздел 6): менять в обоих местах.
 

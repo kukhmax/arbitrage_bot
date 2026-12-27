@@ -61,6 +61,7 @@ class SourceClient:
         sleep: Sleep = asyncio.sleep,
         jitter: Callable[[], float] = random.random,
         now: Callable[[], datetime] = utc_now,
+        headers: Mapping[str, str] | None = None,
     ) -> None:
         self.name = name
         self._settings = settings
@@ -73,7 +74,11 @@ class SourceClient:
         self._client = httpx.AsyncClient(
             base_url=str(source.base_url),
             timeout=source.timeout_s,
-            headers={"User-Agent": settings.user_agent, "Accept": "application/json"},
+            headers={
+                "User-Agent": settings.user_agent,
+                "Accept": "application/json",
+                **(headers or {}),
+            },
             transport=transport,
         )
 
