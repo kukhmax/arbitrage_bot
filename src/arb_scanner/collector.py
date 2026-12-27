@@ -12,6 +12,8 @@ from arb_scanner.core.config import Config
 from arb_scanner.core.errors import RateLimitedError, SourceError
 from arb_scanner.core.market import HOUR_MS, FundingPoint, Venue
 from arb_scanner.core.runner import Cycle, Job, Now
+from arb_scanner.paper import engine
+from arb_scanner.paper import signals as paper_signals
 
 log = logging.getLogger(__name__)
 
@@ -244,10 +246,23 @@ def build_jobs(
             unblocked_coins=config.funding.unblocked_coins,
         )
 
+    async def paper(cycle: Cycle) -> int:
+        """Сигналы и виртуальные сделки, когда снимки и стаканы всех бирж уже записаны."""
+        for name in names:
+            await cycle.wait(f"snapshot:{name}", config.collection.job_timeout_s)
+        now_ms = to_ms(now())
+        found = paper_signals.build(connection, config, now_ms=now_ms)
+        paper_signals.save(connection, now_ms, found)
+        changes = engine.step(
+            connection, config, slot_ms=cycle.slot_ms, now_ms=now_ms, signals=found
+        )
+        return len(found) + changes
+
     async def retention(cycle: Cycle) -> int:
         cutoff = cycle.slot_ms - config.collection.raw_retention_days * DAY_MS
         return store.compact(connection, cutoff)
 
     jobs.append(Job("matching", matching))
+    jobs.append(Job("paper", paper, timeout_s=config.collection.history_timeout_s))
     jobs.append(Job("retention", retention))
     return jobs

@@ -11,7 +11,7 @@
 import json
 import sqlite3
 from collections import Counter
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import cached_property
@@ -93,6 +93,33 @@ class Rules:
     min_liq_distance: Decimal
     max_slippage: Decimal = ONE  # рынок с проскальзыванием больше не берётся
     switch_min_gain_apr: Decimal | None = None  # None: между парами не переходить
+
+
+def instant_strategy(config: Config) -> Strategy:
+    limits = config.funding
+    return Strategy("мгновенный", 1, limits.hot_net_apr, limits.exit_net_apr)
+
+
+def stable_strategy(config: Config) -> Strategy:
+    limits = config.funding
+    return Strategy(
+        "устойчивый",
+        limits.stable_window_h,
+        limits.stable_net_apr_7d,
+        limits.exit_net_apr_stable,
+        limits.stable_min_hold_share,
+    )
+
+
+def config_rules(config: Config) -> Rules:
+    limits = config.funding
+    return Rules(
+        horizon_h=Decimal(limits.horizon_h),
+        leverage=limits.max_leverage,
+        min_liq_distance=limits.min_liq_distance,
+        max_slippage=limits.max_slippage_per_fill,
+        switch_min_gain_apr=limits.switch_min_gain_apr,
+    )
 
 
 @dataclass(frozen=True)
@@ -210,15 +237,21 @@ def has_room(short: Market, long: Market, rules: Rules) -> bool:
     )
 
 
-def try_enter(
-    pairs: Sequence[Pair],
-    index: int,
-    strategy: Strategy,
-    scenario: Scenario,
-    rules: Rules,
-) -> Position | None:
-    """Лучшая пара монеты, прошедшая порог входа. Без цены вход не открывается."""
-    best: tuple[Decimal, Pair, int, Decimal] | None = None
+@dataclass(frozen=True)
+class Choice:
+    """Пара и сторона, прошедшие порог входа."""
+
+    pair: Pair
+    direction: int
+    cost: Decimal
+    apr: Decimal
+
+
+def best_entry(
+    pairs: Sequence[Pair], index: int, strategy: Strategy, maker: bool, rules: Rules
+) -> Choice | None:
+    """Лучшая пара монеты по порогу входа. Правило общее для бэктеста и виртуальных сделок."""
+    best: Choice | None = None
     for pair in pairs:
         mean = pair.mean(index, strategy.window_h)
         if mean is None or mean == 0 or pair.worst_slip > rules.max_slippage:
@@ -227,7 +260,7 @@ def try_enter(
         legs = (pair.a, pair.b) if direction == 1 else (pair.b, pair.a)
         if not has_room(*legs, rules):
             continue
-        cost = pair.cost(scenario.maker)
+        cost = pair.cost(maker)
         apr = f.net_apr(mean * direction, rules.horizon_h, cost)
         if apr < strategy.entry_net_apr:
             continue
@@ -236,17 +269,48 @@ def try_enter(
             held = pair.held(index, strategy.window_h, threshold, direction)
             if held < strategy.min_hold_share * strategy.window_h:
                 continue
-        if best is None or apr > best[0]:
-            best = (apr, pair, direction, cost)
-    if best is None:
+        if best is None or apr > best.apr:
+            best = Choice(pair, direction, cost, apr)
+    return best
+
+
+def exit_reason(spread: Decimal, cost: Decimal, strategy: Strategy, rules: Rules) -> str:
+    """Выход по ставкам. spread в сторону позиции, cost оценён на входе. Пусто: держать."""
+    if spread < 0:
+        return "разворот знака"
+    if f.net_apr(spread, rules.horizon_h, cost) < strategy.exit_net_apr:
+        return "спред ниже порога"
+    return ""
+
+
+def worth_switching(current: Decimal, found: Decimal, cost: Decimal, rules: Rules) -> bool:
+    """Окупает ли переход новый круг издержек. Спреды в сторону каждой из позиций.
+
+    Выход из старой пары платится в любом случае, поэтому лишний только новый круг.
+    """
+    if rules.switch_min_gain_apr is None:
+        return False
+    return f.net_apr(found - current, rules.horizon_h, cost) >= rules.switch_min_gain_apr
+
+
+def try_enter(
+    pairs: Sequence[Pair],
+    index: int,
+    strategy: Strategy,
+    scenario: Scenario,
+    rules: Rules,
+) -> Position | None:
+    """Вход в лучшую пару по ценам из свечей. Без цены вход не открывается."""
+    choice = best_entry(pairs, index, strategy, scenario.maker, rules)
+    if choice is None:
         return None
-    _, pair, direction, cost = best
+    pair, direction = choice.pair, choice.direction
     hour = pair.hours[index]
     at = hour + price_offset(scenario.delay_min)
     short, long = (pair.a, pair.b) if direction == 1 else (pair.b, pair.a)
     if at not in short.prices or at not in long.prices:
         return None
-    return Position(pair, direction, hour, short.prices[at].open, long.prices[at].open, cost)
+    return Position(pair, direction, hour, short.prices[at].open, long.prices[at].open, choice.cost)
 
 
 def liquidation_state(
@@ -297,11 +361,10 @@ def better_position(
         return None
     mean = found.pair.mean(index, strategy.window_h)
     assert mean is not None
-    # Выход из старой пары платится в любом случае, поэтому лишний только новый круг.
-    gain = f.net_apr(
-        mean * found.direction - current * position.direction, rules.horizon_h, found.cost
+    better = worth_switching(
+        current * position.direction, mean * found.direction, found.cost, rules
     )
-    return found if gain >= rules.switch_min_gain_apr else None
+    return found if better else None
 
 
 def close(
@@ -367,11 +430,7 @@ def simulate(
         if state is not None:
             reason, penalty = state
         elif (mean := position.pair.mean(index, exit_window)) is not None:
-            spread = mean * position.direction
-            if spread < 0:
-                reason = "разворот знака"
-            elif f.net_apr(spread, rules.horizon_h, position.cost) < strategy.exit_net_apr:
-                reason = "спред ниже порога"
+            reason = exit_reason(mean * position.direction, position.cost, strategy, rules)
         if not reason and index < last:
             switch_to = better_position(pairs, position, index, strategy, scenario, rules)
             if switch_to is not None:
@@ -493,17 +552,13 @@ def load_rates(connection: sqlite3.Connection) -> dict[tuple[str, str], dict[int
     return rates
 
 
-def median_slippage(
-    connection: sqlite3.Connection, venue: str, symbol: str, size: str
-) -> tuple[Decimal, Decimal] | None:
-    """Медиана (покупка, продажа). None: стакан чаще не вмещает заявку, чем вмещает."""
+def typical_slippage(tables: Iterable[str], size: str) -> tuple[Decimal, Decimal] | None:
+    """Медиана (покупка, продажа) по стаканам. None: заявка чаще не помещается, чем помещается."""
     buys: list[Decimal] = []
     sells: list[Decimal] = []
     total = 0
-    for row in connection.execute(
-        "SELECT slippage FROM book_snapshots WHERE venue = ? AND symbol = ?", (venue, symbol)
-    ):
-        sides = json.loads(row[0]).get(size)
+    for table in tables:
+        sides = json.loads(table).get(size)
         if sides is None:
             continue
         total += 1
@@ -513,6 +568,15 @@ def median_slippage(
     if not buys or len(buys) * 2 < total:
         return None
     return Decimal(median(buys)), Decimal(median(sells))
+
+
+def median_slippage(
+    connection: sqlite3.Connection, venue: str, symbol: str, size: str
+) -> tuple[Decimal, Decimal] | None:
+    rows = connection.execute(
+        "SELECT slippage FROM book_snapshots WHERE venue = ? AND symbol = ?", (venue, symbol)
+    )
+    return typical_slippage((row[0] for row in rows), size)
 
 
 def load_prices(connection: sqlite3.Connection, venue: str, symbol: str) -> Candles:

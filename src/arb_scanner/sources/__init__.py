@@ -23,7 +23,7 @@ PERP_VENUES: dict[str, Callable[[SourceClient], Venue]] = {
 def job_names() -> list[str]:
     """Имена задач в порядке вывода команды health."""
     perps = [name for venue in PERP_VENUES for name in (venue, f"{venue}_history")]
-    return [*perps, "matching", "retention"]
+    return [*perps, "matching", "paper", "retention"]
 
 
 @asynccontextmanager

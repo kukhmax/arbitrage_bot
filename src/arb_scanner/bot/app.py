@@ -15,14 +15,18 @@ from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import BotCommand, Message
 from aiogram.utils.token import TokenValidationError
 
-from arb_scanner.bot import messages, watch
+from arb_scanner.bot import cards, messages, watch
 from arb_scanner.core.clock import format_warsaw, to_ms, utc_now
 from arb_scanner.core.config import Config
 from arb_scanner.core.runner import Now
+from arb_scanner.paper import report
 
 log = logging.getLogger(__name__)
 
 COMMANDS = {
+    "top": "лучшие пары по спреду",
+    "funding": "сигналы сейчас или по монете: /funding BTC",
+    "paper": "виртуальный счёт; разбор сделки: /paper 1",
     "health": "свежесть сбора по задачам",
     "report": "сводка за сутки",
     "mute": "молчать N часов: /mute 8",
@@ -31,9 +35,6 @@ COMMANDS = {
 }
 # Команды из постановки, для которых ещё нет расчёта.
 NOT_READY = {
-    "top": "Появится после этапа 3: нужен расчёт доходности с комиссиями.",
-    "funding": "Появится после этапа 3: нужен расчёт доходности с комиссиями.",
-    "paper": "Появится на этапе 4: виртуальные сделки.",
     "pt": "Модуль PT против займа ещё не готов (этап 6).",
     "lst": "Модуль дисконтов LST ещё не готов (этап 7).",
 }
@@ -70,6 +71,25 @@ def build_dispatcher(
         @owner.message(Command("help"))
         async def show_help(message: Message) -> None:
             await message.answer(help_text())
+
+        @owner.message(Command("top"))
+        async def show_top(message: Message) -> None:
+            await message.answer(cards.top_text(connection, config, now()))
+
+        @owner.message(Command("funding"))
+        async def show_funding(message: Message, command: CommandObject) -> None:
+            coin = (command.args or "").strip() or None
+            await message.answer(cards.funding_text(connection, config, now(), coin))
+
+        @owner.message(Command("paper"))
+        async def show_paper(message: Message, command: CommandObject) -> None:
+            text = (command.args or "").strip().removeprefix("#")
+            if not text:
+                await message.answer(report.account_text(connection, config, now()))
+            elif text.isascii() and text.isdigit() and len(text) < 10:
+                await message.answer(report.trade_text(connection, config, int(text)))
+            else:
+                await message.answer("Нужен номер сделки: /paper 1. Весь счёт: /paper")
 
         @owner.message(Command("health"))
         async def show_health(message: Message) -> None:

@@ -1,4 +1,4 @@
-"""Команды: check-config, migrate, run, health, report, bot, candles, backtest."""
+"""Команды: check-config, migrate, run, health, report, bot, candles, backtest, paper."""
 
 import argparse
 import asyncio
@@ -18,6 +18,7 @@ from arb_scanner.core.config import Config, load_config, secret_values
 from arb_scanner.core.log import setup_logging
 from arb_scanner.core.models import DataStatus
 from arb_scanner.core.runner import run_cycle, run_forever
+from arb_scanner.paper import report as paper_report
 from arb_scanner.sources import job_names, open_jobs, open_venues
 
 log = logging.getLogger("arb_scanner")
@@ -44,6 +45,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     commands.add_parser("candles", help="загрузить свечи за 90 дней для бэктеста")
     backtest = commands.add_parser("backtest", help="расчёт и бэктест фандинга (этап 3)")
     backtest.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
+    paper = commands.add_parser("paper", help="виртуальный счёт (этап 4)")
+    paper.add_argument("--trade", type=int, help="разбор одной сделки: все строки и проверка")
     return parser.parse_args(argv)
 
 
@@ -124,6 +127,11 @@ def main(argv: list[str] | None = None) -> int:
                 args.out.write_text(text, encoding="utf-8")
             else:
                 print(text)
+        elif args.command == "paper":
+            if args.trade is None:
+                print(paper_report.account_text(connection, config, utc_now()))
+            else:
+                print(paper_report.trade_text(connection, config, args.trade, full=True))
         elif args.command == "candles":
             return asyncio.run(load_candles(config, connection))
         elif args.command == "bot":

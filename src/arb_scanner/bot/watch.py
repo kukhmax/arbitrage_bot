@@ -8,11 +8,17 @@ import sqlite3
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from decimal import Decimal
 
-from arb_scanner.bot import messages
+from arb_scanner.bot import cards, messages
 from arb_scanner.core.clock import WARSAW, from_ms, to_ms
 from arb_scanner.core.config import Config
+from arb_scanner.paper import report
+from arb_scanner.paper.signals import Signal, best_by_coin, load, net_apr
 from arb_scanner.sources import job_names
+
+MESSAGE_CHARS = 4000  # предел Telegram 4096
+CLOSE_WAIT_MS = 6 * 3_600_000  # столько ждать ставки перед сообщением о закрытии
 
 
 @dataclass(frozen=True)
@@ -138,6 +144,105 @@ def summary_notices(connection: sqlite3.Connection, config: Config, now: datetim
     return [Notice(text, remember={"summary_date": today})]
 
 
+def is_due(state: str | None, value: Decimal, now_ms: int, config: Config) -> bool:
+    """state это «когда послано:доходность:держался ли с тех пор».
+
+    Повтор по монете не раньше cooldown_hours и только если сигнал пропадал или доходность
+    изменилась на resend_if_change и больше.
+    """
+    if state is None:
+        return True
+    sent_ms, sent_value, active = state.split(":")
+    if now_ms - int(sent_ms) < config.alerts.cooldown_hours * 3_600_000:
+        return False
+    before = Decimal(sent_value)
+    return active == "0" or abs(value / before - 1) >= config.alerts.resend_if_change
+
+
+def due_signals(
+    connection: sqlite3.Connection,
+    config: Config,
+    level: str,
+    active: Mapping[str, Signal],
+    now_ms: int,
+) -> list[Signal]:
+    """Какие сигналы пора отправить. Заодно отмечает, какие пропали и какие вернулись."""
+    prefix = f"sig:{level}:"
+    states = dict(
+        connection.execute(
+            "SELECT key, value FROM bot_state WHERE substr(key, 1, ?) = ?", (len(prefix), prefix)
+        ).fetchall()
+    )
+    due = []
+    for coin, signal in sorted(active.items()):
+        if is_due(states.get(prefix + coin), net_apr(signal, config), now_ms, config):
+            due.append(signal)
+    sending = {prefix + signal.coin for signal in due}
+    for key, value in states.items():
+        flag = "1" if key.removeprefix(prefix) in active else "0"
+        if key not in sending and not value.endswith(flag):
+            set_state(connection, key, f"{value[:-1]}{flag}")
+    return due
+
+
+def sent_mark(signal: Signal, config: Config, now_ms: int) -> str:
+    return f"{now_ms}:{net_apr(signal, config):f}:1"
+
+
+def signal_notices(connection: sqlite3.Connection, config: Config, now: datetime) -> list[Notice]:
+    now_ms = to_ms(now)
+    computed, signals = load(connection)
+    if computed is None or now_ms - computed > 2 * config.collection.interval_s * 1000:
+        return []  # расчёт старый: сбор стоит, об этом сообщит source_notices
+
+    notices = []
+    stable = best_by_coin(signals, "stable", config)
+    text = ""
+    remember: dict[str, str] = {}
+    for signal in due_signals(connection, config, "stable", stable, now_ms):
+        card = cards.card(signal, config, now_ms)
+        if text and len(text) + len(card) + 2 > MESSAGE_CHARS:
+            notices.append(Notice(text, remember=remember))
+            text, remember = "", {}
+        text = f"{text}\n\n{card}" if text else card
+        remember[f"sig:stable:{signal.coin}"] = sent_mark(signal, config, now_ms)
+    if text:
+        notices.append(Notice(text, remember=remember))
+
+    if not config.alerts.hot_digest_min:
+        return notices
+    hot = due_signals(connection, config, "now", best_by_coin(signals, "now", config), now_ms)
+    last = get_state(connection, "hot_digest_ms")
+    if hot and (last is None or now_ms - int(last) >= config.alerts.hot_digest_min * 60_000):
+        marks = {f"sig:now:{s.coin}": sent_mark(s, config, now_ms) for s in hot}
+        notices.append(
+            Notice(cards.hot_text(hot, config), remember={**marks, "hot_digest_ms": str(now_ms)})
+        )
+    return notices
+
+
+def paper_notices(connection: sqlite3.Connection, now: datetime) -> list[Notice]:
+    """Открытие и закрытие каждой виртуальной сделки, по одному разу."""
+    notices = []
+    for trade in connection.execute(
+        "SELECT * FROM paper_trades WHERE entry_ms IS NOT NULL ORDER BY id"
+    ).fetchall():
+        key = f"paper:{trade['id']}"
+        if get_state(connection, f"{key}:open") is None:
+            text = report.opened_text(connection, trade)
+            notices.append(Notice(text, remember={f"{key}:open": "1"}))
+        if (
+            trade["state"] == "closed"
+            and get_state(connection, f"{key}:close") is None
+            and (trade["funding_complete"] or to_ms(now) - trade["exit_ms"] > CLOSE_WAIT_MS)
+        ):
+            text = report.closed_text(connection, trade)
+            if not trade["funding_complete"]:
+                text += "\nНе все ставки за эти часы получены: в итоги счёта сделка не входит."
+            notices.append(Notice(text, remember={f"{key}:close": "1"}))
+    return notices
+
+
 def pending(
     connection: sqlite3.Connection, config: Config, now: datetime, started_at: datetime
 ) -> list[Notice]:
@@ -147,5 +252,7 @@ def pending(
     return [
         *source_notices(connection, config, now, started_at),
         *pair_notices(connection, config),
+        *paper_notices(connection, now),
+        *signal_notices(connection, config, now),
         *summary_notices(connection, config, now),
     ]

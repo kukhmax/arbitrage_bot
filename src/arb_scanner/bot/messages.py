@@ -119,7 +119,13 @@ def summary_text(connection: sqlite3.Connection, config: Config, now: datetime) 
     path = config.database_path
     free = shutil.disk_usage(path.parent).free
     lines.append(f"База: {size(database_bytes(path))}, свободно на диске: {size(free)}")
-    lines.append("Спреды и доходность появятся после этапа 3.")
+    states = dict(
+        connection.execute("SELECT state, count(*) FROM paper_trades GROUP BY state").fetchall()
+    )
+    held = states.get("open", 0) + states.get("closing", 0)
+    lines.append(
+        f"Виртуально: открыто {held}, закрыто {states.get('closed', 0)}. Подробнее: /paper"
+    )
     return "\n".join(lines)
 
 

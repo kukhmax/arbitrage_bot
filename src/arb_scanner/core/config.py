@@ -99,6 +99,8 @@ class LstThresholds(Section):
 class AlertSettings(Section):
     cooldown_hours: Positive
     resend_if_change: Share
+    hot_digest_min: Annotated[int, Field(ge=0)]  # 0: быстрые сигналы не присылать
+    low_volume_usd: Positive  # суточный объём меньше: пометка в рисках
     stale_after_min: PositiveInt
     check_every_s: PositiveInt
     # Строкой, а не временем: YAML без кавычек превращает 10:00 в число 600.

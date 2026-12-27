@@ -226,13 +226,17 @@ def test_texts_are_built_from_collected_data(
 
 
 def answers(
-    config: Config, connection: sqlite3.Connection, *updates: Update, chat_id: int | None = OWNER
+    config: Config,
+    connection: sqlite3.Connection,
+    *updates: Update,
+    chat_id: int | None = OWNER,
+    at: datetime = BASE,
 ) -> list[tuple[int, str]]:
     telegram = FakeTelegram()
 
     async def scenario() -> None:
         bot = Bot(TOKEN, session=telegram)
-        dispatcher = app.build_dispatcher(config, connection, chat_id, now=lambda: BASE)
+        dispatcher = app.build_dispatcher(config, connection, chat_id, now=lambda: at)
         for update in updates:
             await dispatcher.feed_update(bot, update)
 
@@ -269,7 +273,7 @@ def test_owner_commands(connection: sqlite3.Connection, config: Config) -> None:
     assert "/health" in texts[0]
     assert texts[1].startswith("Состояние сбора")
     assert texts[2].startswith("📊 Сводка")
-    assert "этап 6" in texts[3] and "этапа 3" in texts[4] and "/help" in texts[5]
+    assert "этап 6" in texts[3] and "ещё не посчитаны" in texts[4] and "/help" in texts[5]
 
 
 def test_mute_and_unmute_commands(connection: sqlite3.Connection, config: Config) -> None:

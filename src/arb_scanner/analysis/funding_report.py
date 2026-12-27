@@ -141,17 +141,7 @@ def basis_noise(connection: sqlite3.Connection, pairs: Sequence[bt.Pair]) -> lis
 
 def specified(config: Config) -> list[bt.Strategy]:
     """Две стратегии с порогами из постановки."""
-    limits = config.funding
-    return [
-        bt.Strategy("мгновенный", 1, limits.hot_net_apr, limits.exit_net_apr),
-        bt.Strategy(
-            "устойчивый",
-            limits.stable_window_h,
-            limits.stable_net_apr_7d,
-            limits.exit_net_apr_stable,
-            limits.stable_min_hold_share,
-        ),
-    ]
+    return [bt.instant_strategy(config), bt.stable_strategy(config)]
 
 
 def grid(config: Config) -> list[bt.Strategy]:
@@ -365,13 +355,7 @@ def thresholds(
 def build(connection: sqlite3.Connection, config: Config, *, now: datetime) -> str:
     data = bt.load(connection, config)
     settings = config.backtest
-    rules = bt.Rules(
-        horizon_h=Decimal(config.funding.horizon_h),
-        leverage=config.funding.max_leverage,
-        min_liq_distance=config.funding.min_liq_distance,
-        max_slippage=config.funding.max_slippage_per_fill,
-        switch_min_gain_apr=config.funding.switch_min_gain_apr,
-    )
+    rules = bt.config_rules(config)
     hours = data.hours
     split = len(hours) - settings.validation_days * 24
     if split <= WARMUP_H:
