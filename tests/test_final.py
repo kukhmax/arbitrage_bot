@@ -179,6 +179,18 @@ def test_empty_report_is_marked_preliminary(config: Config, connection: sqlite3.
     assert "Предварительный" not in later and "закрыто 0 из 30 сделок" in later
 
 
+def test_yearly_return_waits_for_the_full_period() -> None:
+    module = final.Module("funding", "A", [trade(1, "A", 1, None, None, curve=curve((1, "-9")))], 0)
+
+    def row(days: int) -> str:
+        stats = final.statistics(module, 0, days * DAY_MS, None)
+        lines = final.results_section([(module, stats)], D(days), 30)
+        return next(line for line in lines if line.startswith("| Годовых"))
+
+    assert row(1) == "| Годовых на весь капитал | — |"  # иначе издержки входа дали бы около −330%
+    assert row(30) == "| Годовых на весь капитал | -11,0% |"
+
+
 def test_daily_summary_counts_the_days(config: Config) -> None:
     early = messages.measurement_line(config, datetime(2027, 1, 1, 9, tzinfo=UTC))
     assert early == "Замер для итогового решения: день 5 из 30"

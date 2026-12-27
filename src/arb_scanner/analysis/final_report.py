@@ -511,7 +511,11 @@ def usd(value: Decimal | None) -> str:
     return "—" if value is None else money(value)
 
 
-def results_section(modules: Sequence[tuple[Module, Stats]]) -> list[str]:
+def results_section(
+    modules: Sequence[tuple[Module, Stats]], days: Decimal, min_days: int
+) -> list[str]:
+    # За часы и дни годовые показывают только издержки входа, умноженные на сотни.
+    yearly = days >= min_days
     rows: list[tuple[str, list[str]]] = [
         ("Закрытых сделок", [str(s.closed) for _, s in modules]),
         ("из них в плюс", [str(s.wins) for _, s in modules]),
@@ -525,7 +529,7 @@ def results_section(modules: Sequence[tuple[Module, Stats]]) -> list[str]:
         ("Доля времени в рынке", [percent(s.market_share) for _, s in modules]),
         (
             "Годовых на весь капитал",
-            ["—" if s.annual is None else percent(s.annual) for _, s in modules],
+            [percent(s.annual) if yearly and s.annual is not None else "—" for _, s in modules],
         ),
         ("USDC в Aave на тот же капитал, USD", [usd(s.aave) for _, s in modules]),
         ("Без лучшей сделки, USD", [usd(s.without_best_trade) for _, s in modules]),
@@ -541,7 +545,8 @@ def results_section(modules: Sequence[tuple[Module, Stats]]) -> list[str]:
         "Итог для решения это закрытые сделки плюс переоценка открытых, если она в минусе: "
         "открытая прибыль не засчитывается, открытый убыток засчитывается. Весь капитал это "
         "наибольшая сумма, занятая одновременно; с ней же сравнивается Aave. Просадка считается "
-        "по переоценке открытых позиций без издержек выхода.",
+        "по переоценке открытых позиций без издержек выхода. Годовые считаются с "
+        f"{min_days}-го дня замера.",
     ]
     for module, _ in modules:
         if module.skipped:
@@ -697,7 +702,7 @@ def build(connection: sqlite3.Connection, config: Config, *, now: datetime) -> s
         f"- Размер виртуальной позиции: {number(config.paper_size_usd, 0)} USD",
         "",
     ]
-    lines += results_section(modules)
+    lines += results_section(modules, days, config.final.min_days)
     lines += [""]
     lines += forecast_section(modules)
     lines += costs_section(modules, days, config)
