@@ -12,6 +12,7 @@ from arb_scanner.core.clock import format_warsaw, from_ms
 from arb_scanner.core.config import Config
 from arb_scanner.core.market import HOUR_MS
 from arb_scanner.core.models import DataStatus
+from arb_scanner.pt import signals as pt_signals
 from arb_scanner.sources import job_names
 
 MAX_LISTED = 10  # длинный список обрезается, чтобы сообщение влезло в лимит Telegram
@@ -152,6 +153,15 @@ def summary_text(connection: sqlite3.Connection, config: Config, now: datetime) 
     held = states.get("open", 0) + states.get("closing", 0)
     lines.append(
         f"Виртуально: открыто {held}, закрыто {states.get('closed', 0)}. Подробнее: /paper"
+    )
+    _, pairs = pt_signals.load(connection)
+    pt_states = dict(
+        connection.execute("SELECT state, count(*) FROM pt_trades GROUP BY state").fetchall()
+    )
+    lines.append(
+        f"PT против займа: пар {len(pairs)}, прошли пороги {sum(x.passes for x in pairs)}; "
+        f"сделок открыто {pt_states.get('open', 0)}, закрыто {pt_states.get('closed', 0)}. "
+        "Подробнее: /pt"
     )
     return "\n".join(lines)
 

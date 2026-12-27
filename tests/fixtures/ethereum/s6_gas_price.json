@@ -1,0 +1,21 @@
+{
+ "request": {
+  "url": "https://ethereum-rpc.publicnode.com",
+  "body": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "eth_gasPrice",
+   "params": []
+  }
+ },
+ "fetched_at": "2026-12-27T12:25:58+00:00",
+ "status": 200,
+ "elapsed_ms": 94,
+ "bytes": 46,
+ "rate_limit_headers": {},
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x2b346c9"
+ }
+}

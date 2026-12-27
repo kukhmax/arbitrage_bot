@@ -88,6 +88,16 @@ class PtCarryThresholds(Section):
     min_net_edge_over_unlevered: Share
     min_pool_liquidity_usd: Positive
     days_to_expiry: tuple[PositiveInt, PositiveInt]
+    interval_min: PositiveInt
+    max_age_min: PositiveInt
+    watch_liquidity_usd: Positive
+    free_borrow_multiple: Positive
+    gas_units_per_side: PositiveInt
+    gas_usd_other_chains: Positive
+    yield_shocks: tuple[Share, ...]
+    borrow_multiplier: Positive
+    depegs: tuple[Share, ...]
+    reentry_h: PositiveInt
 
 
 class LstThresholds(Section):

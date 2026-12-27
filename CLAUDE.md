@@ -74,6 +74,9 @@ docker compose exec scanner python -m arb_scanner report --hours 24
 docker compose exec scanner python -m arb_scanner paper --trade 1   # разбор виртуальной сделки
 docker compose run --rm tools candles   # свечи для бэктеста, ~80 мин; сборщик остановить
 docker compose run --rm tools backtest  # отчёт этапа 3
+docker compose exec scanner python -m arb_scanner pt            # пары PT и заём
+docker compose exec scanner python -m arb_scanner pt --trade 1  # разбор PT-сделки
+docker compose run --rm tools pt --analysis                     # таблицы этапа 6
 docker compose up -d --build            # запуск сборщика, бота и копий
 docker compose exec backup python -m arb_scanner backup   # копия базы сейчас
 docker compose run --rm tools restore backups/ФАЙЛ        # после stop scanner bot backup
@@ -123,6 +126,26 @@ python3.15 scripts/analyze_probe.py
   в репозитории остаётся 65%.
 - Порогов этапа 4 задним числом не менять: этап 8 сравнивает прогноз `forecast_net_apr` с фактом.
 
+## Модуль B: PT против займа (этап 6)
+
+- `sources/{pendle,morpho,aave,ethereum}.py` разбор ответов; `strategies/pt_carry.py` формулы 5.2
+  и пороги; `pt/collect.py` задачи `pendle`, `morpho`, `aave`, `ethereum_rpc` (раз в час) и `pt`
+  (каждый цикл); `pt/signals.py` расчёт по базе на момент `now`; `pt/paper.py` сделки;
+  `pt/report.py` тексты счёта; `bot/pt_cards.py` `/pt` и карточки; `analysis/pt_analysis.py`
+  отчёт. Таблицы `pt_*` в миграции 0006.
+- `docs/ANALYSIS_PT.md` это вывод `pt --analysis` плюс раздел «Комментарий», написанный вручную.
+- Мой выбор, не из постановки: обзор по пулам от 1 млн USD (сигнал от 5 млн); свободно для
+  займа не меньше 10 долгов; расчётная ставка это средняя за 7 дней, стресс на наибольшем из
+  суточных точек за 30 дней, средней за 7 дней и текущей; издержки это половина разницы
+  котировок покупки и продажи плюс сдвиг по стакану плюс газ; досрочный выход виртуальной сделки
+  по ставке займа или HF < 1,3, HF считается по рыночной цене PT (настоящий линейный оракул
+  строже к ставке и мягче к цене); повторный вход в рынок не раньше суток; газ 1,5 млн на
+  транзакцию в Ethereum и 0,5 USD в других сетях (не измерено).
+- Расчётный актив и долг переоцениваются по цене Pendle в USD: отвязка входит в результат.
+- Прогон из облака 27.12.2026: 84 рынка, 21 пара «PT и заём», порог проходит одна (PT-reUSD,
+  долг USDT, Morpho: 11,5% против 7,9% без плеча). Порогов задним числом не менять.
+- Ещё не проверено на сервере; Morpho из облака дважды отказывал по общему лимиту IP.
+
 ## Запуск и копии (этап 5)
 
 - Инструкция для владельца: `docs/DEPLOY.md`. Служба `backup` (`backup.py`): `VACUUM INTO`,
@@ -170,7 +193,8 @@ python3.15 scripts/analyze_probe.py
 | 3. Расчёт и бэктест | принят 27.12.2026, ответ «данных мало» |
 | 4. Виртуальные сделки и Telegram | принят 27.12.2026 |
 | 5. Запуск на сервере | принят 27.12.2026 |
-| 6–8 | не начаты |
+| 6. PT против займа | сделан 27.12.2026, ждёт приёмки |
+| 7–8 | не начаты |
 
 Статус дублируется в `README.md` (раздел 6): менять в обоих местах.
 

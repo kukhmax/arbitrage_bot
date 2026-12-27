@@ -1,0 +1,35 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v1/assets/all?ids=1-0x5fa2b8e778eefc416811cd13322fac6eb36f29e0",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T12:25:54+00:00",
+ "status": 200,
+ "elapsed_ms": 734,
+ "bytes": 320,
+ "rate_limit_headers": {
+  "x-computing-unit": "1",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "67",
+  "x-ratelimit-reset": "1798367640",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "151584",
+  "x-ratelimit-weekly-reset": "1798675200"
+ },
+ "response": {
+  "assets": [
+   {
+    "name": "PT reUSD (USDC)",
+    "decimals": 18,
+    "address": "0x5fa2b8e778eefc416811cd13322fac6eb36f29e0",
+    "symbol": "PT-reUSD-20MAY2027",
+    "tags": [
+     "PT"
+    ],
+    "expiry": "2027-05-20T00:00:00.000Z",
+    "proIcon": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/359682d7-49a8-43d0-8799-1be18bea116a.svg",
+    "chainId": 1
+   }
+  ]
+ }
+}

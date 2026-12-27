@@ -1,0 +1,29 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v1/prices/assets?ids=1-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48,1-0xdac17f958d2ee523a2206206994597c13d831ec7,1-0x5fa2b8e778eefc416811cd13322fac6eb36f29e0,1-0xae8fc9288685516d2eca717056ca69303b348752",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T12:25:53+00:00",
+ "status": 200,
+ "elapsed_ms": 363,
+ "bytes": 265,
+ "rate_limit_headers": {
+  "x-computing-unit": "1",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "198",
+  "x-ratelimit-reset": "1798374360",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "195157",
+  "x-ratelimit-weekly-reset": "1798675200"
+ },
+ "response": {
+  "prices": {
+   "1-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "0.999765",
+   "1-0xdac17f958d2ee523a2206206994597c13d831ec7": "0.999225",
+   "1-0xae8fc9288685516d2eca717056ca69303b348752": "0.999765",
+   "1-0x5fa2b8e778eefc416811cd13322fac6eb36f29e0": "0.9670937515835316"
+  },
+  "total": 4,
+  "skip": 0
+ }
+}

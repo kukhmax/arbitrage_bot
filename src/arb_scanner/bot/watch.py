@@ -10,12 +10,14 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from arb_scanner.bot import cards, messages
+from arb_scanner.bot import cards, messages, pt_cards
 from arb_scanner.core.clock import WARSAW, from_ms, to_ms
 from arb_scanner.core.config import Config
 from arb_scanner.core.models import DataStatus
 from arb_scanner.paper import report
 from arb_scanner.paper.signals import Signal, best_by_coin, load, net_apr
+from arb_scanner.pt import report as pt_report
+from arb_scanner.pt import signals as pt_signals
 from arb_scanner.sources import job_names
 
 MESSAGE_CHARS = 4000  # предел Telegram 4096
@@ -180,13 +182,13 @@ def is_due(state: str | None, value: Decimal, now_ms: int, config: Config) -> bo
     return active == "0" or abs(value / before - 1) >= config.alerts.resend_if_change
 
 
-def due_signals(
+def due_marks(
     connection: sqlite3.Connection,
     config: Config,
     level: str,
-    active: Mapping[str, Signal],
+    values: Mapping[str, Decimal],
     now_ms: int,
-) -> list[Signal]:
+) -> list[str]:
     """Какие сигналы пора отправить. Заодно отмечает, какие пропали и какие вернулись."""
     prefix = f"sig:{level}:"
     states = dict(
@@ -194,16 +196,62 @@ def due_signals(
             "SELECT key, value FROM bot_state WHERE substr(key, 1, ?) = ?", (len(prefix), prefix)
         ).fetchall()
     )
-    due = []
-    for coin, signal in sorted(active.items()):
-        if is_due(states.get(prefix + coin), net_apr(signal, config), now_ms, config):
-            due.append(signal)
-    sending = {prefix + signal.coin for signal in due}
+    due = [
+        key
+        for key, value in sorted(values.items())
+        if is_due(states.get(prefix + key), value, now_ms, config)
+    ]
+    sending = {prefix + key for key in due}
     for key, value in states.items():
-        flag = "1" if key.removeprefix(prefix) in active else "0"
+        flag = "1" if key.removeprefix(prefix) in values else "0"
         if key not in sending and not value.endswith(flag):
             set_state(connection, key, f"{value[:-1]}{flag}")
     return due
+
+
+def due_signals(
+    connection: sqlite3.Connection,
+    config: Config,
+    level: str,
+    active: Mapping[str, Signal],
+    now_ms: int,
+) -> list[Signal]:
+    values = {coin: net_apr(signal, config) for coin, signal in active.items()}
+    return [active[coin] for coin in due_marks(connection, config, level, values, now_ms)]
+
+
+def pt_notices(connection: sqlite3.Connection, config: Config, now: datetime) -> list[Notice]:
+    """Сигналы PT: по одной карточке на рынок, повтор по тем же правилам, что у фандинга."""
+    now_ms = to_ms(now)
+    computed, items = pt_signals.load(connection)
+    if computed is None or now_ms - computed > 2 * config.collection.interval_s * 1000:
+        return []
+    best = {
+        f"{chain}:{market}": item
+        for (chain, market), item in pt_signals.best_by_market(items).items()
+        if item.net_levered is not None
+    }
+    values = {key: item.net_levered for key, item in best.items() if item.net_levered is not None}
+    notices = []
+    for key in due_marks(connection, config, "pt", values, now_ms):
+        mark = f"{now_ms}:{values[key]:f}:1"
+        text = pt_cards.card(best[key], now_ms)
+        notices.append(Notice(text, remember={f"sig:pt:{key}": mark}))
+    return notices
+
+
+def pt_paper_notices(connection: sqlite3.Connection) -> list[Notice]:
+    """Открытие и закрытие каждой PT-сделки, по одному разу."""
+    notices = []
+    for trade in connection.execute(
+        "SELECT * FROM pt_trades WHERE entry_ms IS NOT NULL ORDER BY id"
+    ).fetchall():
+        key = f"pt:{trade['id']}"
+        if get_state(connection, f"{key}:open") is None:
+            notices.append(Notice(pt_report.opened_text(trade), remember={f"{key}:open": "1"}))
+        if trade["state"] == "closed" and get_state(connection, f"{key}:close") is None:
+            notices.append(Notice(pt_report.closed_text(trade), remember={f"{key}:close": "1"}))
+    return notices
 
 
 def sent_mark(signal: Signal, config: Config, now_ms: int) -> str:
@@ -275,6 +323,8 @@ def pending(
         *backup_notices(connection, config, now, started_at),
         *pair_notices(connection, config),
         *paper_notices(connection, now),
+        *pt_paper_notices(connection),
         *signal_notices(connection, config, now),
+        *pt_notices(connection, config, now),
         *summary_notices(connection, config, now),
     ]

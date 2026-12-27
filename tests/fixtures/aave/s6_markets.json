@@ -1,0 +1,330 @@
+{
+ "request": {
+  "url": "https://api.v3.aave.com/graphql",
+  "body": {
+   "query": "query($chains: [ChainId!]!) { markets(request: {chainIds: $chains}) {\n  name address chain { chainId }\n  eModeCategories { label maxLTV { value } liquidationThreshold { value }\n    reserves { underlyingToken { address symbol } canBeCollateral canBeBorrowed } }\n  reserves { underlyingToken { address symbol decimals } isFrozen isPaused usdExchangeRate\n    supplyInfo { apy { value } maxLTV { value } liquidationThreshold { value }\n      canBeCollateral supplyCapReached }\n    borrowInfo { apy { value } availableLiquidity { usd } borrowCapReached } } } }",
+   "variables": {
+    "chains": [
+     1,
+     9745
+    ]
+   }
+  }
+ },
+ "fetched_at": "2026-12-27T12:25:57+00:00",
+ "status": 200,
+ "elapsed_ms": 172,
+ "bytes": 107310,
+ "rate_limit_headers": {},
+ "response": {
+  "data": {
+   "markets": [
+    {
+     "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+     "chain": {
+      "chainId": 1
+     },
+     "name": "AaveV3Ethereum",
+     "eModeCategories": [],
+     "reserves": [
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "symbol": "USDC",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.78"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.036549044963012889656257197"
+        },
+        "supplyCapReached": false
+       },
+       "usdExchangeRate": "0.99987204",
+       "borrowInfo": {
+        "apy": {
+         "value": "0.046866275781949002548474478"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "usd": "351551769.66492614870136"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "address": "0x925a2A7214Ed92428B5b1B090F80b25700095e12",
+     "chain": {
+      "chainId": 9745
+     },
+     "name": "AaveV3Plasma",
+     "eModeCategories": [
+      {
+       "label": "sUSDe_PT_sUSDe_28JAN2027__Stablecoins",
+       "maxLTV": {
+        "value": "0.9"
+       },
+       "liquidationThreshold": {
+        "value": "0.92"
+       },
+       "reserves": [
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "address": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+          "symbol": "USDT0"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "address": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+          "symbol": "USDe"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "address": "0x211Cc4DD073734dA055fbF44a2b4667d5E5fE5d2",
+          "symbol": "sUSDe"
+         }
+        },
+        {
+         "canBeCollateral": false,
+         "canBeBorrowed": true,
+         "underlyingToken": {
+          "address": "0xb77E872A68C62CfC0dFb02C067Ecc3DA23B4bbf3",
+          "symbol": "GHO"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "address": "0xf7fB83435F455Bd970F2D9f943f4eECE1941b3e9",
+          "symbol": "PT-sUSDE-22OCT2026"
+         }
+        },
+        {
+         "canBeCollateral": true,
+         "canBeBorrowed": false,
+         "underlyingToken": {
+          "address": "0x257561233419039BeC3a28be717d14B4f490883D",
+          "symbol": "PT-sUSDE-28JAN2027"
+         }
+        }
+       ]
+      }
+     ],
+     "reserves": [
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "address": "0xb77E872A68C62CfC0dFb02C067Ecc3DA23B4bbf3",
+        "symbol": "GHO",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.034165162000259576538258932"
+        },
+        "supplyCapReached": false
+       },
+       "usdExchangeRate": "1",
+       "borrowInfo": {
+        "apy": {
+         "value": "0.045451055625660970430672937"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "usd": "1635184.557929953516472785"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "address": "0xf7fB83435F455Bd970F2D9f943f4eECE1941b3e9",
+        "symbol": "PT-sUSDE-22OCT2026",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": true
+       },
+       "usdExchangeRate": "0.99912",
+       "borrowInfo": {
+        "apy": {
+         "value": "0"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "usd": "69345.02735157422895531892776"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "address": "0x257561233419039BeC3a28be717d14B4f490883D",
+        "symbol": "PT-sUSDE-28JAN2027",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "usdExchangeRate": "0.99532911",
+       "borrowInfo": {
+        "apy": {
+         "value": "0"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "usd": "99.53291100000000000000000000"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "address": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+        "symbol": "USDT0",
+        "decimals": 6
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.78"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.040360651967603406127206253"
+        },
+        "supplyCapReached": false
+       },
+       "usdExchangeRate": "0.99912",
+       "borrowInfo": {
+        "apy": {
+         "value": "0.047333015852801996956474038"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "usd": "24770855.63798545416"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "address": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "symbol": "USDe",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.75"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0.000045612673582028052393314"
+        },
+        "supplyCapReached": false
+       },
+       "usdExchangeRate": "0.99912",
+       "borrowInfo": {
+        "apy": {
+         "value": "0.072511343217542957879468344"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "usd": "208726580.03627698368561756181"
+        }
+       }
+      },
+      {
+       "isFrozen": false,
+       "isPaused": false,
+       "underlyingToken": {
+        "address": "0x211Cc4DD073734dA055fbF44a2b4667d5E5fE5d2",
+        "symbol": "sUSDe",
+        "decimals": 18
+       },
+       "supplyInfo": {
+        "maxLTV": {
+         "value": "0"
+        },
+        "liquidationThreshold": {
+         "value": "0.001"
+        },
+        "canBeCollateral": false,
+        "apy": {
+         "value": "0"
+        },
+        "supplyCapReached": false
+       },
+       "usdExchangeRate": "1.26445459",
+       "borrowInfo": {
+        "apy": {
+         "value": "0"
+        },
+        "borrowCapReached": false,
+        "availableLiquidity": {
+         "usd": "97092999.87532143053049064653"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "filtered": true
+}

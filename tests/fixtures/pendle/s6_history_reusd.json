@@ -1,0 +1,166 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v3/1/markets/0x081e16e607d66c87066ec56aa82dc98844bcb411/historical-data?time_frame=day&fields=timestamp,impliedApy",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T12:25:56+00:00",
+ "status": 200,
+ "elapsed_ms": 1057,
+ "bytes": 2695,
+ "rate_limit_headers": {
+  "x-ratelimit-weekly-reset": "1798675200",
+  "x-computing-unit": "1",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "194",
+  "x-ratelimit-reset": "1798374360",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "196917"
+ },
+ "response": {
+  "total": 35,
+  "timestamp_start": "2026-11-23T00:00:00.000Z",
+  "timestamp_end": "2026-12-27T00:00:00.000Z",
+  "results": [
+   {
+    "timestamp": "2026-11-23T00:00:00.000Z",
+    "impliedApy": "0.11000009847023073"
+   },
+   {
+    "timestamp": "2026-11-24T00:00:00.000Z",
+    "impliedApy": "0.11000009902970986"
+   },
+   {
+    "timestamp": "2026-11-25T00:00:00.000Z",
+    "impliedApy": "0.08405801036954497"
+   },
+   {
+    "timestamp": "2026-11-26T00:00:00.000Z",
+    "impliedApy": "0.0898308934582579"
+   },
+   {
+    "timestamp": "2026-11-27T00:00:00.000Z",
+    "impliedApy": "0.09032903830176453"
+   },
+   {
+    "timestamp": "2026-11-28T00:00:00.000Z",
+    "impliedApy": "0.09032903877853338"
+   },
+   {
+    "timestamp": "2026-11-29T00:00:00.000Z",
+    "impliedApy": "0.08441218200461842"
+   },
+   {
+    "timestamp": "2026-11-30T00:00:00.000Z",
+    "impliedApy": "0.08075641710677228"
+   },
+   {
+    "timestamp": "2026-12-01T00:00:00.000Z",
+    "impliedApy": "0.08777662033308364"
+   },
+   {
+    "timestamp": "2026-12-02T00:00:00.000Z",
+    "impliedApy": "0.08363386256931249"
+   },
+   {
+    "timestamp": "2026-12-03T00:00:00.000Z",
+    "impliedApy": "0.0822553296752373"
+   },
+   {
+    "timestamp": "2026-12-04T00:00:00.000Z",
+    "impliedApy": "0.08095571582162742"
+   },
+   {
+    "timestamp": "2026-12-05T00:00:00.000Z",
+    "impliedApy": "0.0807224031800371"
+   },
+   {
+    "timestamp": "2026-12-06T00:00:00.000Z",
+    "impliedApy": "0.08070338589578974"
+   },
+   {
+    "timestamp": "2026-12-07T00:00:00.000Z",
+    "impliedApy": "0.08070319595190778"
+   },
+   {
+    "timestamp": "2026-12-08T00:00:00.000Z",
+    "impliedApy": "0.08076321520291518"
+   },
+   {
+    "timestamp": "2026-12-09T00:00:00.000Z",
+    "impliedApy": "0.0786843148919516"
+   },
+   {
+    "timestamp": "2026-12-10T00:00:00.000Z",
+    "impliedApy": "0.07478296990843147"
+   },
+   {
+    "timestamp": "2026-12-11T00:00:00.000Z",
+    "impliedApy": "0.07412134260017345"
+   },
+   {
+    "timestamp": "2026-12-12T00:00:00.000Z",
+    "impliedApy": "0.07846695307897833"
+   },
+   {
+    "timestamp": "2026-12-13T00:00:00.000Z",
+    "impliedApy": "0.08141003480218778"
+   },
+   {
+    "timestamp": "2026-12-14T00:00:00.000Z",
+    "impliedApy": "0.0800179377149024"
+   },
+   {
+    "timestamp": "2026-12-15T00:00:00.000Z",
+    "impliedApy": "0.09012976204547973"
+   },
+   {
+    "timestamp": "2026-12-16T00:00:00.000Z",
+    "impliedApy": "0.08992760757259766"
+   },
+   {
+    "timestamp": "2026-12-17T00:00:00.000Z",
+    "impliedApy": "0.08945636716292649"
+   },
+   {
+    "timestamp": "2026-12-18T00:00:00.000Z",
+    "impliedApy": "0.0874449542283473"
+   },
+   {
+    "timestamp": "2026-12-19T00:00:00.000Z",
+    "impliedApy": "0.08609001152356588"
+   },
+   {
+    "timestamp": "2026-12-20T00:00:00.000Z",
+    "impliedApy": "0.0854986749043729"
+   },
+   {
+    "timestamp": "2026-12-21T00:00:00.000Z",
+    "impliedApy": "0.08411353999861815"
+   },
+   {
+    "timestamp": "2026-12-22T00:00:00.000Z",
+    "impliedApy": "0.08513546431197616"
+   },
+   {
+    "timestamp": "2026-12-23T00:00:00.000Z",
+    "impliedApy": "0.08285153934338152"
+   },
+   {
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "impliedApy": "0.08174542530778894"
+   },
+   {
+    "timestamp": "2026-12-25T00:00:00.000Z",
+    "impliedApy": "0.08120398521777594"
+   },
+   {
+    "timestamp": "2026-12-26T00:00:00.000Z",
+    "impliedApy": "0.08198856926958764"
+   },
+   {
+    "timestamp": "2026-12-27T00:00:00.000Z",
+    "impliedApy": "0.08198832297662362"
+   }
+  ]
+ }
+}

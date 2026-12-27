@@ -1,0 +1,258 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v2/markets/all?isActive=true&limit=100",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T12:25:52+00:00",
+ "status": 200,
+ "elapsed_ms": 1416,
+ "bytes": 433691,
+ "rate_limit_headers": {
+  "x-computing-unit": "2",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "199",
+  "x-ratelimit-reset": "1798374360",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "199360",
+  "x-ratelimit-weekly-reset": "1798675200"
+ },
+ "response": {
+  "total": 84,
+  "limit": 100,
+  "skip": 0,
+  "results": [
+   {
+    "name": "reUSD",
+    "protocol": "re.xyz",
+    "address": "0x081e16e607d66c87066ec56aa82dc98844bcb411",
+    "expiry": "2027-05-20T00:00:00.000Z",
+    "pt": "1-0x5fa2b8e778eefc416811cd13322fac6eb36f29e0",
+    "yt": "1-0x953ef92d2fbfdb204f3004ed6e45a7a45e63b58d",
+    "sy": "1-0xe57ba57c2392c89cbf04ea24a53308dad964ae1e",
+    "underlyingAsset": "1-0x5086bf358635b81d8c47c66d1c8b9e567db70c72",
+    "accountingAsset": "1-0xae8fc9288685516d2eca717056ca69303b348752",
+    "rewardTokens": [
+     "1-0x808507121b80c02388fad14726482e061b8da827"
+    ],
+    "inputTokens": [
+     "1-0x5086bf358635b81d8c47c66d1c8b9e567db70c72"
+    ],
+    "outputTokens": [
+     "1-0x5086bf358635b81d8c47c66d1c8b9e567db70c72"
+    ],
+    "details": {
+     "liquidity": "6138482.942761327",
+     "totalTvl": "42153515.92612076",
+     "tradingVolume": "67949.9777622491",
+     "underlyingApy": "0.08009548032739833",
+     "swapFeeApy": "0.0014790396298574038",
+     "pendleApy": "0.004767078570266601",
+     "ytFloatingApy": "-0.10391920233561003",
+     "impliedApy": "0.08198830234534982",
+     "feeRate": "0.0023907372427773854",
+     "yieldRange": {
+      "min": "0.07",
+      "max": "0.15999999999999998"
+     },
+     "aggregatedApy": "0.08664972437875956",
+     "maxBoostedApy": "0.09380034223415946",
+     "totalPt": "1033273.7586852972",
+     "totalSy": "4588471.85349857",
+     "totalSupply": "2923121.7300077085",
+     "totalActiveSupply": "2923121.7300077085",
+     "ytRoi": "-0.04221596828684704",
+     "ptRoi": "0.03146132467999729"
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2026-11-23T11:47:59.000Z",
+    "categoryIds": [
+     "stables",
+     "rwa",
+     "rexyz",
+     "pt-looping",
+     "blue-chips",
+     "_featured"
+    ],
+    "isVolatile": false,
+    "chainId": 1,
+    "limitOrderIncentive": {
+     "amountPerSec": "0.0001501099617380735",
+     "impliedApy": "0.08198830234534982",
+     "buyYtApr": "0.018419954820415353",
+     "sellPtApr": "0.0005795375081018929",
+     "sellYtApr": "0.48415865107208544",
+     "buyPtApr": "0.015235911819079963",
+     "long": {
+      "mode": "RELATIVE",
+      "amountPerSec": "0.00007662430284716864",
+      "minApy": "0.07911871176326257",
+      "maxApy": "0.08485789292743706"
+     },
+     "short": {
+      "mode": "RELATIVE",
+      "amountPerSec": "0.00007348565889090487",
+      "minApy": "0.07624912118117533",
+      "maxApy": "0.0877274835095243"
+     }
+    },
+    "pendleEmission": {
+     "totalIncentive": "667.7095817822637",
+     "tvlIncentive": "76.92307692307693",
+     "feeIncentive": 500,
+     "discretionaryIncentive": 0,
+     "cobribingIncentive": 0,
+     "limitOrderIncentive": "90.78650485918686"
+    },
+    "marketInfo": {
+     "assetDescription": "<ul><li><strong>reUSD</strong> is a dollar token that earns yield from reinsurance, the business of insuring insurance companies. Part of the money sits in sUSDe, Ethena's yield-earning dollar.</li><li>The rest is collateral for reinsurance contracts at Cover Re, a Cayman Islands reinsurer.</li><li>Re, the DeFi protocol behind reUSD, sources this capital. Re's first reinsurance treaties date from 2022.</li><li>Losses fall first on the reinsurer's own capital, then on reUSDe, Re's higher-yield token, before reUSD. reUSD loses money if those losses exceed both, or if sUSDe loses a lot of value.</li></ul>",
+     "conversionRate": {
+      "rate": "1.122825457150118",
+      "fromUnit": "reUSD",
+      "toUnit": "USDC staked in re.xyz"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "re.xyz",
+       "url": "https://re.xyz/",
+       "name": "re.xyz",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/b45cb807-c968-4430-a5f0-b87e295594da.svg"
+      },
+      {
+       "id": "ethena",
+       "url": "https://app.ethena.fi/",
+       "name": "Ethena",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/d0918b29-562c-4534-ae7c-089646d37a65.svg"
+      }
+     ],
+     "deposit": {
+      "url": "https://app.re.xyz/reusd?tab=mint",
+      "description": "Mint with Re: Minted on KYC approval · KYC only"
+     },
+     "withdrawal": {
+      "url": "https://app.re.xyz/reusd?tab=mint",
+      "description": "Redeem with Re: Instant · Caps apply · Min $0.01 · KYC only"
+     }
+    }
+   },
+   {
+    "name": "sUSDe",
+    "protocol": "Ethena",
+    "address": "0xdb96b529d19ff4a7d711e6e082172c77cfe88ed8",
+    "expiry": "2027-01-28T00:00:00.000Z",
+    "pt": "9745-0x257561233419039bec3a28be717d14b4f490883d",
+    "yt": "9745-0x40eb4a62acf1fa0676732b62c4e55548ee7b819f",
+    "sy": "9745-0x9838b0450e311962aed969ba7d0fe0bb9d8620eb",
+    "underlyingAsset": "9745-0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+    "accountingAsset": "9745-0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+    "rewardTokens": [
+     "9745-0x17bac5f906c9a0282ac06a59958d85796c831f24"
+    ],
+    "inputTokens": [
+     "9745-0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2"
+    ],
+    "outputTokens": [
+     "9745-0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2"
+    ],
+    "details": {
+     "liquidity": "1038262.9064697963",
+     "totalTvl": "1051070.630072716",
+     "tradingVolume": 0,
+     "underlyingApy": "0.04989799649873605",
+     "swapFeeApy": "0.0000023422855104371365",
+     "pendleApy": "0.0015641305517596433",
+     "ytFloatingApy": "-0.07085118639151622",
+     "impliedApy": "0.04785424548731032",
+     "feeRate": "0.0013976485436784092",
+     "yieldRange": {
+      "min": "0.019999999999999997",
+      "max": "0.07999999999999999"
+     },
+     "aggregatedApy": "0.050519809827370414",
+     "maxBoostedApy": "0.05286600565500988",
+     "totalPt": "482520.6676681367",
+     "totalSy": "441812.3835001199",
+     "totalSupply": "462612.1432722357",
+     "totalActiveSupply": "462612.1432722357",
+     "ytRoi": "-0.006318328727670797",
+     "ptRoi": "0.004039962815153064"
+    },
+    "isNew": false,
+    "isPrime": false,
+    "timestamp": "2026-10-07T10:54:20.000Z",
+    "categoryIds": [
+     "stables",
+     "ethena",
+     "points",
+     "rwa",
+     "blue-chips"
+    ],
+    "isVolatile": false,
+    "chainId": 9745,
+    "incentiveCampaigns": [
+     {
+      "campaignName": "LP_YT_INCENTIVE",
+      "assetId": "9745-0x9838b0450e311962aed969ba7d0fe0bb9d8620eb",
+      "rewardToken": "0x0000000000000000000000000000000000000000",
+      "amount": 10000,
+      "epochTimestamp": "2026-04-09T12:00:00.000Z",
+      "nextEpochTimestamp": "2026-05-07T12:00:00.000Z"
+     }
+    ],
+    "limitOrderIncentive": {
+     "amountPerSec": "0.000013227513227513228",
+     "impliedApy": "0.04785424548731032",
+     "buyYtApr": "0.5610822271916454",
+     "sellPtApr": "0.0022732831820263494",
+     "sellYtApr": "0.6712588679216104",
+     "buyPtApr": "0.002721182144132692",
+     "long": {
+      "mode": "RELATIVE",
+      "amountPerSec": "0.000006613756613756614",
+      "minApy": "0.04585424548731032",
+      "maxApy": "0.04985424548731032"
+     },
+     "short": {
+      "mode": "RELATIVE",
+      "amountPerSec": "0.000006613756613756614",
+      "minApy": "0.0445044483031986",
+      "maxApy": "0.05120404267142204"
+     }
+    },
+    "pendleEmission": {
+     "totalIncentive": "40.01804727001927",
+     "tvlIncentive": "31.971450455267064",
+     "feeIncentive": "0.04659681475219925",
+     "discretionaryIncentive": 0,
+     "cobribingIncentive": 0,
+     "limitOrderIncentive": 8
+    },
+    "marketInfo": {
+     "assetDescription": "<ul><li><strong>Staked USDe</strong> (sUSDe) is USDe, Ethena's synthetic dollar, staked to earn a share of the income on its backing. On Plasma, it is bridged from Ethereum, where it is staked and unstaked.</li><li>The backing sits in stablecoins, DeFi lending markets, crypto-backed loans to institutions, and tokenized AAA-rated bundles of corporate loans. Ethena also holds crypto, tokenized stocks and gold, hedged with futures so that their price moves mostly cancel out.</li><li>Ethena runs the backing and decides how much of its income goes to sUSDe holders. Ethena has published custodian attestations since April 2024.</li><li>Ethena's docs say its reserve fund is meant to take losses first. You can lose money if a failure at an exchange, a custodian or a stablecoin exceeds it, or if the bridge fails.</li></ul>",
+     "conversionRate": {
+      "rate": "1.2655682955867855",
+      "fromUnit": "sUSDe",
+      "toUnit": "USDe on Ethena"
+     },
+     "utilizedProtocols": [
+      {
+       "id": "ethena",
+       "url": "https://app.ethena.fi/",
+       "name": "Ethena",
+       "imageUrl": "https://storage.googleapis.com/prod-pendle-bucket-a/images/uploads/d0918b29-562c-4534-ae7c-089646d37a65.svg"
+      }
+     ],
+     "deposit": {
+      "url": "https://app.ethena.fi/",
+      "description": "Bridge from Ethereum\nStake USDe: No fee · No minimum period · Not offered in EU or EEA\nMint USDe: Same transaction · KYC only · Not in the US"
+     },
+     "withdrawal": {
+      "url": "https://app.ethena.fi/",
+      "description": "Bridge to Ethereum\nUnstake sUSDe: 1 day cooldown · No fee · No KYC\nRedeem USDe with Ethena: KYC only · Not in the US"
+     }
+    }
+   }
+  ]
+ },
+ "filtered": true
+}

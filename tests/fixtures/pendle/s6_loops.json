@@ -1,0 +1,308 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v2/pt-looping/loop/pts/looping?chainId=1",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T12:25:52+00:00",
+ "status": 200,
+ "elapsed_ms": 600,
+ "bytes": 246668,
+ "rate_limit_headers": {
+  "x-computing-unit": "2",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "199",
+  "x-ratelimit-reset": "1798374360",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "198775",
+  "x-ratelimit-weekly-reset": "1798675200"
+ },
+ "response": {
+  "results": [
+   {
+    "chainId": 1,
+    "ptAddress": "0x5fa2b8e778eefc416811cd13322fac6eb36f29e0",
+    "info": {
+     "options": [
+      {
+       "chainId": 1,
+       "boxId": "0xaaf418cb6215800404b1c6c780419a581f2bf306f51bbaadf354537217caa88e",
+       "protocol": "Morpho",
+       "moneyMarketAddress": "0x8fc5f14ff891f59851c5c53d00f6227b6838c5b0",
+       "moneyMarketName": "Morpho",
+       "url": "https://app.morpho.org",
+       "marketUrl": "https://app.morpho.org/ethereum/variable/0x0581ef747cbab91a832c9ae318cd1ae6818b36a7a7a3da4c718751ad7b10676e",
+       "assetUrl": "https://app.pendle.finance/trade/markets/0x081e16e607d66c87066ec56aa82dc98844bcb411/swap?chain=ethereum",
+       "debtAsset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+       "debtSymbol": "AUSD",
+       "debtDecimals": 6,
+       "side": null,
+       "baseAsset": null,
+       "basePriceUsd": null,
+       "basePriceChange24h": null,
+       "data": {
+        "minHealthFactor": "0.005",
+        "lltv": "0.915",
+        "borrowApy": "0.0572338333221617",
+        "borrowApySpot": "0.05731254464669857",
+        "borrowApy7dAvg": "0.05475546811435935",
+        "maxLeverage": "10.783152791544412",
+        "liquidityUsd": "0.0908885638696",
+        "liquidityToTargetUsd": 0,
+        "totalSupplyUsd": "4.019722516676631",
+        "supplyCapUsd": null,
+        "maxApy": "0.3302626676863496",
+        "maxApyLeverage": "11.029467307182127",
+        "collateralYieldApy": null,
+        "collateralYieldObservedAt": null,
+        "collateralSupplyApy": null,
+        "ptLoopingIncentive": null,
+        "mmRewards": [],
+        "utilization": "0.9092806056209142",
+        "optimalUtilization": "0.9",
+        "serviceFeeRate": 0,
+        "snapshottedAt": 1798374308
+       },
+       "risks": {
+        "overall": {
+         "label": "Overall Medium Risk",
+         "level": "medium"
+        },
+        "items": [
+         {
+          "name": "PT Price",
+          "status": {
+           "label": "No Risk",
+           "level": "none"
+          },
+          "summary": "Implied Yield fluctuation does not affect PT price oracle. PT price scales linearly to par value at maturity",
+          "detail": {
+           "title": "Linear Discount Oracle",
+           "description": "Oracle assumes PT price goes up to its maturity value linearly. Oracle is not affected by PT price fluctuation.",
+           "rationale": "Your collateral value follows a predictable path regardless of what the Pendle AMM is trading at. An implied yield spike that crashes the PT market price has no effect on your borrow power here."
+          }
+         },
+         {
+          "name": "Underlying Price",
+          "status": {
+           "label": "Potential Risk",
+           "level": "low"
+          },
+          "summary": "Underlying asset depeg will affect your health factor and may cause liquidation",
+          "detail": {
+           "title": "Market Price Oracle",
+           "description": "The oracle sources the live DEX/CEX price of this asset via an external price feed (e.g. Chainlink, Pyth).",
+           "rationale": "Your collateral value moves with the market in real time. A depeg or spike will directly affect your borrow power and may trigger liquidation."
+          }
+         },
+         {
+          "name": "Negative Looping APY",
+          "status": {
+           "label": "Potential Risk",
+           "level": "low"
+          },
+          "summary": "Prolonged net negative PT looping yield may worsen health factor"
+         }
+        ],
+        "ptOracleType": "linear",
+        "debtOracleType": "marketPrice"
+       },
+       "isDepegged": false,
+       "autoSupply": false
+      },
+      {
+       "chainId": 1,
+       "boxId": "0xde39b48ed1d5a3875e4319298fba9b6eebd31c52285458446383a4b037f50891",
+       "protocol": "Morpho",
+       "moneyMarketAddress": "0x8fc5f14ff891f59851c5c53d00f6227b6838c5b0",
+       "moneyMarketName": "Morpho",
+       "url": "https://app.morpho.org",
+       "marketUrl": "https://app.morpho.org/ethereum/variable/0x3db97ef6275e32389d0b6fb5d342e8c1d04b6bd867d99cb8bdcef177a8dc5b3b",
+       "assetUrl": "https://app.pendle.finance/trade/markets/0x081e16e607d66c87066ec56aa82dc98844bcb411/swap?chain=ethereum",
+       "debtAsset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+       "debtSymbol": "USDC",
+       "debtDecimals": 6,
+       "side": null,
+       "baseAsset": null,
+       "basePriceUsd": null,
+       "basePriceChange24h": null,
+       "data": {
+        "minHealthFactor": "0.005",
+        "lltv": "0.915",
+        "borrowApy": "0.06231138716517135",
+        "borrowApySpot": "0.06225299894917451",
+        "borrowApy7dAvg": "0.06362250570105218",
+        "maxLeverage": "10.783152791544412",
+        "liquidityUsd": "2110718.4663383374",
+        "liquidityToTargetUsd": 0,
+        "totalSupplyUsd": "25772283.34402135",
+        "supplyCapUsd": null,
+        "maxApy": "0.21775135745523533",
+        "maxApyLeverage": "11.025923467833158",
+        "collateralYieldApy": null,
+        "collateralYieldObservedAt": null,
+        "collateralSupplyApy": null,
+        "ptLoopingIncentive": null,
+        "mmRewards": [],
+        "utilization": "0.9067776284757214",
+        "optimalUtilization": "0.9",
+        "priceImpact": "0.0004105738372073097",
+        "priceImpactAt": 1798372209,
+        "reference": {
+         "positionUsd": 50000,
+         "leverage": "11.025923467833158",
+         "fixedApy": "0.0794600312297056",
+         "borrowApy": "0.06566665581952827"
+        },
+        "serviceFeeRate": 0,
+        "feeRateApy": "0.011515978723525663",
+        "snapshottedAt": 1798374308
+       },
+       "risks": {
+        "overall": {
+         "label": "Overall Medium Risk",
+         "level": "medium"
+        },
+        "items": [
+         {
+          "name": "PT Price",
+          "status": {
+           "label": "No Risk",
+           "level": "none"
+          },
+          "summary": "Implied Yield fluctuation does not affect PT price oracle. PT price scales linearly to par value at maturity",
+          "detail": {
+           "title": "Linear Discount Oracle",
+           "description": "Oracle assumes PT price goes up to its maturity value linearly. Oracle is not affected by PT price fluctuation.",
+           "rationale": "Your collateral value follows a predictable path regardless of what the Pendle AMM is trading at. An implied yield spike that crashes the PT market price has no effect on your borrow power here."
+          }
+         },
+         {
+          "name": "Underlying Price",
+          "status": {
+           "label": "Potential Risk",
+           "level": "low"
+          },
+          "summary": "Underlying asset depeg will affect your health factor and may cause liquidation",
+          "detail": {
+           "title": "Market Price Oracle",
+           "description": "The oracle sources the live DEX/CEX price of this asset via an external price feed (e.g. Chainlink, Pyth).",
+           "rationale": "Your collateral value moves with the market in real time. A depeg or spike will directly affect your borrow power and may trigger liquidation."
+          }
+         },
+         {
+          "name": "Negative Looping APY",
+          "status": {
+           "label": "Potential Risk",
+           "level": "low"
+          },
+          "summary": "Prolonged net negative PT looping yield may worsen health factor"
+         }
+        ],
+        "ptOracleType": "linear",
+        "debtOracleType": "marketPrice"
+       },
+       "isDepegged": false,
+       "autoSupply": false
+      },
+      {
+       "chainId": 1,
+       "boxId": "0x0dd07604b154a84e62317a60165233fb6ae5f814ed0f5665038c72b27ee67c46",
+       "protocol": "Morpho",
+       "moneyMarketAddress": "0x8fc5f14ff891f59851c5c53d00f6227b6838c5b0",
+       "moneyMarketName": "Morpho",
+       "url": "https://app.morpho.org",
+       "marketUrl": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
+       "assetUrl": "https://app.pendle.finance/trade/markets/0x081e16e607d66c87066ec56aa82dc98844bcb411/swap?chain=ethereum",
+       "debtAsset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+       "debtSymbol": "USDT",
+       "debtDecimals": 6,
+       "side": null,
+       "baseAsset": null,
+       "basePriceUsd": null,
+       "basePriceChange24h": null,
+       "data": {
+        "minHealthFactor": "0.005",
+        "lltv": "0.915",
+        "borrowApy": "0.042801366436640655",
+        "borrowApySpot": "0.04296004330517611",
+        "borrowApy7dAvg": "0.04294732947263478",
+        "maxLeverage": "10.783152791544412",
+        "liquidityUsd": "92135.17995806137",
+        "liquidityToTargetUsd": 0,
+        "totalSupplyUsd": "990697.1245286984",
+        "supplyCapUsd": null,
+        "maxApy": "-0.2088114025487655",
+        "maxApyLeverage": "10.9632955449152",
+        "collateralYieldApy": null,
+        "collateralYieldObservedAt": null,
+        "collateralSupplyApy": null,
+        "ptLoopingIncentive": null,
+        "mmRewards": [],
+        "utilization": "0.9004002206890283",
+        "optimalUtilization": "0.9",
+        "priceImpact": "0.00046151966591783587",
+        "priceImpactAt": 1798372209,
+        "reference": {
+         "positionUsd": 50000,
+         "leverage": "10.9632955449152",
+         "fixedApy": "0.07946004005087932",
+         "borrowApy": "0.10839338256793082"
+        },
+        "serviceFeeRate": 0,
+        "feeRateApy": "0.012871404595088516",
+        "snapshottedAt": 1798374308
+       },
+       "risks": {
+        "overall": {
+         "label": "Overall Medium Risk",
+         "level": "medium"
+        },
+        "items": [
+         {
+          "name": "PT Price",
+          "status": {
+           "label": "No Risk",
+           "level": "none"
+          },
+          "summary": "Implied Yield fluctuation does not affect PT price oracle. PT price scales linearly to par value at maturity",
+          "detail": {
+           "title": "Linear Discount Oracle",
+           "description": "Oracle assumes PT price goes up to its maturity value linearly. Oracle is not affected by PT price fluctuation.",
+           "rationale": "Your collateral value follows a predictable path regardless of what the Pendle AMM is trading at. An implied yield spike that crashes the PT market price has no effect on your borrow power here."
+          }
+         },
+         {
+          "name": "Underlying Price",
+          "status": {
+           "label": "Potential Risk",
+           "level": "low"
+          },
+          "summary": "Underlying asset depeg will affect your health factor and may cause liquidation",
+          "detail": {
+           "title": "Market Price Oracle",
+           "description": "The oracle sources the live DEX/CEX price of this asset via an external price feed (e.g. Chainlink, Pyth).",
+           "rationale": "Your collateral value moves with the market in real time. A depeg or spike will directly affect your borrow power and may trigger liquidation."
+          }
+         },
+         {
+          "name": "Negative Looping APY",
+          "status": {
+           "label": "Potential Risk",
+           "level": "low"
+          },
+          "summary": "Prolonged net negative PT looping yield may worsen health factor"
+         }
+        ],
+        "ptOracleType": "linear",
+        "debtOracleType": "marketPrice"
+       },
+       "isDepegged": false,
+       "autoSupply": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "filtered": true
+}

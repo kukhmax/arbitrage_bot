@@ -35,9 +35,9 @@ sources:
     base_url: https://api.starknet.extended.exchange/api/v1
     limit: {capacity: 100, period_s: 60}
     timeout_s: 30            # info/markets (1 МБ) с сервера отвечал 7,3 с
-  pendle:                    # 200 CU/мин и 200 000 CU/нед; 19 CU/мин не превысит недельный
+  pendle:                    # 200 CU/мин и 200 000 CU/нед; раз в час уходит около 150 CU
     base_url: https://api-v2.pendle.finance/core
-    limit: {capacity: 19, period_s: 60}
+    limit: {capacity: 100, period_s: 60}
     stale_after_s: 1800
   morpho:                    # 750 в минуту, после 429 пауза 600 с
     base_url: https://api.morpho.org
@@ -100,6 +100,17 @@ pt_carry:
   min_net_edge_over_unlevered: 0.02
   min_pool_liquidity_usd: 5000000
   days_to_expiry: [14, 180]
+  # Ниже этапа 6: мои допущения, не из постановки.
+  interval_min: 60             # как часто опрашивать Pendle, Morpho и Aave
+  max_age_min: 130             # значение старше в расчёт не идёт
+  watch_liquidity_usd: 1000000 # пулы крупнее считаются для обзора; сигнал по порогу выше
+  free_borrow_multiple: 10     # свободно для займа не меньше стольких сумм нашего долга
+  gas_units_per_side: 1500000  # вход или выход с плечом в Ethereum, оценка, не измерено
+  gas_usd_other_chains: 0.5    # то же в других сетях, USD, не измерено
+  yield_shocks: [0.05, 0.10, 0.15]
+  borrow_multiplier: 2
+  depegs: [0.01, 0.03, 0.05]
+  reentry_h: 24                # после выхода или отмены в тот же рынок не раньше
 
 lst:
   min_net: 0.005

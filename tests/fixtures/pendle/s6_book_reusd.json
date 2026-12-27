@@ -1,0 +1,133 @@
+{
+ "request": {
+  "url": "https://api-v2.pendle.finance/core/v2/limit-orders/book/1?market=0x081e16e607d66c87066ec56aa82dc98844bcb411&precisionDecimal=0&includeAmm=true&limit=50",
+  "body": null
+ },
+ "fetched_at": "2026-12-27T12:25:55+00:00",
+ "status": 200,
+ "elapsed_ms": 1255,
+ "bytes": 2248,
+ "rate_limit_headers": {
+  "x-ratelimit-weekly-reset": "1798675200",
+  "x-computing-unit": "5",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "195",
+  "x-ratelimit-reset": "1798374360",
+  "x-ratelimit-weekly-limit": "200000",
+  "x-ratelimit-weekly-remaining": "199294"
+ },
+ "response": {
+  "longYieldEntries": [
+   {
+    "impliedApy": "0.08",
+    "limitOrderSize": "4204691630273613370801864",
+    "ammSize": "81913570650697193596991",
+    "incentiveQualifiedPySize": "4286605200924310564398855"
+   },
+   {
+    "impliedApy": "0.07",
+    "limitOrderSize": "590478986615149942207",
+    "ammSize": "334701225591580929771371",
+    "incentiveQualifiedPySize": "34583828583366384934963"
+   },
+   {
+    "impliedApy": "0.06",
+    "limitOrderSize": "848180598084948396915354",
+    "ammSize": "226426361163221564050933",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.05",
+    "limitOrderSize": "0",
+    "ammSize": "147460933451511753889455",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.04",
+    "limitOrderSize": "0",
+    "ammSize": "93555624915912023193759",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.03",
+    "limitOrderSize": "0",
+    "ammSize": "58304527730545458702882",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.02",
+    "limitOrderSize": "0",
+    "ammSize": "35888998530734084450946",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.01",
+    "limitOrderSize": "0",
+    "ammSize": "21896786734391568419303",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": 0,
+    "limitOrderSize": "0",
+    "ammSize": "9664830308407973213211",
+    "incentiveQualifiedPySize": "0"
+   }
+  ],
+  "shortYieldEntries": [
+   {
+    "impliedApy": "0.09",
+    "limitOrderSize": "8366933810556262527303432",
+    "ammSize": "386906991141411093731789",
+    "incentiveQualifiedPySize": "421420710994022931196775"
+   },
+   {
+    "impliedApy": "0.1",
+    "limitOrderSize": "2307587215658080096449871",
+    "ammSize": "610529786082569734262365",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.11",
+    "limitOrderSize": "400000000000000000000000",
+    "ammSize": "725197133590261767602533",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.12",
+    "limitOrderSize": "28833013257460353343052",
+    "ammSize": "774553364138153633624072",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.13",
+    "limitOrderSize": "0",
+    "ammSize": "740630380316267869208396",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.14",
+    "limitOrderSize": "0",
+    "ammSize": "639124739996691491153031",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.15",
+    "limitOrderSize": "1156815508011164699291971",
+    "ammSize": "507423010987260330936522",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.16",
+    "limitOrderSize": "0",
+    "ammSize": "382203733159538574192147",
+    "incentiveQualifiedPySize": "0"
+   },
+   {
+    "impliedApy": "0.17",
+    "limitOrderSize": "0",
+    "ammSize": "138070796504415206477650",
+    "incentiveQualifiedPySize": "0"
+   }
+  ]
+ }
+}

@@ -1,5 +1,5 @@
 """Команды: check-config, migrate, run, health, report, bot, candles, backtest, paper,
-backup, restore."""
+backup, restore, pt."""
 
 import argparse
 import asyncio
@@ -11,8 +11,9 @@ import sys
 from pathlib import Path
 
 from arb_scanner import backup
-from arb_scanner.analysis import funding_report
+from arb_scanner.analysis import funding_report, pt_analysis
 from arb_scanner.analysis.coverage import build_report
+from arb_scanner.bot import pt_cards
 from arb_scanner.candles import download
 from arb_scanner.core import db
 from arb_scanner.core.clock import format_warsaw, utc_now
@@ -21,6 +22,7 @@ from arb_scanner.core.log import setup_logging
 from arb_scanner.core.models import DataStatus
 from arb_scanner.core.runner import run_cycle, run_forever
 from arb_scanner.paper import report as paper_report
+from arb_scanner.pt import report as pt_paper_report
 from arb_scanner.sources import job_names, open_jobs, open_venues
 
 log = logging.getLogger("arb_scanner")
@@ -49,6 +51,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     backtest.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
     paper = commands.add_parser("paper", help="виртуальный счёт (этап 4)")
     paper.add_argument("--trade", type=int, help="разбор одной сделки: все строки и проверка")
+    pt = commands.add_parser("pt", help="PT против займа (этап 6)")
+    pt.add_argument("--trade", type=int, help="разбор одной PT-сделки с отметками и проверкой")
+    pt.add_argument("--analysis", action="store_true", help="отчёт docs/ANALYSIS_PT.md")
+    pt.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
     copy = commands.add_parser("backup", help="копия базы сейчас")
     copy.add_argument("--loop", action="store_true", help="служба: копия раз в сутки")
     back = commands.add_parser("restore", help="поставить базу из копии; службы остановить")
@@ -160,9 +166,22 @@ def main(argv: list[str] | None = None) -> int:
                 args.out.write_text(text, encoding="utf-8")
             else:
                 print(text)
+        elif args.command == "pt":
+            if args.analysis:
+                text = pt_analysis.build(connection, config, now=utc_now())
+                if args.out:
+                    args.out.write_text(text, encoding="utf-8")
+                else:
+                    print(text)
+            elif args.trade is None:
+                print(pt_cards.pt_text(connection, config, utc_now()))
+            else:
+                print(pt_paper_report.trade_text(connection, args.trade, full=True))
         elif args.command == "paper":
             if args.trade is None:
                 print(paper_report.account_text(connection, config, utc_now()))
+                print()
+                print("\n".join(pt_paper_report.account_lines(connection)))
             else:
                 print(paper_report.trade_text(connection, config, args.trade, full=True))
         elif args.command == "backup":

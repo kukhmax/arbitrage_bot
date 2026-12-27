@@ -150,39 +150,78 @@ Extended округляет до 0,0001% (0,0013%). В спокойном рын
 
 ## 3. Модуль B
 
+Проверено на этапе 6, 27.12.2026, живыми запросами. Ответы: `tests/fixtures/*/s6_*.json`,
+скрипт `scripts/probe_stage6.py`.
+
 ### Pendle — `https://api-v2.pendle.finance/core`
 
-- `GET /v2/markets/all?limit=100&skip=N`: `total, results[]`: `name, address, chainId, expiry,
-  pt` (`"chainId-адрес"`), `details.impliedApy` (доля), `details.liquidity`, `details.totalTvl`
-  (USD), `details.feeRate`.
-- `GET /v3/{chainId}/markets/{address}/historical-data`: `total, timestamp_start,
-  timestamp_end, results[]` с почасовыми `impliedApy, baseApy, tvl`. Один ответ покрывает
-  около 1440 часов (60 дней) самое большее, дальше листать по времени (параметры не проверены).
-- Лимит: 200 CU/мин, 200 000 CU/нед (в среднем 19,8 CU/мин). Стоимость в `x-computing-unit`:
-  список 2, история 3.
-- Цены PT в базовом активе в этих ответах не проверялись (нужны для этапа 6).
+Описание API: ссылка на OpenAPI из `llms.txt` отдаёт 404, спецификация лежит внутри
+`/core/docs/swagger-ui-init.js`.
+
+| Запрос | CU | Что берём |
+|---|---|---|
+| `GET /v2/markets/all?isActive=true&limit=100&skip=N` | 2 | рынки: `address, chainId, expiry, pt, accountingAsset, underlyingAsset, details{impliedApy, underlyingApy, liquidity, feeRate, totalPt}` |
+| `GET /v2/pt-looping/loop/pts/looping` | 2 | под какие PT можно занять и тип оракула: `info.options[]{protocol, debtAsset, debtDecimals, marketUrl, risks.items[].detail.title}` |
+| `GET /v1/prices/assets?ids=chain-addr,…` | 1 | цены в USD, не больше 20 токенов |
+| `GET /v1/assets/all?ids=…` | 1 | десятичные разряды PT (только токены Pendle) |
+| `GET /v1/sdk/{chain}/markets/{market}/swapping-prices` | 1 | `underlyingTokenToPtRate`, `ptToUnderlyingTokenRate` |
+| `GET /v2/limit-orders/book/{chain}?market=&precisionDecimal=0&includeAmm=true&limit=50` | 5 | глубина: `longYieldEntries`, `shortYieldEntries` с `impliedApy, ammSize, limitOrderSize` |
+| `GET /v3/{chain}/markets/{market}/historical-data?time_frame=day&fields=timestamp,impliedApy` | 1 | доходность по дням |
+
+- Все доходности и комиссии это доли за год.
+- Половина разницы цен покупки и продажи 1 PT совпала с комиссией: reUSD 0,097% при
+  `feeRate × T / 365` = 0,094%.
+- У части рынков (ONyc, strUSD на Monad) `swapping-prices` отдаёт `null`: котировки нет, пара
+  в расчёт сделки не идёт.
+- Объёмы в стакане это минимальные единицы PT. `shortYieldEntries` это продажа PT (доходность
+  растёт), `longYieldEntries` покупка. Уровень `impliedApy` это дальний край отрезка от
+  предыдущего уровня. Проверено: сумма пула между 8,20% и 8,25% равна 21 970 PT, расчёт по
+  формуле AMM и состоянию пула в блокчейне даёт 21 942; стакан кончается на 96% заполнения
+  пула.
+- Лимитные заявки бывают крупнее пула (3,7 млн PT на 8,2%), но их можно снять: для анализа
+  сдвига цены берётся только пул.
+- Лимит: 200 CU/мин, 200 000 CU/нед. Стоимость в `x-computing-unit`. Раз в час уходит около
+  100–150 CU, в конфиге 100 CU/мин.
 
 ### Morpho — `https://api.morpho.org/v0/blue`
 
-- `GET /markets?listed=true&limit=100&cursor=…`: `chain_id, market_id, loan_token,
-  collateral_token, oracle_address, irm_address, lltv_wad` (масштаб 1e18).
-- `/markets/{chainId}:{marketId}/state`: `total_supply_assets, total_borrow_assets` в минимальных
-  единицах токена займа (USDC: 6 знаков).
-- `/apy-averages`: `borrow_apy_averages` `6h, 24h, 7d, 30d…` — доли; `30d=null` у молодых рынков.
-- `/apy/history?lookback=thirty_days`, `/state/history?lookback=thirty_days`: по дням.
-  Для максимума за 30 дней брать отсюда.
-- `/liquidity`: `market_liquidity` в минимальных единицах.
-- Лимит 750 в минуту на IP, при 429 `Retry-After: 600`.
+- `GET /markets?chain_id=N&collateral_tokens=a,b&listed=true&limit=100&cursor=…`: `chain_id,
+  market_id, loan_token, collateral_token, oracle_address, lltv_wad` (масштаб 1e18). Сети:
+  1, 56, 143, 196, 999, 4663, 8453, 42161; на незнакомую (9745) отвечает 400
+  `Unsupported chain_id`.
+- `/markets/{chainId}:{marketId}/apy-averages`: `borrow_apy_averages` `6h, 24h, 7d, 30d…`,
+  доли; `30d=null` у молодых рынков.
+- `/apy/history?lookback=thirty_days`: `timestamp` (секунды), `borrow_apy` по дням. **Точки
+  сглажены** и отстают: у молодых рынков растут равными шагами, максимум за 30 дней бывает
+  ниже среднего за 7 дней (apyUSD/apxUSD: 12,06% против 12,55%, текущая 15,22%). Для стресса
+  берётся наибольшее из трёх.
+- `/liquidity`: `market_liquidity` в минимальных единицах токена займа. Разрядов токена в API
+  нет: берутся из каталога Pendle.
+- Опубликованный лимит 750 в минуту на IP, при 429 `Retry-After: 600`. Из облака дважды
+  приходил отказ `public_blue_api_temporarily_blocked` с текстом «5,000 requests/hr» (общий IP);
+  следующие запросы проходили.
 
 ### Aave V3 — `POST https://api.v3.aave.com/graphql`
 
-- `markets(request:{chainIds})`: `reserves[].underlyingToken{symbol,address}, isFrozen, isPaused,
-  supplyInfo{apy, maxLTV, liquidationThreshold, canBeCollateral, supplyCapReached},
-  borrowInfo{apy, availableLiquidity, borrowCapReached}`; `eModeCategories[]`.
-- APY и пороги — доли в виде строк.
-- Залог PT часто включён только через E-Mode: проверять и его.
+- `{ chains { chainId isTestnet } }`: запрос `markets` с незнакомой сетью отклоняется, поэтому
+  список сетей спрашивается.
+- `markets(request:{chainIds})`: `reserves[].underlyingToken{address,symbol,decimals}, isFrozen,
+  isPaused, usdExchangeRate, supplyInfo{apy, liquidationThreshold, canBeCollateral,
+  supplyCapReached}, borrowInfo{apy, availableLiquidity{usd}, borrowCapReached}`;
+  `eModeCategories[]{liquidationThreshold, reserves{underlyingToken, canBeCollateral,
+  canBeBorrowed}}`.
+- APY и пороги это доли строками. PT принимается в залог только внутри E-Mode: порог и список
+  долгов берутся оттуда (`canBeCollateral` самого резерва при этом `false`).
+- `borrowAPYHistory(request:{chainId, market, underlyingToken, window}) {date avgRate{value}}`:
+  `LAST_WEEK` 168 часовых точек, `LAST_MONTH` 180 точек по 4 часа.
 - Лимиты запросов: заголовков нет, в прочитанной документации не найдено.
-- Supply APY USDC, Ethereum Core: 3,63%.
+- Supply APY USDC, Ethereum Core, 27.12: 3,65%.
+
+### Ethereum RPC — `https://ethereum-rpc.publicnode.com`
+
+`eth_gasPrice`: wei строкой в шестнадцатеричном виде. 27.12 было 0,044 gwei (вход на 1,5 млн
+газа около 0,1 USD). Расход газа на сделку и цена газа в других сетях не измерялись: это
+допущения в конфиге.
 
 ### PT в залоге
 
@@ -191,6 +230,8 @@ Extended округляет до 0,0001% (0,0013%). В спокойном рын
 - В залоге: Morpho (только `listed=true`) — 22, Aave — 2, пересечения нет, всего **24**.
 - Срок 14–180 дней: 22. Из них ликвидность пула ≥ 1 млн USD: 10, **≥ 5 млн: только 1**
   (PT-reUSD, Ethereum, 6,1 млн, 145 дней, implied 8,12%, LLTV 91,5%).
+- 27.12 (этап 6): с пулом ≥ 1 млн USD и займом под PT 12 рынков, это 21 пара «PT и заём».
+  Пул ≥ 5 млн из них у PT-reUSD и PT-siUSD (у siUSD до погашения 10 дней).
 
 ## 4. Модуль C
 

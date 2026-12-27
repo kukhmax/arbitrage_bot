@@ -268,13 +268,14 @@ def test_owner_commands(connection: sqlite3.Connection, config: Config) -> None:
         for _, text in answers(
             config,
             connection,
-            *map(incoming, ["/help", "/health", "/report", "/pt", "/top", "что?"]),
+            *map(incoming, ["/help", "/health", "/report", "/pt", "/top", "что?", "/lst"]),
         )
     ]
     assert "/health" in texts[0]
     assert texts[1].startswith("Состояние сбора")
     assert texts[2].startswith("📊 Сводка")
-    assert "этап 6" in texts[3] and "ещё не посчитаны" in texts[4] and "/help" in texts[5]
+    assert "ещё не посчитаны" in texts[3] and "ещё не посчитаны" in texts[4]
+    assert "/help" in texts[5] and "этап 7" in texts[6]
 
 
 def test_mute_and_unmute_commands(connection: sqlite3.Connection, config: Config) -> None:
