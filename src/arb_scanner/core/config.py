@@ -108,6 +108,14 @@ class AlertSettings(Section):
     mute_default_hours: PositiveInt
 
 
+class BackupSettings(Section):
+    # Строкой: YAML без кавычек превращает 04:20 в число.
+    time: Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+    keep: PositiveInt
+    dir: Path
+    stale_after_h: PositiveInt
+
+
 class Config(Section):
     database_path: Path
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"]
@@ -121,6 +129,7 @@ class Config(Section):
     pt_carry: PtCarryThresholds
     lst: LstThresholds
     alerts: AlertSettings
+    backup: BackupSettings
 
 
 def load_config(path: Path) -> Config:

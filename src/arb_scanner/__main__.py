@@ -1,4 +1,5 @@
-"""Команды: check-config, migrate, run, health, report, bot, candles, backtest, paper."""
+"""Команды: check-config, migrate, run, health, report, bot, candles, backtest, paper,
+backup, restore."""
 
 import argparse
 import asyncio
@@ -9,6 +10,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from arb_scanner import backup
 from arb_scanner.analysis import funding_report
 from arb_scanner.analysis.coverage import build_report
 from arb_scanner.candles import download
@@ -47,6 +49,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     backtest.add_argument("--out", type=Path, help="записать отчёт в файл, а не на экран")
     paper = commands.add_parser("paper", help="виртуальный счёт (этап 4)")
     paper.add_argument("--trade", type=int, help="разбор одной сделки: все строки и проверка")
+    copy = commands.add_parser("backup", help="копия базы сейчас")
+    copy.add_argument("--loop", action="store_true", help="служба: копия раз в сутки")
+    back = commands.add_parser("restore", help="поставить базу из копии; службы остановить")
+    back.add_argument("archive", type=Path, help="например backups/arb-20261227-032000Z.db.gz")
     return parser.parse_args(argv)
 
 
@@ -82,6 +88,30 @@ async def load_candles(config: Config, connection: sqlite3.Connection) -> int:
     return 1 if failed else 0
 
 
+def restore(config: Config, archive: Path) -> int:
+    try:
+        old = backup.restore(archive, config.database_path, now=utc_now())
+    except (OSError, sqlite3.Error, backup.BackupError) as error:
+        print(f"база не восстановлена: {error}", file=sys.stderr)
+        return 1
+    print(f"база восстановлена из {archive}")
+    if old is not None:
+        print(f"прежняя база сохранена как {old}; проверьте новую и удалите старую")
+    return 0
+
+
+def make_backups(config: Config, connection: sqlite3.Connection, *, loop: bool) -> int:
+    if loop:
+        asyncio.run(backup.run_loop(config, connection))
+        return 0
+    path = asyncio.run(backup.run_once(config, connection))
+    if path is None:
+        return 1
+    for item in backup.backup_files(config.backup.dir):
+        print(f"{item.name}  {item.stat().st_size / 1e6:.0f} МБ")
+    return 0
+
+
 def print_health(config: Config, connection: sqlite3.Connection) -> None:
     # Свежесть задачи сбора считается по настройке её источника.
     stale_after = {
@@ -90,6 +120,7 @@ def print_health(config: Config, connection: sqlite3.Connection) -> None:
         else 2.0 * config.collection.interval_s
         for name in job_names()
     }
+    stale_after[backup.SOURCE] = config.backup.stale_after_h * 3600.0
     for item in db.source_health(connection, at=utc_now(), stale_after_s=stale_after):
         last = "никогда" if item.last_success_at is None else format_warsaw(item.last_success_at)
         line = f"{item.source:20} {STATUS_TEXT[item.status]:12} последний успех: {last}"
@@ -109,6 +140,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check-config":
         print("конфиг в порядке")
         return 0
+    if args.command == "restore":  # до открытия базы: иначе мы сами её и займём
+        return restore(config, args.archive)
 
     connection = db.connect(config.database_path)
     try:
@@ -132,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(paper_report.account_text(connection, config, utc_now()))
             else:
                 print(paper_report.trade_text(connection, config, args.trade, full=True))
+        elif args.command == "backup":
+            return make_backups(config, connection, loop=args.loop)
         elif args.command == "candles":
             return asyncio.run(load_candles(config, connection))
         elif args.command == "bot":

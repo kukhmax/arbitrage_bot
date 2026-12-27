@@ -13,12 +13,15 @@ from decimal import Decimal
 from arb_scanner.bot import cards, messages
 from arb_scanner.core.clock import WARSAW, from_ms, to_ms
 from arb_scanner.core.config import Config
+from arb_scanner.core.models import DataStatus
 from arb_scanner.paper import report
 from arb_scanner.paper.signals import Signal, best_by_coin, load, net_apr
 from arb_scanner.sources import job_names
 
 MESSAGE_CHARS = 4000  # предел Telegram 4096
 CLOSE_WAIT_MS = 6 * 3_600_000  # столько ждать ставки перед сообщением о закрытии
+BACKUP_GRACE = timedelta(hours=1)
+BACKUP_REMIND_MS = 24 * 3_600_000
 
 
 @dataclass(frozen=True)
@@ -107,6 +110,24 @@ def source_notices(
             )
         )
     return notices
+
+
+def backup_notices(
+    connection: sqlite3.Connection, config: Config, now: datetime, started_at: datetime
+) -> list[Notice]:
+    """Копия не удалась или давно не делалась: раз в сутки, и когда всё наладилось."""
+    item = messages.backup_health(connection, config, now)
+    alerted = get_state(connection, "backup_alert")
+    if item.status == DataStatus.OK and not item.consecutive_failures:
+        if alerted is None:
+            return []
+        return [Notice("✅ Копия базы снова создаётся.", forget=["backup_alert"])]
+    if not item.consecutive_failures and now - started_at < BACKUP_GRACE:
+        return []  # после перезагрузки служба копий сама сделает копию в первые минуты
+    now_ms = to_ms(now)
+    if alerted is not None and now_ms - int(alerted) < BACKUP_REMIND_MS:
+        return []
+    return [Notice(messages.backup_text(item), remember={"backup_alert": str(now_ms)})]
 
 
 def pair_notices(connection: sqlite3.Connection, config: Config) -> list[Notice]:
@@ -251,6 +272,7 @@ def pending(
         return []
     return [
         *source_notices(connection, config, now, started_at),
+        *backup_notices(connection, config, now, started_at),
         *pair_notices(connection, config),
         *paper_notices(connection, now),
         *signal_notices(connection, config, now),

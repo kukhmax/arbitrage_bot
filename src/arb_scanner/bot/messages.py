@@ -56,6 +56,32 @@ def health_text(connection: sqlite3.Connection, config: Config, now: datetime) -
             error = (item.last_error or "")[:ERROR_CHARS]
             line += f"; сбоев подряд {item.consecutive_failures}: {error}"
         lines.append(line)
+    lines.append(backup_line(backup_health(connection, config, now)))
+    return "\n".join(lines)
+
+
+def backup_health(connection: sqlite3.Connection, config: Config, now: datetime) -> db.SourceHealth:
+    limit_s = config.backup.stale_after_h * 3600
+    (item,) = db.source_health(connection, at=now, stale_after_s={"backup": limit_s})
+    return item
+
+
+def backup_line(item: db.SourceHealth) -> str:
+    last = "ещё не было" if item.last_success_at is None else format_warsaw(item.last_success_at)
+    mark = STATUS_MARK[item.status] if not item.consecutive_failures else "⚠️"
+    line = f"{mark} копия базы: последняя удачная {last}"
+    if item.consecutive_failures:
+        line += (
+            f"; сбоев подряд {item.consecutive_failures}: {(item.last_error or '')[:ERROR_CHARS]}"
+        )
+    return line
+
+
+def backup_text(item: db.SourceHealth) -> str:
+    lines = ["⚠️ Копия базы не создаётся.", backup_line(item).removeprefix("⚠️ ").removeprefix("❔ ")]
+    if "PermissionError" in (item.last_error or ""):
+        lines.append("На сервере в папке проекта: sudo chown 10001:10001 backups")
+    lines.append("Журнал: docker compose logs --tail=20 backup")
     return "\n".join(lines)
 
 
@@ -116,6 +142,7 @@ def summary_text(connection: sqlite3.Connection, config: Config, now: datetime) 
     coins = sorted({row["coin"] for row in blocked_pairs(connection)})
     lines.append("Заблокированные пары: " + (", ".join(listed(coins)) if coins else "нет"))
 
+    lines.append(backup_line(backup_health(connection, config, now)))
     path = config.database_path
     free = shutil.disk_usage(path.parent).free
     lines.append(f"База: {size(database_bytes(path))}, свободно на диске: {size(free)}")

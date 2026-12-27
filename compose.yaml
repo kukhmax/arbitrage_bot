@@ -44,7 +44,28 @@ services:
     stop_grace_period: 15s
     logging: *logging
 
-  tools:                             # разовые расчёты: свечи и бэктест, по требованию
+  backup:                            # копия базы раз в сутки, время в config.yaml
+    image: arb-scanner:local
+    pull_policy: never
+    command: [backup, --loop]
+    restart: unless-stopped
+    depends_on: [scanner]
+    mem_limit: 128m
+    cpus: 0.25
+    volumes:
+      - arb-data:/app/data
+      - ./backups:/app/backups       # на диске сервера: переживает удаление тома с базой
+      - ./config.yaml:/app/config.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    logging: *logging
+
+  tools:                             # разовые команды: свечи, бэктест, восстановление базы
     image: arb-scanner:local
     pull_policy: never
     profiles: [tools]
@@ -52,6 +73,7 @@ services:
     cpus: 0.5
     volumes:
       - arb-data:/app/data
+      - ./backups:/app/backups:ro
       - ./config.yaml:/app/config.yaml:ro
     read_only: true
     tmpfs:

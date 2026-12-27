@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 data
+backups
 .venv
 **/__pycache__
 .mypy_cache

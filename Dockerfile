@@ -29,7 +29,7 @@ WORKDIR /app
 COPY --from=deps /opt/venv /opt/venv
 COPY src ./src
 COPY config.yaml ./
-RUN mkdir data && chown arb:arb data
+RUN mkdir data backups && chown arb:arb data backups
 USER arb
 ENTRYPOINT ["python", "-m", "arb_scanner"]
 CMD ["run"]

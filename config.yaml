@@ -115,3 +115,9 @@ alerts:
   check_every_s: 60          # как часто бот смотрит в базу
   daily_summary_time: "09:00"  # суточная сводка по Варшаве, обязательно в кавычках
   mute_default_hours: 8      # /mute без числа
+
+backup:                      # ежедневная копия базы (этап 5), служба backup
+  time: "04:20"              # по Варшаве, обязательно в кавычках
+  keep: 7                    # сколько последних копий хранить
+  dir: backups               # в Docker это папка ./backups рядом с compose.yaml
+  stale_after_h: 30          # без удачной копии дольше: сообщение в Telegram

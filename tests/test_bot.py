@@ -164,6 +164,7 @@ def test_mute_delays_messages_without_losing_them(
 ) -> None:
     started = BASE - timedelta(hours=1)
     watch.set_state(connection, "summary_date", "2026-12-25")
+    record(connection, BASE, "backup")  # копия свежая: речь только о сборе
     watch.mute(connection, BASE, 2)
     assert watch.pending(connection, config, BASE + timedelta(hours=1), started) == []
     notices = watch.pending(connection, config, BASE + timedelta(hours=2), started)
