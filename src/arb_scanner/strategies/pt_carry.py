@@ -265,7 +265,8 @@ def rejections(inputs: Inputs, settings: Settings, edge: Decimal | None) -> list
         found.append(f"HF {hf:.2f} ниже {settings.min_hf}")
     if edge is not None and edge < settings.min_edge:
         gain = f"{edge * 100:.2f}".replace(".", ",")
-        found.append(f"выгода к PT без плеча {gain} п.п. меньше {_pct(settings.min_edge)}")
+        need = f"{settings.min_edge * 100:.1f}".replace(".", ",")
+        found.append(f"выгода к PT без плеча {gain} п.п. меньше {need} п.п.")
     return found
 
 

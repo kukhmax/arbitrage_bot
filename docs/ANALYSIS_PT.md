@@ -124,20 +124,20 @@
 | apyUSD (Ethereum), USDC, Morpho, LLTV 86,0% | пул 2,35 млн USD меньше 5,00 млн USD |
 | apyUSD (Ethereum), apxUSD, Morpho, LLTV 91,5% | пул 2,35 млн USD меньше 5,00 млн USD |
 | USD3 (Ethereum), USDT, Morpho, LLTV 91,5% | срок 199 дн. вне 14–180; пул 3,55 млн USD меньше 5,00 млн USD |
-| strUSD (Ethereum), USDC, Morpho, LLTV 86,0%, рынок 0x9087 | пул 3,30 млн USD меньше 5,00 млн USD; свободно для займа только 6441 USD; выгода к PT без плеча 0,68 п.п. меньше 2,0% |
-| strUSD (Ethereum), USDC, Morpho, LLTV 86,0%, рынок 0xe5d3 | пул 3,30 млн USD меньше 5,00 млн USD; свободно для займа только 243 USD; выгода к PT без плеча 0,33 п.п. меньше 2,0% |
+| strUSD (Ethereum), USDC, Morpho, LLTV 86,0%, рынок 0x9087 | пул 3,30 млн USD меньше 5,00 млн USD; свободно для займа только 6441 USD; выгода к PT без плеча 0,68 п.п. меньше 2,0 п.п. |
+| strUSD (Ethereum), USDC, Morpho, LLTV 86,0%, рынок 0xe5d3 | пул 3,30 млн USD меньше 5,00 млн USD; свободно для займа только 243 USD; выгода к PT без плеча 0,33 п.п. меньше 2,0 п.п. |
 | siUSD (Ethereum), USDC, Morpho, LLTV 86,0% | срок 10 дн. вне 14–180 |
-| USD3 (Ethereum), USDC, Morpho, LLTV 86,0% | срок 199 дн. вне 14–180; пул 3,55 млн USD меньше 5,00 млн USD; выгода к PT без плеча 1,68 п.п. меньше 2,0% |
-| reUSD (Ethereum), USDC, Morpho, LLTV 91,5% | выгода к PT без плеча 1,60 п.п. меньше 2,0% |
-| fxSAVE (Ethereum), USDC, Morpho, LLTV 91,5% | пул 1,21 млн USD меньше 5,00 млн USD; выгода к PT без плеча 1,48 п.п. меньше 2,0% |
-| sUSDe (Ethereum), USDC, Morpho, LLTV 91,5% | пул 3,80 млн USD меньше 5,00 млн USD; свободно для займа только 2699 USD; выгода к PT без плеча 1,47 п.п. меньше 2,0% |
-| sUSDe (Plasma), GHO, Aave, LLTV 92,0% | пул 1,04 млн USD меньше 5,00 млн USD; выгода к PT без плеча 0,06 п.п. меньше 2,0% |
-| sUSDD (Ethereum), USDT, Morpho, LLTV 91,5% | пул 1,02 млн USD меньше 5,00 млн USD; свободно для займа только 0 USD; выгода к PT без плеча -0,09 п.п. меньше 2,0% |
-| sUSDe (Plasma), USDT0, Aave, LLTV 92,0% | пул 1,04 млн USD меньше 5,00 млн USD; выгода к PT без плеча -0,13 п.п. меньше 2,0% |
-| USDG (X Layer), USDC, Aave, LLTV 95,8% | пул 3,06 млн USD меньше 5,00 млн USD; выгода к PT без плеча -0,50 п.п. меньше 2,0% |
-| USDG (X Layer), USD₮0, Aave, LLTV 95,8% | пул 3,06 млн USD меньше 5,00 млн USD; выгода к PT без плеча -0,55 п.п. меньше 2,0% |
-| USDG (X Layer), GHO, Aave, LLTV 95,8% | пул 3,06 млн USD меньше 5,00 млн USD; свободно для займа только 7 USD; выгода к PT без плеча -0,76 п.п. меньше 2,0% |
-| sUSDe (Plasma), USDe, Aave, LLTV 92,0% | пул 1,04 млн USD меньше 5,00 млн USD; выгода к PT без плеча -2,64 п.п. меньше 2,0% |
+| USD3 (Ethereum), USDC, Morpho, LLTV 86,0% | срок 199 дн. вне 14–180; пул 3,55 млн USD меньше 5,00 млн USD; выгода к PT без плеча 1,68 п.п. меньше 2,0 п.п. |
+| reUSD (Ethereum), USDC, Morpho, LLTV 91,5% | выгода к PT без плеча 1,60 п.п. меньше 2,0 п.п. |
+| fxSAVE (Ethereum), USDC, Morpho, LLTV 91,5% | пул 1,21 млн USD меньше 5,00 млн USD; выгода к PT без плеча 1,48 п.п. меньше 2,0 п.п. |
+| sUSDe (Ethereum), USDC, Morpho, LLTV 91,5% | пул 3,80 млн USD меньше 5,00 млн USD; свободно для займа только 2699 USD; выгода к PT без плеча 1,47 п.п. меньше 2,0 п.п. |
+| sUSDe (Plasma), GHO, Aave, LLTV 92,0% | пул 1,04 млн USD меньше 5,00 млн USD; выгода к PT без плеча 0,06 п.п. меньше 2,0 п.п. |
+| sUSDD (Ethereum), USDT, Morpho, LLTV 91,5% | пул 1,02 млн USD меньше 5,00 млн USD; свободно для займа только 0 USD; выгода к PT без плеча -0,09 п.п. меньше 2,0 п.п. |
+| sUSDe (Plasma), USDT0, Aave, LLTV 92,0% | пул 1,04 млн USD меньше 5,00 млн USD; выгода к PT без плеча -0,13 п.п. меньше 2,0 п.п. |
+| USDG (X Layer), USDC, Aave, LLTV 95,8% | пул 3,06 млн USD меньше 5,00 млн USD; выгода к PT без плеча -0,50 п.п. меньше 2,0 п.п. |
+| USDG (X Layer), USD₮0, Aave, LLTV 95,8% | пул 3,06 млн USD меньше 5,00 млн USD; выгода к PT без плеча -0,55 п.п. меньше 2,0 п.п. |
+| USDG (X Layer), GHO, Aave, LLTV 95,8% | пул 3,06 млн USD меньше 5,00 млн USD; свободно для займа только 7 USD; выгода к PT без плеча -0,76 п.п. меньше 2,0 п.п. |
+| sUSDe (Plasma), USDe, Aave, LLTV 92,0% | пул 1,04 млн USD меньше 5,00 млн USD; выгода к PT без плеча -2,64 п.п. меньше 2,0 п.п. |
 | strUSD (Monad), AUSD, Morpho, LLTV 91,5%, рынок 0x02f0 | пул 2,22 млн USD меньше 5,00 млн USD; нет котировки Pendle |
 | strUSD (Monad), AUSD, Morpho, LLTV 91,5%, рынок 0x8171 | пул 2,22 млн USD меньше 5,00 млн USD; свободно для займа только 5165 USD; нет котировки Pendle |
 | ONyc (Ethereum), USDC, Morpho, LLTV 62,5% | пул 1,43 млн USD меньше 5,00 млн USD; нет котировки Pendle; HF 1.25 ниже 1.3 |

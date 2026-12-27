@@ -115,7 +115,7 @@ def short_line(item: Assessment) -> str:
     i = item.inputs
     return (
         f"• {i.name} ({chain_name(i.chain_id)}), долг {i.debt_symbol}: плечо "
-        f"{share(item.net_levered)}, без плеча {share(item.net_unlevered)}. "
+        f"{share(item.net_levered)}, без плеча {share(item.net_unlevered)} — "
         + "; ".join(item.reasons)
     )
 
