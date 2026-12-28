@@ -19,6 +19,14 @@ STATE_NAMES = {
     "closed": "закрыта",
     "cancelled": "отменена",
 }
+# Причины выхода простыми словами.
+REASON_NOTES = {
+    "риск ликвидации": "цена ушла так, что бирже осталось немного до принудительного закрытия",
+    "ликвидация": "биржа принудительно закрыла позицию",
+    "разворот знака": "ставки поменялись местами: теперь платили бы мы",
+    "спред ниже порога": "разница ставок стала слишком маленькой",
+    "переход в другую пару": "нашлась пара выгоднее",
+}
 LISTED_OPEN = 8
 LISTED_CLOSED = 5
 LAST_PAYMENTS = 6
@@ -91,7 +99,20 @@ def short_time(ms: int) -> str:
 
 
 def direction(trade: sqlite3.Row) -> str:
-    return f"шорт {VENUE_NAMES[trade['short_venue']]} / лонг {VENUE_NAMES[trade['long_venue']]}"
+    short, long = VENUE_NAMES[trade["short_venue"]], VENUE_NAMES[trade["long_venue"]]
+    return f"📉 Шорт {short} / 📈 лонг {long}"
+
+
+def outcome(value: Decimal) -> str:
+    """Значок результата: прибыль, убыток или ноль."""
+    if value > 0:
+        return "✅"
+    return "❌" if value < 0 else "➖"
+
+
+def explained(reason: str) -> str:
+    note = REASON_NOTES.get(reason)
+    return reason if note is None else f"{reason} ({note})"
 
 
 def get_trade(connection: sqlite3.Connection, trade_id: int) -> sqlite3.Row | None:
@@ -131,55 +152,71 @@ def position_lines(
 ) -> list[str]:
     totals = result(connection, trade["id"])
     estimate = close_estimate(connection, config, trade, now_ms)
-    waiting = f" · ждёт выхода: {trade['reason']}" if trade["state"] == "closing" else ""
-    return [
-        f"#{trade['id']} {trade['coin']}: {direction(trade)}{waiting}",
-        f"  с {short_time(trade['entry_ms'])}, {totals.payments}: "
-        f"фандинг {money(totals.funding)}, издержки входа "
-        f"{money(-(totals.fees + totals.slippage))}",
-        "  если закрыть сейчас: "
-        + ("нет свежих данных" if estimate is None else f"{money(estimate)} USD"),
+    lines = [
+        f"🔹 #{trade['id']} {trade['coin']} · с {short_time(trade['entry_ms'])}",
+        direction(trade),
+        f"💸 ставки принесли {money(totals.funding)} USD ({totals.payments})",
+        f"🧾 расходы на вход {money(-(totals.fees + totals.slippage))} USD",
+        "❔ если закрыть сейчас: нет свежих данных"
+        if estimate is None
+        else f"{outcome(estimate)} если закрыть сейчас: {money(estimate)} USD",
     ]
+    if trade["state"] == "closing":
+        lines.append(f"⏳ ждёт выхода: {explained(trade['reason'])}")
+    return lines
 
 
 def account_text(connection: sqlite3.Connection, config: Config, now: datetime) -> str:
     now_ms = to_ms(now)
     trades = connection.execute("SELECT * FROM paper_trades ORDER BY id").fetchall()
+    size = number(config.paper_size_usd, 0)
     lines = [
-        f"Виртуальный счёт · {number(config.paper_size_usd, 0)} USD на ногу · {format_warsaw(now)}",
-        "Ордеров нет: это расчёт по ценам и ставкам.",
+        f"💼 Виртуальный счёт · {format_warsaw(now)}",
+        "Это проверка на бумаге: настоящих денег и ордеров нет.",
+        f"Сделка по фандингу это две ноги по {size} USD на разных биржах.",
+        "",
     ]
     closed = [t for t in trades if t["state"] == "closed"]
     complete = [t for t in closed if t["funding_complete"]]
     totals = [result(connection, t["id"]) for t in complete]
     zero = Decimal(0)
-    lines.append(f"Закрытых сделок: {len(complete)}")
+    lines.append(f"🏁 Закрытых сделок: {len(complete)}")
     if totals:
         wins = sum(r.net > 0 for r in totals)
+        net = sum((r.net for r in totals), zero)
         lines += [
-            f"  чистыми {money(sum((r.net for r in totals), zero))} USD, в плюс {wins}",
-            f"  фандинг {money(sum((r.funding for r in totals), zero))}, "
-            f"цена {money(sum((r.price for r in totals), zero))}, "
-            f"комиссии и проскальзывание "
-            f"{money(-sum((r.fees + r.slippage for r in totals), zero))}, "
-            f"ликвидации {money(-sum((r.penalty for r in totals), zero))}",
+            f"{outcome(net)} чистыми {money(net)} USD, в плюс {wins} из {len(totals)}",
+            f"💸 ставки {money(sum((r.funding for r in totals), zero))} · "
+            f"📈 разница цен {money(sum((r.price for r in totals), zero))}",
+            f"🧾 комиссии и проскальзывание "
+            f"{money(-sum((r.fees + r.slippage for r in totals), zero))} · "
+            f"💥 ликвидации {money(-sum((r.penalty for r in totals), zero))}",
         ]
         for trade in complete[-LISTED_CLOSED:]:
             net = result(connection, trade["id"]).net
-            lines.append(f"  #{trade['id']} {trade['coin']}: {money(net)} ({trade['reason']})")
+            lines.append(
+                f"{outcome(net)} #{trade['id']} {trade['coin']}: {money(net)} ({trade['reason']})"
+            )
     if len(closed) > len(complete):
-        lines.append(f"Ждут ставок по последним часам (не в итогах): {len(closed) - len(complete)}")
+        waiting = len(closed) - len(complete)
+        lines.append(f"⏳ Ждут ставок по последним часам (не в итогах): {waiting}")
 
     held = [t for t in trades if t["state"] in ("open", "closing")]
-    lines.append(f"Открытых позиций: {len(held)}")
+    lines += ["", f"📂 Открытых позиций: {len(held)}"]
     for trade in held[:LISTED_OPEN]:
-        lines += position_lines(connection, config, trade, now_ms)
+        lines += ["", *position_lines(connection, config, trade, now_ms)]
     if len(held) > LISTED_OPEN:
         lines.append(f"… и ещё {len(held) - LISTED_OPEN}")
     pending = [f"#{t['id']} {t['coin']}" for t in trades if t["state"] == "pending"]
     if pending:
-        lines.append("Ждут исполнения: " + ", ".join(pending[:LISTED_OPEN]))
-    lines.append("Разбор одной сделки: /paper НОМЕР")
+        lines += ["", "⏳ Ждут исполнения: " + ", ".join(pending[:LISTED_OPEN])]
+    if held:
+        lines += [
+            "",
+            "ℹ️ «Если закрыть сейчас» уже включает расходы на выход, поэтому новые позиции "
+            "обычно в минусе.",
+        ]
+    lines += ["", "🔎 Разбор одной сделки: /paper НОМЕР"]
     return "\n".join(lines)
 
 
@@ -192,19 +229,24 @@ def trade_text(
         return f"Сделки #{trade_id} нет."
     hold = percent(Decimal(trade["signal_hold_share"]), 0)
     lines = [
-        f"Сделка #{trade_id} · {trade['coin']} · {STATE_NAMES[trade['state']]}",
-        f"{direction(trade)} ({trade['short_symbol']} / {trade['long_symbol']}), "
+        f"🧾 Сделка #{trade_id} · {trade['coin']} · {STATE_NAMES[trade['state']]}",
+        direction(trade),
+        f"Рынки {trade['short_symbol']} / {trade['long_symbol']}, по "
         f"{number(Decimal(trade['notional_usd']), 0)} USD на ногу",
-        f"Сигнал {format_warsaw(from_ms(trade['signal_slot_ms']))}: среднее за 7 дней "
-        f"{percent(Decimal(trade['signal_spread']) * 8760)} годовых, держался {hold} часов, "
-        f"прогноз чистыми {percent(Decimal(trade['forecast_net_apr']))} годовых на ногу",
+        "",
+        f"📡 Сигнал {format_warsaw(from_ms(trade['signal_slot_ms']))}",
+        f"Разница ставок за 7 дней в среднем {percent(Decimal(trade['signal_spread']) * 8760)} "
+        f"годовых, в нашу сторону {hold} времени",
+        f"Прогноз чистыми {percent(Decimal(trade['forecast_net_apr']))} годовых на ногу",
     ]
     if trade["reason"]:
-        lines.append(f"Причина: {trade['reason']}")
+        lines.append(f"❓ Причина: {explained(trade['reason'])}")
 
     fills = connection.execute(
         "SELECT * FROM paper_fills WHERE trade_id = ? ORDER BY action DESC, leg DESC", (trade_id,)
     ).fetchall()
+    if fills:
+        lines += ["", "🚪 Вход и выход"]
     for fill in fills:
         action = "вход" if fill["action"] == "open" else "выход"
         line = (
@@ -221,6 +263,7 @@ def trade_text(
     payments = connection.execute(
         "SELECT * FROM paper_funding WHERE trade_id = ? ORDER BY hour_ms, leg DESC", (trade_id,)
     ).fetchall()
+    lines += ["", "💸 Плата по ставкам (фандинг)"]
     for leg in LEGS:
         amounts = [Decimal(p["amount_usd"]) for p in payments if p["leg"] == leg]
         lines.append(
@@ -239,11 +282,13 @@ def trade_text(
 
     totals = result(connection, trade_id)
     label = "Итог" if trade["state"] == "closed" else "Пока без выхода"
-    lines.append(
-        f"{label}: фандинг {money(totals.funding, 4)}, цена {money(totals.price, 4)}, "
-        f"комиссии {money(-totals.fees, 4)}, проскальзывание {money(-totals.slippage, 4)}, "
-        f"ликвидация {money(-totals.penalty, 4)} = {money(totals.net, 4)} USD"
-    )
+    lines += [
+        "",
+        f"{outcome(totals.net)} {label}: фандинг {money(totals.funding, 4)}, цена "
+        f"{money(totals.price, 4)}, комиссии {money(-totals.fees, 4)}, проскальзывание "
+        f"{money(-totals.slippage, 4)}, ликвидация {money(-totals.penalty, 4)} = "
+        f"{money(totals.net, 4)} USD",
+    ]
     if full:
         row = connection.execute(CHECK_SQL, {"id": trade_id}).fetchone()
         net = row["funding"] + row["price"] - row["fees"] - row["slippage"] - row["penalty"]
@@ -262,12 +307,16 @@ def opened_text(connection: sqlite3.Connection, trade: sqlite3.Row) -> str:
     totals = result(connection, trade["id"])
     return "\n".join(
         [
-            f"🟢 Виртуальная сделка #{trade['id']} открыта · {trade['coin']}",
-            direction(trade).capitalize(),
-            f"Вход {format_warsaw(from_ms(trade['entry_ms']))}, издержки входа "
-            f"{money(-(totals.fees + totals.slippage))} USD",
-            f"Прогноз чистыми: {percent(Decimal(trade['forecast_net_apr']))} годовых на ногу",
-            f"Разбор: /paper {trade['id']}",
+            f"🆕 Виртуальная сделка #{trade['id']} открыта · {trade['coin']}",
+            direction(trade),
+            "",
+            f"🕒 Вход {format_warsaw(from_ms(trade['entry_ms']))}",
+            f"🧾 Расходы на вход {money(-(totals.fees + totals.slippage))} USD: сначала их нужно "
+            "окупить",
+            f"📅 Ожидаем чистыми {percent(Decimal(trade['forecast_net_apr']))} годовых на ногу",
+            "",
+            "ℹ️ Делать ничего не нужно: это проверка на бумаге.",
+            f"🔎 Подробно: /paper {trade['id']}",
         ]
     )
 
@@ -277,13 +326,17 @@ def closed_text(connection: sqlite3.Connection, trade: sqlite3.Row) -> str:
     hours = number(Decimal(trade["exit_ms"] - trade["entry_ms"]) / 3_600_000, 1)
     return "\n".join(
         [
-            f"🔴 Виртуальная сделка #{trade['id']} закрыта · {trade['coin']}",
-            direction(trade).capitalize(),
-            f"Причина: {trade['reason']}. Держали {hours} ч, {totals.payments}",
-            f"Фандинг {money(totals.funding)}, цена {money(totals.price)}, комиссии и "
-            f"проскальзывание {money(-(totals.fees + totals.slippage))}, "
-            f"ликвидация {money(-totals.penalty)}",
-            f"Итого: {money(totals.net)} USD",
-            f"Разбор: /paper {trade['id']}",
+            f"🏁 Виртуальная сделка #{trade['id']} закрыта · {trade['coin']}",
+            direction(trade),
+            "",
+            f"{outcome(totals.net)} Итого: {money(totals.net)} USD",
+            f"💸 ставки {money(totals.funding)}",
+            f"📈 разница цен {money(totals.price)}",
+            f"🧾 комиссии и проскальзывание {money(-(totals.fees + totals.slippage))}",
+            f"💥 ликвидация {money(-totals.penalty)}",
+            "",
+            f"❓ Причина выхода: {explained(trade['reason'])}",
+            f"⏱ Держали {hours} ч, {totals.payments}",
+            f"🔎 Подробно: /paper {trade['id']}",
         ]
     )

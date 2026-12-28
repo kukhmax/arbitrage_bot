@@ -15,8 +15,7 @@ from arb_scanner.lst.signals import load
 from arb_scanner.paper.report import money, number, percent
 from arb_scanner.strategies.lst_discount import Assessment
 
-NO_DATA = "Дисконты LST ещё не посчитаны: они появляются после первого цикла сбора. /health"
-MESSAGE_CHARS = 3900
+NO_DATA = "⏳ Дисконты LST ещё не посчитаны: они появляются после первого цикла сбора. /health"
 
 
 def signed(value: Decimal | None, places: int = 2) -> str:
@@ -40,10 +39,11 @@ def waiting(item: Assessment) -> str:
 def price_line(item: Assessment) -> str:
     i = item.inputs
     if item.discount is None or i.fair is None or i.price is None:
-        return "Дисконт: нет данных"
+        return "🏷 Скидка (дисконт): нет данных"
     return (
-        f"Дисконт {percent(item.discount, 2)}: курс {number(i.fair, 6)} {i.base}, покупка "
-        f"{number(i.price, 6)} ({i.venue}, {number(i.size_base, 4)} {i.base})"
+        f"🏷 Скидка (дисконт) {percent(item.discount, 2)}: в протоколе {number(i.fair, 6)} "
+        f"{i.base}, купить можно за {number(i.price, 6)} ({i.venue}, {number(i.size_base, 4)} "
+        f"{i.base})"
     )
 
 
@@ -52,19 +52,20 @@ def card(item: Assessment, config: Config, now_ms: int) -> str:
     kinds = " и ".join(
         "по порогу" if s == "порог" else "по отклонению от нормы" for s in item.signals
     )
-    head = f"LST · {i.name} · " + (f"сигнал {kinds}" if kinds else "не сигнал")
+    head = f"💧 LST · {i.name} · не сигнал"
     if item.signals:
-        head += " · НУЖНА РУЧНАЯ ПРОВЕРКА"
+        head = f"🔔 LST · {i.name} · сигнал {kinds} · НУЖНА РУЧНАЯ ПРОВЕРКА"
     lines = [
         head,
-        f"Чистыми за сделку: {signed(item.net)} (порог {percent(config.lst.min_net, 2)})",
+        "",
+        f"💰 Чистыми за сделку: {signed(item.net)} (порог {percent(config.lst.min_net, 2)})",
         price_line(item),
     ]
     fee = "" if i.fee is None else f", комиссия {percent(i.fee, 2)}"
-    lines.append(f"Погашение: {waiting(item)}{fee}")
+    lines.append(f"⏳ Как вернуть деньги: {waiting(item)}{fee}")
     if i.wait_days is not None and i.wait_days > 0 and item.net is not None:
         apr = "" if item.apr is None else f"Годовых при таком сроке: {percent(item.apr)}; "
-        lines.append(f"{apr}с шортом {i.base} на ожидание: {signed(item.hedged)}")
+        lines.append(f"📅 {apr}с шортом {i.base} на ожидание: {signed(item.hedged)}")
     if item.stress_wait_days is not None and item.stress_wait_days > 0:
         apr = "" if item.stress_apr is None else f", годовых {percent(item.stress_apr)}"
         times = number(config.lst.stress_wait_multiplier, 0)
@@ -72,27 +73,29 @@ def card(item: Assessment, config: Config, now_ms: int) -> str:
         if i.route == "reserve":  # кризис: резерва нет, остаётся вывод стейк-счётом
             longer = f"резерв опустеет и {longer}"
         lines.append(
-            f"Если {longer}: чистыми {signed(item.stress_net)}{apr}, "
+            f"🌩 Если {longer}: чистыми {signed(item.stress_net)}{apr}, "
             f"с шортом {signed(item.stress_hedged)}"
         )
     if item.z is not None:
         lines.append(
-            f"Отклонение от нормы за {config.lst.zscore_window_days} дн.: {money(item.z, 1)}σ"
+            f"📏 Отклонение от нормы за {config.lst.zscore_window_days} дн.: {money(item.z, 1)}σ"
         )
     else:
-        lines.append(f"Нормы ещё нет: история {i.history_days} из {config.lst.zscore_min_days} дн.")
+        lines.append(
+            f"📏 Нормы ещё нет: история {i.history_days} из {config.lst.zscore_min_days} дн."
+        )
     if item.flags:
-        lines.append("Проверить: " + "; ".join(item.flags))
+        lines.append("⚠️ Проверить: " + "; ".join(item.flags))
     if item.reasons:
-        lines.append("Не сигнал: " + "; ".join(item.reasons))
-    lines.append(f"Данные {age(now_ms, i.data_ms)}")
+        lines.append("⛔ Не сигнал: " + "; ".join(item.reasons))
+    lines.append(f"🕒 Данные {age(now_ms, i.data_ms)}")
     return "\n".join(lines)
 
 
 def short_line(item: Assessment) -> str:
     i = item.inputs
     found = "нет данных" if item.discount is None else percent(item.discount, 2)
-    text = f"• {i.name}: дисконт {found}"
+    text = f"▫️ {i.name}: скидка {found}"
     if item.net is not None:
         text += f", чистыми {signed(item.net)}"
     text += f" — {waiting(item)}"
@@ -113,32 +116,28 @@ def lst_text(connection: sqlite3.Connection, config: Config, now: datetime) -> s
     if computed is None:
         return NO_DATA
     if not items:
-        return f"Свежих данных по LST нет, расчёт {format_warsaw(from_ms(computed))}. /health"
+        return f"❔ Свежих данных по LST нет, расчёт {format_warsaw(from_ms(computed))}. /health"
     now_ms = to_ms(now)
     head = (
-        f"Дисконты LST · размер {number(config.paper_size_usd, 0)} USD · порог чистыми "
-        f"{percent(config.lst.min_net, 2)}"
+        f"💧 Скидки на стейкинг-токены · на {number(config.paper_size_usd, 0)} USD\n"
+        "Ищу токен дешевле, чем за него дают в самом протоколе. Нужно чистыми от "
+        f"{percent(config.lst.min_net, 2)} за сделку."
     )
     if now_ms - computed > 2 * config.collection.interval_s * 1000:
-        head += f"\nРасчёт старый: {format_warsaw(from_ms(computed))}. /health"
+        head += f"\n⏳ Расчёт старый: {format_warsaw(from_ms(computed))}. /health"
     signals = [item for item in items if item.signals]
     if not signals:
-        head += "\nСигналов нет."
+        head += "\n💤 Сигналов нет."
     parts = [head, *(card(item, config, now_ms) for item in signals)]
     lines = [short_line(item) for item in items if not item.signals]
     if lines:
         parts.append("\n".join(lines))
     history = max(item.inputs.history_days for item in items)
-    tail = f"Данные {age(now_ms, min(item.inputs.data_ms for item in items))}."
+    tail = f"🕒 Данные {age(now_ms, min(item.inputs.data_ms for item in items))}"
     if history < config.lst.zscore_min_days:
         tail = (
-            f"Отклонение от нормы считается с {config.lst.zscore_min_days} суток истории, "
-            f"сейчас {history}. {tail}"
+            f"📏 Отклонение от нормы считается с {config.lst.zscore_min_days} суток истории, "
+            f"сейчас {history}.\n{tail}"
         )
     parts.append(tail)
-    text = ""
-    for part in parts:  # сколько частей влезает в одно сообщение Telegram
-        if text and len(text) + len(part) + 2 > MESSAGE_CHARS:
-            break
-        text = f"{text}\n\n{part}" if text else part
-    return text
+    return "\n\n".join(parts)

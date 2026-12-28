@@ -405,14 +405,15 @@ def test_card_reproduces_the_example_from_the_task(config: Config) -> None:
         }
     )
     assert cards.card(example, config, T0 + 40_000).splitlines() == [
-        "ФАНДИНГ · устойчивый · COIN",
-        "Шорт Hyperliquid / лонг Lighter",
-        "Спред: 21% годовых сейчас, 18% в среднем за 7 дней",
-        "Чистыми за 7 дней: 0,24% от номинала ноги",
-        "На весь капитал: 6,3% годовых без плеча",
-        "Окупаемость: 2,1 дня · держался 72% часов",
-        "Риски: низкий объём на Lighter",
-        "Данные: 40 секунд назад",
+        "💱 ФАНДИНГ · устойчивый · COIN",
+        "📉 Шорт Hyperliquid / 📈 лонг Lighter",
+        "",
+        "💰 Чистыми за 7 дней: 0,24% от номинала ноги (≈ +2,40 USD на 1000 USD)",
+        "📅 На весь капитал: 6,3% годовых без плеча",
+        "↔️ Спред: 21% годовых сейчас, 18% в среднем за 7 дней",
+        "⏱ Окупаемость: 2,1 дня · спред держался 72% часов",
+        "⚠️ Риски: низкий объём на Lighter",
+        "🕒 Данные: 40 секунд назад",
     ]
 
 
@@ -426,10 +427,11 @@ def test_card_numbers_agree_with_each_other(world: World) -> None:
         line = next(line for line in text.splitlines() if line.startswith(prefix))
         return float(line.removeprefix(prefix).split("%")[0].split()[0].replace(",", "."))
 
-    net_week = number("Чистыми за 7 дней: ")
+    net_week = number("💰 Чистыми за 7 дней: ")
     assert net_week == 0.54  # 0.00004 x 168 - 0.0013
-    assert number("На весь капитал: ") == pytest.approx(net_week * 8760 / 168 / 2, abs=0.15)
-    assert number("Окупаемость: ") == pytest.approx(0.0013 / 0.00004 / 24, abs=0.05)
+    assert "(≈ +5,42 USD на 1000 USD)" in text  # 0,00672 - 0,0013 = 0,542% от 1000
+    assert number("📅 На весь капитал: ") == pytest.approx(net_week * 8760 / 168 / 2, abs=0.15)
+    assert number("⏱ Окупаемость: ") == pytest.approx(0.0013 / 0.00004 / 24, abs=0.05)
     assert "Спред: 35% годовых сейчас, 35% в среднем" in text  # 0.00004 x 8760
 
 
@@ -445,7 +447,7 @@ def test_stable_signal_is_not_repeated_without_a_reason(world: World) -> None:
         notices = watch.signal_notices(connection, config, BASE + now_at(slot))
         for notice in notices:
             watch.commit(connection, notice)
-        return [n for n in notices if n.text.startswith("ФАНДИНГ")]
+        return [n for n in notices if n.text.startswith("💱 ФАНДИНГ")]
 
     assert len(check(0)) == 1
     assert check(1) == []
@@ -517,7 +519,7 @@ def test_paper_open_and_close_are_reported_once_and_mute_holds_them(world: World
     assert texts(1) == []
     watch.mute(connection, BASE, 0)
     (opened,) = texts(1)
-    assert opened.startswith("🟢") and "/paper 1" in opened
+    assert opened.startswith("🆕") and "/paper 1" in opened
     assert texts(1) == []
 
     world.both(2, "130", "130")
@@ -525,7 +527,8 @@ def test_paper_open_and_close_are_reported_once_and_mute_holds_them(world: World
     world.both(3, "130", "130")
     world.step(3)
     (closed,) = texts(3)
-    assert closed.startswith("🔴") and "риск ликвидации" in closed and "Итого: " in closed
+    assert closed.startswith("🏁") and "Итого: -" in closed and "❌" in closed
+    assert "риск ликвидации (цена ушла так" in closed  # причина объяснена словами
     assert texts(4) == []
 
 
@@ -559,14 +562,14 @@ def test_bot_commands(world: World) -> None:
 
     top = ask("/top")
     assert "✅ AAA 📌: шорт Hyperliquid / лонг Lighter" in top and "сейчас 35%" in top
-    assert ask("/funding").startswith("ФАНДИНГ · устойчивый · AAA")
+    assert ask("/funding").startswith("💱 ФАНДИНГ · устойчивый · AAA")
     one = ask("/funding aaa")
     assert "Hyperliquid 35,0% · Lighter 0,0%" in one and "порог входа пройден" in one
     assert "нет на этих биржах" in ask("/funding ZZZ")
     account = ask("/paper")
     assert "Открытых позиций: 1" in account and "если закрыть сейчас:" in account
-    assert ask("/paper 1").startswith("Сделка #1 · AAA · открыта")
-    assert ask("/paper #1").startswith("Сделка #1")
+    assert ask("/paper 1").startswith("🧾 Сделка #1 · AAA · открыта")
+    assert ask("/paper #1").startswith("🧾 Сделка #1")
     assert "Сделки #7 нет" in ask("/paper 7")
     assert "Нужен номер" in ask("/paper всё")
 

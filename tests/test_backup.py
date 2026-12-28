@@ -206,7 +206,7 @@ def test_failure_is_reported_daily_and_recovery_once(
 
     assert check(BASE - timedelta(minutes=90)) == []  # только что запустились
     (never,) = check(BASE)
-    assert "последняя удачная ещё не было" in never
+    assert "копия базы: ещё не было" in never
 
     connection.execute("DELETE FROM bot_state WHERE key = 'backup_alert'")
     readonly = config.backup.model_copy(update={"dir": config.database_path / "inside-a-file"})

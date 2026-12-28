@@ -26,24 +26,41 @@ from arb_scanner.pt import report as pt_report
 log = logging.getLogger(__name__)
 
 COMMANDS = {
-    "top": "лучшие пары по спреду",
-    "funding": "сигналы сейчас или по монете: /funding BTC",
-    "paper": "виртуальный счёт; разбор сделки: /paper 1",
-    "pt": "PT против займа; разбор PT-сделки: /pt 1",
-    "lst": "дисконты стейкинг-токенов; разбор сделки: /lst 1",
-    "health": "свежесть сбора по задачам",
-    "report": "сводка за сутки",
-    "mute": "молчать N часов: /mute 8",
-    "unmute": "снова присылать сообщения",
-    "help": "список команд",
+    "report": "📊 сводка за сутки",
+    "paper": "💼 виртуальный счёт; разбор сделки: /paper 1",
+    "info": "📚 что это всё значит, словарик",
+    "top": "🏆 лучшие пары по разнице ставок",
+    "funding": "💱 сигналы сейчас или по монете: /funding BTC",
+    "pt": "🔒 PT против займа; разбор сделки: /pt 1",
+    "lst": "💧 скидки на стейкинг-токены; разбор сделки: /lst 1",
+    "health": "🩺 всё ли собирается",
+    "mute": "🔕 молчать N часов: /mute 8",
+    "unmute": "🔔 снова присылать сообщения",
+    "help": "❓ список команд",
 }
+HELP_GROUPS = (
+    ("📌 Главное", ("report", "paper", "info")),
+    ("🔍 Что нашлось сейчас", ("top", "funding", "pt", "lst")),
+    ("⚙️ Прочее", ("health", "mute", "unmute", "help")),
+)
 MAX_MUTE_HOURS = 24 * 7
 RETRY_S = 30
 HELLO_COOLDOWN = timedelta(minutes=10)  # чтобы цикл перезапусков не засыпал сообщениями
 
 
 def help_text() -> str:
-    return "\n".join(f"/{name}: {text}" for name, text in COMMANDS.items())
+    lines = [
+        "🤖 Я проверяю три способа заработка в DeFi на бумаге: настоящих денег и сделок нет.",
+    ]
+    for title, names in HELP_GROUPS:
+        lines += ["", title, *(f"/{name}: {COMMANDS[name]}" for name in names)]
+    return "\n".join(lines)
+
+
+async def reply(message: Message, text: str) -> None:
+    """Ответ любой длины: не влезающее в одно сообщение уходит несколькими."""
+    for chunk in watch.chunks(text):
+        await message.answer(chunk)
 
 
 def build_dispatcher(
@@ -69,36 +86,40 @@ def build_dispatcher(
         @owner.message(CommandStart())
         @owner.message(Command("help"))
         async def show_help(message: Message) -> None:
-            await message.answer(help_text())
+            await reply(message, help_text())
+
+        @owner.message(Command("info"))
+        async def show_info(message: Message) -> None:
+            await reply(message, messages.info_text())
 
         @owner.message(Command("top"))
         async def show_top(message: Message) -> None:
-            await message.answer(cards.top_text(connection, config, now()))
+            await reply(message, cards.top_text(connection, config, now()))
 
         @owner.message(Command("funding"))
         async def show_funding(message: Message, command: CommandObject) -> None:
             coin = (command.args or "").strip() or None
-            await message.answer(cards.funding_text(connection, config, now(), coin))
+            await reply(message, cards.funding_text(connection, config, now(), coin))
 
         @owner.message(Command("pt"))
         async def show_pt(message: Message, command: CommandObject) -> None:
             text = (command.args or "").strip().removeprefix("#")
             if not text:
-                await message.answer(pt_cards.pt_text(connection, config, now()))
+                await reply(message, pt_cards.pt_text(connection, config, now()))
             elif text.isascii() and text.isdigit() and len(text) < 10:
-                await message.answer(pt_report.trade_text(connection, int(text)))
+                await reply(message, pt_report.trade_text(connection, int(text)))
             else:
-                await message.answer("Нужен номер PT-сделки: /pt 1. Все пары: /pt")
+                await message.answer("❓ Нужен номер PT-сделки: /pt 1. Все пары: /pt")
 
         @owner.message(Command("lst"))
         async def show_lst(message: Message, command: CommandObject) -> None:
             text = (command.args or "").strip().removeprefix("#")
             if not text:
-                await message.answer(lst_cards.lst_text(connection, config, now()))
+                await reply(message, lst_cards.lst_text(connection, config, now()))
             elif text.isascii() and text.isdigit() and len(text) < 10:
-                await message.answer(lst_report.trade_text(connection, int(text)))
+                await reply(message, lst_report.trade_text(connection, int(text)))
             else:
-                await message.answer("Нужен номер LST-сделки: /lst 1. Все токены: /lst")
+                await message.answer("❓ Нужен номер LST-сделки: /lst 1. Все токены: /lst")
 
         @owner.message(Command("paper"))
         async def show_paper(message: Message, command: CommandObject) -> None:
@@ -109,42 +130,43 @@ def build_dispatcher(
                     "\n".join(pt_report.account_lines(connection)),
                     "\n".join(lst_report.account_lines(connection)),
                 ]
-                for chunk in watch.joined(parts):  # не влезает в одно: несколькими
-                    await message.answer(chunk)
+                await reply(message, "\n\n".join(parts))
             elif text.isascii() and text.isdigit() and len(text) < 10:
-                await message.answer(report.trade_text(connection, config, int(text)))
+                await reply(message, report.trade_text(connection, config, int(text)))
             else:
-                await message.answer("Нужен номер сделки: /paper 1. Весь счёт: /paper")
+                await message.answer("❓ Нужен номер сделки: /paper 1. Весь счёт: /paper")
 
         @owner.message(Command("health"))
         async def show_health(message: Message) -> None:
-            await message.answer(messages.health_text(connection, config, now()))
+            await reply(message, messages.health_text(connection, config, now()))
 
         @owner.message(Command("report"))
         async def show_report(message: Message) -> None:
-            await message.answer(messages.summary_text(connection, config, now()))
+            await reply(message, messages.summary_text(connection, config, now()))
 
         @owner.message(Command("mute"))
         async def mute(message: Message, command: CommandObject) -> None:
             text = (command.args or str(config.alerts.mute_default_hours)).strip()
             if not (text.isascii() and text.isdigit()) or int(text) > MAX_MUTE_HOURS:
-                await message.answer(f"Нужно целое число часов от 0 до {MAX_MUTE_HOURS}: /mute 8")
+                await message.answer(
+                    f"❓ Нужно целое число часов от 0 до {MAX_MUTE_HOURS}: /mute 8"
+                )
                 return
             until = watch.mute(connection, now(), int(text))
             await message.answer(
-                "Сообщения снова включены."
+                "🔔 Сообщения снова включены."
                 if until is None
-                else f"Молчу до {format_warsaw(until)}. Команды работают. Отменить: /unmute"
+                else f"🔕 Молчу до {format_warsaw(until)}. Команды работают. Отменить: /unmute"
             )
 
         @owner.message(Command("unmute"))
         async def unmute(message: Message) -> None:
             watch.mute(connection, now(), 0)
-            await message.answer("Сообщения снова включены.")
+            await message.answer("🔔 Сообщения снова включены.")
 
         @owner.message()
         async def unknown(message: Message) -> None:
-            await message.answer("Не понял. Список команд: /help")
+            await message.answer("🤔 Не понял. Список команд: /help")
 
         @others.message()
         async def stranger(message: Message) -> None:
@@ -160,7 +182,8 @@ async def deliver(
     """Отправить по очереди; отметка ставится только после успеха."""
     for sent, notice in enumerate(notices):
         try:
-            await bot.send_message(chat_id, notice.text)
+            for chunk in watch.chunks(notice.text):
+                await bot.send_message(chat_id, chunk)
         except TelegramAPIError as error:
             log.error("сообщение не отправлено, повторю позже: %s", error)
             return sent
@@ -177,8 +200,8 @@ async def hello(
     if watch.muted_until(connection, now) is not None:
         return
     text = (
-        f"Бот запущен. Напишу, если сбор остановится, и пришлю сводку в "
-        f"{config.alerts.daily_summary_time} по Варшаве. Команды: /help"
+        f"👋 Бот запущен. Напишу, если сбор остановится, и пришлю сводку в "
+        f"{config.alerts.daily_summary_time} по Варшаве. Команды: /help, словарик: /info"
     )
     await deliver(bot, chat_id, connection, [watch.Notice(text, {"hello_ms": str(to_ms(now))})])
 

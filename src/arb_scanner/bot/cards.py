@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from arb_scanner.core.clock import to_ms
 from arb_scanner.core.config import Config
-from arb_scanner.paper.report import VENUE_NAMES, number, percent
+from arb_scanner.paper.report import VENUE_NAMES, money, number, percent
 from arb_scanner.paper.signals import Leg, Signal, best_by_coin, latest_quotes, load, net_apr
 from arb_scanner.strategies import funding as f
 
@@ -15,7 +15,7 @@ ROOM_WARNING = Decimal("0.10")  # запас сверх порога выход�
 MISMATCH_WARNING = Decimal("0.005")
 MAX_CARDS = 5
 TOP_LINES = 8
-NO_DATA = "Сигналы ещё не посчитаны: сборщик считает их раз в 5 минут. Состояние: /health"
+NO_DATA = "⏳ Сигналы ещё не посчитаны: сборщик считает их раз в 5 минут. Состояние: /health"
 
 
 def plural(value: int, one: str, few: str, many: str) -> str:
@@ -79,27 +79,31 @@ def risks(signal: Signal, config: Config) -> list[str]:
 
 
 def card(signal: Signal, config: Config, now_ms: int) -> str:
-    """Формат из постановки (этап 4). «Без плеча»: капитал равен двум номиналам ноги."""
+    """Поля из постановки (этап 4). «Без плеча»: капитал равен двум номиналам ноги."""
     horizon = Decimal(config.funding.horizon_h)
     days = number(horizon / 24, 0)
     apr = net_apr(signal, config)
     spread_now = "нет данных" if signal.spread_now is None else annual(signal.spread_now)
+    net = f.net_return(signal.spread, horizon, signal.cost)
+    size = config.paper_size_usd
+    found = risks(signal, config)
     lines = [
-        f"ФАНДИНГ · устойчивый · {signal.coin}",
-        direction(signal).replace("шорт", "Шорт", 1),
-        f"Спред: {spread_now} годовых сейчас, {annual(signal.spread)} в среднем за "
+        f"💱 ФАНДИНГ · устойчивый · {signal.coin}",
+        f"📉 Шорт {VENUE_NAMES[signal.short.venue]} / 📈 лонг {VENUE_NAMES[signal.long.venue]}",
+        "",
+        f"💰 Чистыми за {days} дней: {percent(net, 2)} от номинала ноги "
+        f"(≈ {money(net * size)} USD на {number(size, 0)} USD)",
+        f"📅 На весь капитал: {percent(f.roc_apr(apr, Decimal(1)))} годовых без плеча",
+        f"↔️ Спред: {spread_now} годовых сейчас, {annual(signal.spread)} в среднем за "
         f"{number(Decimal(config.funding.stable_window_h) / 24, 0)} дней",
-        f"Чистыми за {days} дней: "
-        f"{percent(f.net_return(signal.spread, horizon, signal.cost), 2)} от номинала ноги",
-        f"На весь капитал: {percent(f.roc_apr(apr, Decimal(1)))} годовых без плеча",
-        f"Окупаемость: {payback(signal.spread, signal.cost)}"
+        f"⏱ Окупаемость: {payback(signal.spread, signal.cost)}"
         + (
             ""
             if signal.hold_share is None
-            else f" · держался {percent(signal.hold_share, 0)} часов"
+            else f" · спред держался {percent(signal.hold_share, 0)} часов"
         ),
-        "Риски: " + (", ".join(risks(signal, config)) or "по этим проверкам не найдены"),
-        f"Данные: {age(now_ms, signal.data_ms)}",
+        "⚠️ Риски: " + ", ".join(found) if found else "🛡 Риски: по этим проверкам не найдены",
+        f"🕒 Данные: {age(now_ms, signal.data_ms)}",
     ]
     return "\n".join(lines)
 
@@ -117,7 +121,9 @@ def hot_text(signals: Sequence[Signal], config: Config) -> str:
     ordered = sorted(signals, key=lambda s: net_apr(s, config), reverse=True)
     lines = [
         "⚡ Быстрый спред: только к сведению, виртуально не торгуется.",
-        "В бэктесте вход по такому сигналу был убыточен: спред обычно живёт 1-2 часа.",
+        "Разница ставок вдруг стала большой. Обычно это живёт 1-2 часа, и в бэктесте вход по "
+        "такому сигналу был убыточен.",
+        "",
         *(hot_line(s, config) for s in ordered[: MAX_CARDS * 2]),
     ]
     if len(ordered) > MAX_CARDS * 2:
@@ -152,19 +158,26 @@ def top_text(connection: sqlite3.Connection, config: Config, now: datetime) -> s
             best[signal.coin] = signal
     stable = sorted(best.values(), key=lambda s: net_apr(s, config), reverse=True)
 
-    lines = [f"Устойчивый спред, среднее за 7 дней · расчёт {age(now_ms, computed)}"]
+    lines = [
+        "🏆 Лучшие пары по разнице ставок",
+        f"Среднее за 7 дней, все проценты годовые · расчёт {age(now_ms, computed)}",
+        "",
+    ]
     for signal in stable[:TOP_LINES]:
         mark = "✅" if signal.passes else "▫️"
         now_text = "?" if signal.spread_now is None else annual(signal.spread_now)
         share = percent(signal.hold_share or Decimal(0), 0)
-        lines.append(
-            f"{mark} {signal.coin}{' 📌' if signal.coin in held else ''}: {direction(signal)} · "
-            f"за 7 дней {annual(signal.spread)}, сейчас {now_text}, чистыми "
-            f"{percent(net_apr(signal, config))}, часов {share}"
-        )
+        lines += [
+            f"{mark} {signal.coin}{' 📌' if signal.coin in held else ''}: {direction(signal)}",
+            f"      за 7 дней {annual(signal.spread)}, сейчас {now_text} · чистыми "
+            f"{percent(net_apr(signal, config))}, в нашу сторону {share} времени",
+        ]
     if not stable:
         lines.append("Нет пар с полным окном в 7 дней.")
-    lines.append("✅ проходит порог входа, 📌 есть виртуальная позиция")
+    lines += [
+        "",
+        "✅ проходит порог входа · ▫️ не дотягивает · 📌 есть виртуальная позиция",
+    ]
 
     current = sorted(
         (
@@ -177,7 +190,7 @@ def top_text(connection: sqlite3.Connection, config: Config, now: datetime) -> s
     )
     seen: set[str] = set()
     lines.append("")
-    lines.append("Выше всего по текущим ставкам (годовых):")
+    lines.append("⚡ Выше всего по текущим ставкам:")
     for signal in current:
         if signal.coin not in seen:
             seen.add(signal.coin)
@@ -214,8 +227,8 @@ def funding_text(
         )
         if not passing:
             return (
-                "Сейчас ни одна пара не проходит порог устойчивого сигнала.\n"
-                "Одна монета: /funding BTC. Лучшие пары: /top"
+                "💤 Сейчас ни одна пара не проходит порог устойчивого сигнала. Это обычное "
+                "дело.\nОдна монета: /funding BTC. Лучшие пары: /top"
             )
         cards = [card(s, config, now_ms) for s in passing[:MAX_CARDS]]
         if len(passing) > MAX_CARDS:
@@ -225,11 +238,11 @@ def funding_text(
     wanted = coin.upper()
     names = {row[0].upper(): row[0] for row in connection.execute("SELECT coin FROM markets")}
     if wanted not in names:
-        return f"Монеты {coin[:20]} нет на этих биржах."
+        return f"🤷 Монеты {coin[:20]} нет на этих биржах."
     name = names[wanted]
     rates = coin_rates(connection, config, name, now_ms)
     lines = [
-        f"{name}: текущие ставки, годовых (плюс: платит лонг)",
+        f"💱 {name}: ставки сейчас, годовых (плюс: лонг платит шорту)",
         " · ".join(rates) or "свежих ставок нет",
     ]
     pairs = sorted(
@@ -238,7 +251,7 @@ def funding_text(
         reverse=True,
     )
     for signal in pairs:
-        state = "порог входа пройден" if signal.passes else "порог входа не пройден"
+        state = "✅ порог входа пройден" if signal.passes else "▫️ порог входа не пройден"
         lines += ["", card(signal, config, now_ms), state]
     if not pairs:
         lines += ["", "Пар для расчёта нет: мало истории, нет стакана или пара заблокирована."]

@@ -59,6 +59,23 @@ def joined(parts: Sequence[str]) -> list[str]:
     return chunks
 
 
+def chunks(text: str) -> list[str]:
+    """Длинный текст на сообщения Telegram: по пустым строкам, большой блок по строкам."""
+    parts: list[str] = []
+    for block in text.split("\n\n"):
+        if len(block) <= MESSAGE_CHARS:
+            parts.append(block)
+            continue
+        piece = ""
+        for line in block.split("\n"):
+            if piece and len(piece) + len(line) + 1 > MESSAGE_CHARS:
+                parts.append(piece)
+                piece = ""
+            piece = f"{piece}\n{line}" if piece else line
+        parts.append(piece)
+    return joined(parts)
+
+
 def commit(connection: sqlite3.Connection, notice: Notice) -> None:
     for key, value in notice.remember.items():
         set_state(connection, key, value)

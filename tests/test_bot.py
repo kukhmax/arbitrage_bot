@@ -268,14 +268,38 @@ def test_owner_commands(connection: sqlite3.Connection, config: Config) -> None:
         for _, text in answers(
             config,
             connection,
-            *map(incoming, ["/help", "/health", "/report", "/pt", "/top", "что?", "/lst"]),
+            *map(incoming, ["/help", "/health", "/report", "/pt", "/top", "что?", "/lst", "/info"]),
         )
     ]
     assert "/health" in texts[0]
-    assert texts[1].startswith("Состояние сбора")
+    assert texts[1].startswith("🩺 Состояние сбора")
     assert texts[2].startswith("📊 Сводка")
     assert "ещё не посчитаны" in texts[3] and "ещё не посчитаны" in texts[4]
     assert "/help" in texts[5] and "LST ещё не посчитаны" in texts[6]
+    assert all(f"/{name}: " in texts[0] for name in app.COMMANDS)  # ни одна не потерялась
+    assert "Настоящих денег" in texts[7] and "HF" in texts[7]
+
+
+def test_long_texts_are_split_for_telegram() -> None:
+    blocks = [f"блок {i}\n" + "х" * 900 for i in range(10)]
+    parts = watch.chunks("\n\n".join(blocks))
+    assert len(parts) == 3 and all(len(part) <= watch.MESSAGE_CHARS for part in parts)
+    assert "\n\n".join(parts) == "\n\n".join(blocks)  # ничего не выпало
+
+    huge = "\n".join(["y" * 100] * 100)  # один блок без пустых строк режется по строкам
+    pieces = watch.chunks(huge)
+    assert len(pieces) == 3 and all(len(p) <= watch.MESSAGE_CHARS for p in pieces)
+    assert "\n".join(pieces).replace("\n\n", "\n") == huge
+
+
+def test_summary_says_whether_anything_is_wrong(
+    connection: sqlite3.Connection, config: Config
+) -> None:
+    text = messages.summary_text(connection, config, BASE)  # сбора ещё не было
+    assert "⚠️ Есть проблема" in text and "📚 Непонятные слова: /info" in text
+    assert messages.progress(0, 30) == "▱" * 10
+    assert messages.progress(15, 30) == "▰" * 5 + "▱" * 5
+    assert messages.progress(45, 30) == "▰" * 10
 
 
 def test_mute_and_unmute_commands(connection: sqlite3.Connection, config: Config) -> None:
